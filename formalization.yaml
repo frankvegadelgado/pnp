@@ -1,7 +1,7 @@
 version: v0.4
 project:
   name: "PNP: maximum independent set through graph-Horn MAX-{1,2}-SAT"
-  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H containing one positive unit clause per graph vertex and one clause (not x_u or not x_v) per edge. The manuscript proves OPT(F_H)=m+alpha(H) and constructive repair to an independent set. Lean proves the repair inequality, the exact reverse threshold, the cubic 27/28 lift from a 6/7 independent-set guarantee, and the numerical comparison with 0.94615981. The graph semantics, algorithms, hardness results, and the missing gap-preserving reduction into the restricted image family are not formalized."
+  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H containing one positive unit clause per graph vertex and one clause (not x_u or not x_v) per edge. The manuscript proves OPT(F_H)=m+alpha(H) and constructive repair to an independent set. Lean proves the repair inequality, the exact reverse threshold, the cubic 27/28 lift from a 6/7 independent-set guarantee, the lift for every bounded degree (a rho independent set under m >= c alpha lifts to (c + rho)/(c + 1), with the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) on d-regular graphs), and the exact numerical comparisons with 0.94615981. The Berman-Fujito guarantee is a cited hypothesis, not reproved. The graph semantics, algorithms, hardness results, and the missing gap-preserving reduction into the restricted image family are not formalized."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -33,13 +33,25 @@ sources:
     type: article
     relationship: background
     authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
+  - title: "Some APX-completeness results for cubic graphs"
+    type: article
+    relationship: background
+    authors: ["Paola Alimonti", "Viggo Kann"]
+  - title: "New Results on the Independence Number"
+    type: report
+    relationship: background
+    authors: ["Yair Caro"]
+  - title: "A Lower Bound on the Stability Number of a Simple Graph"
+    type: report
+    relationship: background
+    authors: ["V. K. Wei"]
 
 automation:
   methods:
     - method: manual
       notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
     - method: other
-      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions."
+      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the Acknowledgments of the manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
@@ -55,19 +67,30 @@ main_result:
   name: decodedRatio_gt_iff
   paper_theorem: thm:reverse
   statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
-  lean_modules: [PNP.IndependentSet]
-  cited_not_formalized: [graph-Horn clause semantics, Berman-Fujito algorithm, APX-completeness, Horn UGC threshold, polynomial running times]
+  lean_modules: [PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
+  cited_not_formalized: [Berman-Fujito independent-set algorithm, Caro-Wei bound, APX-completeness of cubic Maximum Independent Set, Horn Unique-Games threshold 0.94615981]
 
 modules:
   - name: PNP.IndependentSet
     path: PNP/IndependentSet.lean
     status: formalized_arithmetic
-    notes: "Graph-Horn repair inequality; exact reverse threshold; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha; and 27/28 > 0.94615981."
+    notes: "Graph-Horn repair inequality (thm:identity, arithmetic core); exact reverse threshold (thm:reverse); cross-multiplied Caro-Wei padding bound; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha (thm:cubic); and 27/28 > 0.94615981. The graph semantics are not formalized."
+
+  - name: PNP.BoundedDegree
+    path: PNP/BoundedDegree.lean
+    status: formalized_arithmetic
+    notes: "Lift of an independent set of size at least rho alpha when m >= c alpha, in real and integral cross-multiplied forms (thm:bounded); the loss (1 - rho)/(c + 1); the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) and its loss (d - 2)/((d + 1)(d + 3)) (thm:bf); the exact comparison with 0.94615981, above for d >= 11 and at most for 4 <= d <= 10 (thm:compare); monotonicity of the required ratio in q and the decoding bound for maximum degree D."
+
+  - name: PNP.CitedResults
+    path: PNP/CitedResults.lean
+    status: hypotheses
+    notes: "The Berman-Fujito guarantee as the explicit hypothesis BFGuarantee (5 alpha <= (D + 3 + 5 eps) found) and the end-to-end lift bf_end_to_end, bf_regular_endpoint. The algorithm and its running time are cited, not formalized."
 
 unformalized_in_lean:
   - The explicit graph and clause semantics proving OPT(F_H)=m+alpha(H)
   - Construction and polynomial running time of the repaired independent set
-  - The Berman-Fujito independent-set approximation algorithm
+  - The Berman-Fujito independent-set approximation algorithm (a hypothesis in PNP.CitedResults)
+  - The graph statement m >= delta alpha(H) of lem:padding (Lean has the arithmetic lift under the hypothesis c alpha <= m)
   - APX-completeness of cubic Maximum Independent Set
   - The unrestricted weighted Horn Unique-Games hardness theorem
   - A gap-preserving reduction from a hard Horn family into the restricted graph-Horn family {F_H}

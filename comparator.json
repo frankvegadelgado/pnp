@@ -6,7 +6,13 @@
     "PNP.Public.decodedRatio_gt_iff",
     "PNP.Public.cubic_required_eq",
     "PNP.Public.cubic_ratio_27_28",
-    "PNP.Public.ratio_27_28_above_horn_threshold"
+    "PNP.Public.ratio_27_28_above_horn_threshold",
+    "PNP.Public.regular_lift_nat",
+    "PNP.Public.lift_ratio_general",
+    "PNP.Public.one_sub_liftRatio_bf",
+    "PNP.Public.liftRatio_cubic",
+    "PNP.Public.bf_endpoint_above_horn_threshold",
+    "PNP.Public.bounded_degree_decoded"
   ],
   "definition_names": [],
   "permitted_axioms": [

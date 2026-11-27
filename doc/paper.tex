@@ -31,7 +31,13 @@ and that an assignment of value $A$ repairs constructively to an independent
 set of size at least $A-|E|$.  Thus a $\rho$-approximation decodes with ratio
 $\rho-q(1-\rho)$, where $q=|E|/\alpha(H)$, and exceeds a target $\tau$ exactly
 when $\rho>1-(1-\tau)/(q+1)$.  On cubic graphs, a $6/7$ independent-set
-guarantee lifts to a $27/28\approx0.964286$ graph-Horn guarantee.  The
+guarantee lifts to a $27/28\approx0.964286$ graph-Horn guarantee.  For every
+bounded degree, a graph of minimum degree at least $\delta$ has
+$|E|\ge\delta\,\alpha(H)$, and a $\rho$-approximate independent set lifts to a
+graph-Horn guarantee $1-(1-\rho)/(\delta+1)$; with the Berman--Fujito
+$(\Delta+3)/5+\varepsilon$ independent-set guarantee, $d$-regular graphs give
+the graph-Horn guarantee $(d^2+3d+5)/((d+1)(d+3))$ as $\varepsilon\to0$, which is
+above $0.94615981$ exactly for $d=3$ and $d\ge11$ among $d\ge3$.  The
 Caro--Wei bound gives the general average-degree control
 $q\le\bar d(\bar d+1)/2$, recovering $q\le6$ for cubic graphs.  Complementing
 all variables gives the value-preserving dual-Horn presentation used by the
@@ -40,7 +46,7 @@ weighted Horn Unique-Games threshold, but the present image is a restricted
 graph-generated class; a gap-preserving hardness reduction into this same
 class remains necessary before drawing a complexity-class conclusion.  Lean~4
 formalizes the repair arithmetic, exact threshold, conditional cubic endpoint,
-and numerical comparison.
+the bounded-degree lift, and the numerical comparisons.
 \end{abstract}
 
 \maketitle
@@ -196,7 +202,7 @@ degree families.  In that dense branch the Caro--Wei upper bound on $q$ grows
 quadratically with $\bar d$ and therefore does not close the reduction by
 itself.
 
-\section{The cubic factor $27/28$}
+\section{The cubic factor $27/28$}\label{sec:cubic}
 
 Let $H$ be cubic.  Then $m=3n/2$.  Every independent set sends all three of its
 incident edges into its complement, so $\alpha(H)\le n/2$ and hence
@@ -246,6 +252,97 @@ target $\tau$ is
 \]
 This bound is also formalized in Lean.
 
+\section{Every bounded degree}\label{sec:bounded}
+
+The cubic lift uses two inputs: a lower bound on the edge padding in terms of $\alpha(H)$ and an independent-set guarantee.  Both extend to every bounded degree.
+
+\begin{lemma}[Padding from minimum degree]\label{lem:padding}
+If every vertex of $H$ has degree at least $\delta$, then $m\ge\delta\,\alpha(H)$.
+\end{lemma}
+
+\begin{proof}
+Let $I$ be a maximum independent set.  Each vertex of $I$ has at least $\delta$ incident edges, and the other endpoint of each such edge lies outside $I$.  An edge has at most one endpoint in $I$, so these edges are pairwise distinct for distinct vertices of $I$.  Hence $m\ge\delta|I|=\delta\,\alpha(H)$.
+\end{proof}
+
+For a $d$-regular graph, Lemma~\ref{lem:padding} gives $m\ge d\,\alpha(H)$; for $d=3$ this is~\eqref{eq:padding}.
+
+\begin{theorem}[Bounded-degree lift]\label{thm:bounded}
+Let $H$ have minimum degree at least $\delta\ge0$, let $0<\rho\le1$, and let $I$ be an independent set with $|I|\ge\rho\,\alpha(H)$.  The assignment that sets exactly the variables of $I$ to true satisfies
+\[
+ m+|I|\ \ge\ \Bigl(1-\frac{1-\rho}{\delta+1}\Bigr)\bigl(m+\alpha(H)\bigr)
+\]
+clauses of $F_H$.
+\end{theorem}
+
+\begin{proof}
+Write $\alpha=\alpha(H)$.  An independent set satisfies all $m$ edge clauses and exactly $|I|$ unit clauses, so the assignment satisfies $m+|I|$ clauses.  By Lemma~\ref{lem:padding}, $m\ge\delta\alpha$.  Then
+\[
+ (\delta+1)(m+|I|)-(\delta+\rho)(m+\alpha)
+ =(1-\rho)m+(\delta+1)|I|-(\delta+\rho)\alpha
+ \ge(1-\rho)\delta\alpha+(\delta+1)\rho\alpha-(\delta+\rho)\alpha=0.
+\]
+Dividing by $\delta+1$ and using $(\delta+\rho)/(\delta+1)=1-(1-\rho)/(\delta+1)$ gives the claim.
+\end{proof}
+
+The loss of the graph-Horn guarantee is therefore the loss $1-\rho$ of the independent-set guarantee divided by $\delta+1$.  For $\rho,\rho'$ the two lifted guarantees differ by $(\rho-\rho')/(\delta+1)$.  The integral form $(b\delta+a)(m+\alpha)\le b(\delta+1)(m+|I|)$, valid whenever $a\alpha\le b|I|$, $a\le b$, and $\delta\alpha\le m$, is verified in Lean; for $\delta=3$, $a=6$, $b=7$ it is the factor $27/28$ of Theorem~\ref{thm:cubic}.
+
+\begin{theorem}[Berman--Fujito lift for every degree]\label{thm:bf}
+Let $\Delta\ge3$, let $\varepsilon>0$, and let $H$ have maximum degree at most $\Delta$ and minimum degree at least $\delta\ge1$.  The polynomial-time algorithm of Berman and Fujito~\cite{BermanFujito1999} returns an independent set $I$ with $|I|\ge\rho_\varepsilon\,\alpha(H)$, where $\rho_\varepsilon=5/(\Delta+3+5\varepsilon)$, and the assignment selecting $I$ satisfies at least
+\[
+ 1-\frac{1-\rho_\varepsilon}{\delta+1}
+\]
+of the optimum $m+\alpha(H)$ clauses of $F_H$.  For a $d$-regular graph with $d\ge3$ and $\varepsilon\to0$ the guarantee tends to
+\[
+ L_d=1-\frac{d-2}{(d+1)(d+3)}=\frac{d^2+3d+5}{(d+1)(d+3)},
+\]
+and for every $\varepsilon>0$ it is at least $L_d-25\varepsilon/\bigl((d+1)(d+3)^2\bigr)$.
+\end{theorem}
+
+\begin{proof}
+The independent-set guarantee is the cited result: ratio $(\Delta+3)/5+\varepsilon$ on graphs of maximum degree $\Delta$, that is $|I|\ge\alpha(H)/((\Delta+3)/5+\varepsilon)=\rho_\varepsilon\,\alpha(H)$.  Theorem~\ref{thm:bounded} gives the lift.  For $\delta=\Delta=d$ and $\varepsilon=0$ one has $\rho_0=5/(d+3)$ and
+\[
+ 1-\rho_0=\frac{d-2}{d+3},\qquad
+ \frac{1-\rho_0}{d+1}=\frac{d-2}{(d+1)(d+3)}.
+\]
+Finally $\rho_0-\rho_\varepsilon=25\varepsilon/\bigl((d+3)(d+3+5\varepsilon)\bigr)\le25\varepsilon/(d+3)^2$, and the lifted guarantees differ by this quantity divided by $d+1$.
+\end{proof}
+
+For $d=3$ the cubic guarantee $6/7$ of~\cite{BermanFujito1999} replaces $5/6$ and gives the factor $27/28$ of Theorem~\ref{thm:cubic}; the formula $L_3=23/24$ is the value obtained from the degree-bound guarantee alone.  Table~\ref{tab:bf} lists $L_d$.
+
+\begin{table}[h]
+\caption{The endpoint $L_d$ of Theorem~\ref{thm:bf} for $d$-regular graphs, and its comparison with $0.94615981$.}\label{tab:bf}
+\begin{tabular}{rccc}
+$d$ & $L_d$ & decimal & $>0.94615981$ \\
+\hline
+3 & $23/24$ & $0.958333$ & yes \\
+4 & $33/35$ & $0.942857$ & no \\
+5 & $15/16$ & $0.937500$ & no \\
+6 & $59/63$ & $0.936508$ & no \\
+7 & $15/16$ & $0.937500$ & no \\
+8 & $31/33$ & $0.939394$ & no \\
+9 & $113/120$ & $0.941667$ & no \\
+10 & $135/143$ & $0.944056$ & no \\
+11 & $53/56$ & $0.946429$ & yes \\
+12 & $37/39$ & $0.948718$ & yes \\
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Exact comparison with $0.94615981$]\label{thm:compare}
+For every $d\ge11$, $L_d>0.94615981$.  For every $d$ with $4\le d\le10$, $L_d\le0.94615981$.
+\end{theorem}
+
+\begin{proof}
+Since $1-L_d=(d-2)/((d+1)(d+3))$ and $1-0.94615981=5384019/10^8$, the inequality $L_d>0.94615981$ is equivalent to $f(d)>0$ for $f(d)=5384019\,(d+1)(d+3)-10^8(d-2)$.  The function $f$ is a quadratic with $f'(d)=5384019(2d+4)-10^8$, which is positive for $d\ge11$, and $f(11)=904515192-900000000>0$; hence $f(d)>0$ for all $d\ge11$.  For $4\le d\le10$ put $g=-f$, a concave quadratic; $g(4)=200000000-188440665>0$ and $g(10)=800000000-769914717>0$, so $g\ge0$ on $[4,10]$, that is $L_d\le0.94615981$.
+\end{proof}
+
+As in Theorem~\ref{thm:cubic}, these comparisons are numerical statements about the restricted family $\{F_H\}$ and are not hardness contradictions.
+
+For the reverse direction, a graph of maximum degree at most $\Delta$ has $\bar d\le\Delta$, so~\eqref{eq:caro-padding} gives $q\le\Delta(\Delta+1)/2$.  Since $Q(q,\tau)$ is nondecreasing in $q$, a Horn ratio $\rho$ satisfying
+\[
+ \rho>1-\frac{2(1-\tau)}{\Delta(\Delta+1)+2}
+\]
+decodes to an independent set of ratio greater than $\tau$.  For $\Delta=3$ this is $1-(1-\tau)/7$ of Section~\ref{sec:cubic}.
+
 \section{The remaining hardness bridge}
 
 The next required result is not another numerical comparison.  It is a
@@ -276,7 +373,7 @@ inequality, the functions
 \]
 the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the
 cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact
-comparison with $0.94615981$.  The graph semantics,
+comparison with $0.94615981$.  The module \texttt{PNP.BoundedDegree} formalizes the bounded-degree lift of Theorem~\ref{thm:bounded} (real-valued and integral forms), the closed forms $L_d$ and $1-L_d$ of Theorem~\ref{thm:bf}, the exact comparison of Theorem~\ref{thm:compare} for $d\ge11$ and for $4\le d\le10$, the monotonicity of $Q$ in $q$, and the resulting decoding bound for maximum degree $\Delta$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis and proves the resulting end-to-end lift.  The graph semantics,
 the published independent-set algorithm, polynomial running times, and any
 future hardness reduction into $\{F_H\}$ are outside the current Lean scope.
 The standalone challenge and solution are prepared for Palomar comparison.
@@ -284,8 +381,10 @@ The standalone challenge and solution are prepared for Palomar comparison.
 \section*{Acknowledgments}
 
 OpenAI Codex assisted with the arithmetic audit, Lean formalization, and
-manuscript preparation.  The author reviewed the statements and is responsible
-for the final submission.
+manuscript preparation.  Claude (Anthropic) assisted with the
+bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization,
+and the organization of the repository.  The author reviewed the statements and
+is responsible for the final submission.
 
 \bibliographystyle{plainurl}
 \bibliography{biblio}
