@@ -88,7 +88,7 @@ modules:
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: axiomatized_as_hypotheses
-    notes: "The Berman-Fujito guarantee as an explicit hypothesis with its end-to-end lift, the BHZ threshold 0.95397990, 27/28 and 21/22 above it, S_d below it for d >= 5, L_d below it for 4 <= d <= 14 and above it from d = 15, and the arithmetic of thm:main: the decision inequality sK < W, the overhead budgets 27-28*gamma and 21-22*gamma with numerical bounds 0.288562 and 0.012442, and the room for the loss delta. The cited algorithm, UGC and the hardness theorem are not formalized."
+    notes: "The Berman-Fujito guarantee as an explicit hypothesis with its end-to-end lift, the BHZ threshold 0.95397990, 27/28 and 21/22 above it, S_d below it for d >= 5, L_d below it for 4 <= d <= 14 and above it from d = 15, and the arithmetic of thm:main: the decision inequality sK < W, the overhead budgets 27-28*gamma and 21-22*gamma with numerical bounds 0.288562 and 0.012442, and the room for the loss delta; and L_Delta > gamma* + C/(Delta+1)^2 for Delta >= 44 (thm:occurrence). The cited algorithm, UGC and the hardness theorem are not formalized."
 
 unformalized_in_lean:
   - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)

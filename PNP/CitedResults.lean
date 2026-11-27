@@ -78,6 +78,33 @@ theorem regular_lift_below_graph_horn_threshold (d : ℚ) (hd : 4 ≤ d)
     mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
   nlinarith
 
+/-! ### Bounded-occurrence barrier -/
+
+/-- For occurrence `d = Δ + 1` large enough, the direct Berman--Fujito endpoint `L_Δ` on
+`Δ`-regular graphs lies strictly above `γ* + C/d²`, the best a bounded-occurrence
+hardness threshold can be. -/
+theorem regular_lift_above_occurrence_barrier (Δ C : ℚ) (hΔ : 44 ≤ Δ) (_hC : 0 ≤ C)
+    (hCd : 2 * C ≤ (1 - graphHornUGCThreshold) * (Δ + 1) ^ 2) :
+    graphHornUGCThreshold + C / (Δ + 1) ^ 2 < liftRatio Δ (5 / (Δ + 3)) := by
+  have hΔ0 : 0 ≤ Δ := by linarith
+  have hd : (0 : ℚ) < Δ + 1 := by linarith
+  have hd2 : (0 : ℚ) < (Δ + 1) ^ 2 := by positivity
+  rw [liftRatio_bf Δ hΔ0]
+  have hκ : (1 - graphHornUGCThreshold) = 4602010 / 100000000 := by
+    unfold graphHornUGCThreshold; norm_num
+  have h1 : Δ / (Δ + 1) < (Δ ^ 2 + 3 * Δ + 5) / ((Δ + 1) * (Δ + 3)) := by
+    rw [div_lt_div_iff₀ hd (by positivity)]
+    nlinarith
+  have h2 : C / (Δ + 1) ^ 2 ≤ (1 - graphHornUGCThreshold) / 2 := by
+    rw [div_le_iff₀ hd2]
+    nlinarith
+  have h3 : 1 / (Δ + 1) ≤ (1 - graphHornUGCThreshold) / 2 := by
+    rw [div_le_iff₀ hd, hκ]
+    nlinarith
+  have h4 : Δ / (Δ + 1) = 1 - 1 / (Δ + 1) := by
+    field_simp; ring
+  linarith
+
 /-- Cited: Berman--Fujito. For maximum degree `D` and `ε > 0`, the independent set found
 has `α ≤ ((D + 3)/5 + ε) · found`, written without division. -/
 def BFGuarantee (D eps alpha found : ℚ) : Prop :=

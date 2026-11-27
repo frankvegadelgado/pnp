@@ -35,6 +35,7 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 | `prop:graphhorn-threshold` | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold` |
 | `prop:endpoints`, `tab:endpoints` | BoundedDegree, CitedResults | `liftRatio_bf`, `endpoint_table`, `regular_lift_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` |
 | `thm:main` (arithmetic of the final implication) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `margin_room` |
+| `thm:occurrence` (arithmetic) | BoundedDegree, CitedResults | `liftRatio_bf`, `regular_lift_above_occurrence_barrier` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |

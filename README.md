@@ -10,6 +10,8 @@ For a graph `H`, the formula `F_H` has a positive unit clause for every vertex a
 
 Theorem `thm:main` states: assume UGC, and suppose a polynomial reduction realizes the weighted BHZ hard gap `(c, s)` inside the simple graph-Horn family, either on cubic graphs with additive overhead `M₀ ≤ β c K` and `β < 27 - 28γ* ≈ 0.288562`, or on degree-three split images of `4`-regular graphs with `β < 21 - 22γ* ≈ 0.012442`, with `OPT(F_H) = M₀ + OPT_w(Ψ)` and a polynomial decoder losing at most `M₀`. Then the Berman–Fujito algorithm decides the gap in polynomial time, so `P = NP`.
 
+Theorem `thm:occurrence` gives the same implication without any offset for regular instances with unit variable weights and integer edge weights at occurrence `d = Δ + 1 ≥ 45`: the Berman–Fujito endpoint `L_Δ > 1 - 1/d` exceeds `γ* + C/d²` whenever `2C ≤ (1 - γ*)d²`, so a bounded-occurrence hardness gap at that level would be decided by the algorithm.
+
 The Lean development proves the arithmetic of this implication in `PNP.CitedResults` (`zero_overhead_decision`, the budgets, and `margin_room`). The Unique Games Conjecture, the BHZ hardness theorem, the Berman–Fujito algorithm and the reduction hypotheses of `thm:main` are not formalized.
 
 ## Repository layout
@@ -50,6 +52,7 @@ The Lean development proves the arithmetic of this implication in `PNP.CitedResu
 | `prop:graphhorn-threshold` | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold` |
 | `prop:endpoints`, `tab:endpoints` | BoundedDegree, CitedResults | `liftRatio_bf`, `endpoint_table`, `regular_lift_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` |
 | `thm:main` (arithmetic of the final implication) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `margin_room` |
+| `thm:occurrence` (arithmetic) | BoundedDegree, CitedResults | `liftRatio_bf`, `regular_lift_above_occurrence_barrier` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
