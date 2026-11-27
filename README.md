@@ -25,8 +25,10 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 
 | Module | Status | What it contains |
 | --- | --- | --- |
+| `GraphHorn` | formalized | The formula `F_H` on a finite simple graph: clauses as sets of literals, satisfied-clause count `|S| + m - e(S)`, Horn and dual-Horn properties, complementation, `deg(v) + 1` occurrences of each variable. |
+| `GraphTransfer` | formalized | Repair to an independent set, `OPT(F_H) = m + α(H)`, graph-level decoding, `m ≥ δ α(H)`, graph-level bounded-degree and cubic lifts, Caro–Wei bound with `2m ≤ Δ(Δ+1)α` and the decoding bound for maximum degree `Δ`. |
 | `IndependentSet` | formalized (arithmetic) | Repair inequality, exact reverse threshold, cross-multiplied Caro–Wei padding bound, cubic denominator seven, cubic `27/28` lift and `27/28 > 0.94615981`. |
-| `BoundedDegree` | formalized (arithmetic) | Lift of a `ρ` independent set under `m ≥ c α` (real and integral forms), the Berman–Fujito endpoint `(d² + 3d + 5)/((d + 1)(d + 3))`, the exact comparison with `0.94615981` for `d ≥ 11` and `4 ≤ d ≤ 10`, monotonicity of the required ratio and the decoding bound for maximum degree `Δ`. |
+| `BoundedDegree` | formalized (arithmetic) | Lift of a `ρ` independent set under `m ≥ c α` (real and integral forms), the Berman–Fujito endpoint `(d² + 3d + 5)/((d + 1)(d + 3))`, the exact comparison with `0.94615981` for `d ≥ 11` and `4 ≤ d ≤ 10`, Proposition `prop:mid-degree` (`L_d ≥ 59/63`, equality only at `d = 6`), the values of Table `tab:bf`, monotonicity of the required ratio and the decoding bound for maximum degree `Δ`. |
 | `CitedResults` | hypotheses | The Berman–Fujito guarantee as the explicit hypothesis `BFGuarantee` and the end-to-end lift `bf_end_to_end`, `bf_regular_endpoint`. |
 
 ## Lean theorems
@@ -41,22 +43,27 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 | `lem:padding`, `thm:bounded` (arithmetic) | BoundedDegree | `regular_lift_nat`, `lift_ratio_general`, `one_sub_liftRatio`, `liftRatio_sub` |
 | `thm:bf` | BoundedDegree, CitedResults | `liftRatio_bf`, `one_sub_liftRatio_bf`, `liftRatio_cubic`, `liftRatio_degree_three_bf`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end`, `bf_regular_endpoint` |
 | `thm:compare` | BoundedDegree | `bf_endpoint_above_horn_threshold`, `bf_endpoint_below_horn_threshold` |
+| `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
+| Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
+| Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
+| `thm:reverse` (graph level) | GraphTransfer | `decode` |
+| `lem:padding` | GraphTransfer | `padding_indep`, `padding_alpha` |
+| `thm:bounded`, `thm:cubic` (graph level) | GraphTransfer | `lift_graph`, `cubic_graph` |
+| Caro–Wei `eq:caro-wei`, `eq:caro-padding` | GraphTransfer | `caro_wei_sum`, `caro_wei_sq`, `caro_wei_max_degree`, `padding_max_degree`, `decode_max_degree` |
+| `prop:mid-degree` and the values of `tab:bf` | BoundedDegree | `bf_endpoint_ge`, `bf_endpoint_eq_iff`, `shortfall_bounds`, `table_values` |
 | Reverse direction for maximum degree `Δ` | BoundedDegree | `requiredRatio_mono`, `bounded_degree_required_eq`, `bounded_degree_decoded` |
 
 ## Cited, not proved
 
 - Berman–Fujito independent-set approximation (`BFGuarantee`).
-- Caro–Wei lower bound on the independence number.
 - APX-completeness of cubic Maximum Independent Set (Alimonti–Kann).
 - The Unique Games threshold `0.94615981` for unrestricted weighted MAX-`{1,2}`-HORN-SAT (Brakensiek–Huang–Zwick). The Unique Games Conjecture is not formalized.
 
 ## Not formalized in Lean
 
-- The explicit graph and clause semantics proving `OPT(F_H) = m + α(H)` (Theorem `thm:identity`); Lean has the arithmetic core of the repair.
-- Construction and polynomial running time of the repaired independent set.
-- The Caro–Wei bound itself (only its division-free consequence `caro_wei_padding_bound` is stated).
-- Lemma `lem:padding` as a graph statement (`m ≥ δ α(H)`); Lean has the arithmetic lift under the hypothesis `c α ≤ m`.
+- Construction and polynomial running time of the repaired independent set (Lean proves its existence and size).
 - The Berman–Fujito independent-set approximation algorithm (stated as the hypothesis `BFGuarantee` in `CitedResults`), APX-completeness of cubic Maximum Independent Set, and the Unique Games hardness theorem for unrestricted weighted MAX-`{1,2}`-HORN-SAT (only the decimal constant `0.94615981` is used).
+- The asymptotic discussion of the padding obstruction (Section 3.2 of the paper).
 - A gap-preserving reduction from a hard Horn family into the restricted family `{F_H}`, and any complexity-class consequence that depends on it.
 
 ## Toolchain

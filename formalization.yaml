@@ -51,7 +51,7 @@ automation:
     - method: manual
       notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
     - method: other
-      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the Acknowledgments of the manuscript (doc/paper.tex)."
+      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. Gemini (Google) proved Proposition prop:mid-degree. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the Acknowledgments of the manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
@@ -66,10 +66,20 @@ main_result:
   name: decodedRatio_gt_iff
   paper_theorem: thm:reverse
   statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
-  lean_modules: [PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
-  cited_not_formalized: [Berman-Fujito independent-set algorithm, Caro-Wei bound, APX-completeness of cubic Maximum Independent Set, Horn Unique-Games threshold 0.94615981]
+  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
+  cited_not_formalized: [Berman-Fujito independent-set algorithm, APX-completeness of cubic Maximum Independent Set, Horn Unique-Games threshold 0.94615981]
 
 modules:
+  - name: PNP.GraphHorn
+    path: PNP/GraphHorn.lean
+    status: formalized
+    notes: "The formula F_H on a finite simple graph: unit and edge clauses as sets of literals, the satisfied-clause count |S| + m - e(S) (eq:value), the Horn property of every clause with at most two literals, complementation to dual-Horn clauses preserving satisfaction (Section 2), and deg(v) + 1 occurrences of each variable."
+
+  - name: PNP.GraphTransfer
+    path: PNP/GraphTransfer.lean
+    status: formalized
+    notes: "Repair of an assignment to an independent set, OPT(F_H) = m + alpha(H) (thm:identity), graph-level decoding (thm:reverse), lem:padding (m >= delta alpha), graph-level bounded-degree and cubic lifts (thm:bounded, thm:cubic), the Caro-Wei bound with n^2 <= (2m + n) alpha, n <= (Delta + 1) alpha and 2m <= Delta (Delta + 1) alpha, and the decoding bound for maximum degree Delta."
+
   - name: PNP.IndependentSet
     path: PNP/IndependentSet.lean
     status: formalized_arithmetic
@@ -78,7 +88,7 @@ modules:
   - name: PNP.BoundedDegree
     path: PNP/BoundedDegree.lean
     status: formalized_arithmetic
-    notes: "Lift of an independent set of size at least rho alpha when m >= c alpha, in real and integral cross-multiplied forms (thm:bounded); the loss (1 - rho)/(c + 1); the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) and its loss (d - 2)/((d + 1)(d + 3)) (thm:bf); the exact comparison with 0.94615981, above for d >= 11 and at most for 4 <= d <= 10 (thm:compare); monotonicity of the required ratio in q and the decoding bound for maximum degree D."
+    notes: "Lift of an independent set of size at least rho alpha when m >= c alpha, in real and integral cross-multiplied forms (thm:bounded); the loss (1 - rho)/(c + 1); the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) and its loss (d - 2)/((d + 1)(d + 3)) (thm:bf); the exact comparison with 0.94615981, above for d >= 11 and at most for 4 <= d <= 10 (thm:compare); prop:mid-degree (L_d >= 59/63, equality only at d = 6) with its shortfalls and the table values; monotonicity of the required ratio in q and the decoding bound for maximum degree D."
 
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
@@ -86,10 +96,9 @@ modules:
     notes: "The Berman-Fujito guarantee as the explicit hypothesis BFGuarantee (5 alpha <= (D + 3 + 5 eps) found) and the end-to-end lift bf_end_to_end, bf_regular_endpoint. The algorithm and its running time are cited, not formalized."
 
 unformalized_in_lean:
-  - The explicit graph and clause semantics proving OPT(F_H)=m+alpha(H)
-  - Construction and polynomial running time of the repaired independent set
+  - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
   - The Berman-Fujito independent-set approximation algorithm (a hypothesis in PNP.CitedResults)
-  - The graph statement m >= delta alpha(H) of lem:padding (Lean has the arithmetic lift under the hypothesis c alpha <= m)
+  - The asymptotic discussion of the padding obstruction (Section 3.2 of the manuscript)
   - APX-completeness of cubic Maximum Independent Set
   - The unrestricted weighted Horn Unique-Games hardness theorem
   - A gap-preserving reduction from a hard Horn family into the restricted graph-Horn family {F_H}

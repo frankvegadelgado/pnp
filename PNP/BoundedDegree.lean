@@ -139,4 +139,54 @@ theorem bounded_degree_decoded (D q rho tau : ℚ) (hD' : 0 ≤ D) (hq : 0 ≤ q
   rw [bounded_degree_required_eq D tau hD'] at this
   linarith
 
+/-- Proposition `prop:mid-degree`: the Berman--Fujito endpoint is at least `59/63` for every
+integer `d ≥ 3`. -/
+theorem bf_endpoint_ge (d : ℕ) (hd : 3 ≤ d) :
+    (59 : ℚ) / 63 ≤ liftRatio d (5 / (d + 3)) := by
+  have hd0 : (0 : ℚ) ≤ d := by positivity
+  rw [liftRatio_bf d hd0]
+  have h1 : (0 : ℚ) < (d + 1) * (d + 3) := by positivity
+  rw [div_le_div_iff₀ (by norm_num) h1]
+  have hprod : (0 : ℚ) ≤ ((d : ℚ) - 6) * (4 * d - 23) := by
+    rcases le_or_gt d 5 with h | h
+    · have h' : (d : ℚ) ≤ 5 := by exact_mod_cast h
+      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
+    · have h' : (6 : ℚ) ≤ d := by exact_mod_cast h
+      exact mul_nonneg (by linarith) (by linarith)
+  nlinarith
+
+/-- Equality in `bf_endpoint_ge` holds exactly for `d = 6`. -/
+theorem bf_endpoint_eq_iff (d : ℕ) (hd : 3 ≤ d) :
+    liftRatio d (5 / (d + 3)) = 59 / 63 ↔ d = 6 := by
+  have hd0 : (0 : ℚ) ≤ d := by positivity
+  constructor
+  · intro h
+    rw [liftRatio_bf d hd0] at h
+    have h1 : ((d : ℚ) + 1) * (d + 3) ≠ 0 := by positivity
+    rw [div_eq_div_iff h1 (by norm_num)] at h
+    have hprod : ((d : ℚ) - 6) * (4 * d - 23) = 0 := by nlinarith
+    rcases mul_eq_zero.mp hprod with h6 | h23
+    · exact_mod_cast (by linarith : (d : ℚ) = 6)
+    · have : (4 * d : ℚ) = 23 := by linarith
+      have h' : 4 * d = 23 := by exact_mod_cast this
+      omega
+  · rintro rfl
+    norm_num [liftRatio]
+
+/-- Shortfalls of Proposition `prop:mid-degree` below `0.94615981`. -/
+theorem shortfall_bounds :
+    (94615981 : ℚ) / 100000000 - 59 / 63 < 9652 / 1000000 ∧
+    (94615981 : ℚ) / 100000000 - liftRatio 4 (5 / 7) < 3303 / 1000000 ∧
+    (94615981 : ℚ) / 100000000 - liftRatio 10 (5 / 13) < 2104 / 1000000 := by
+  norm_num [liftRatio]
+
+/-- The values `L_d` of the table of `thm:bf`. -/
+theorem table_values :
+    liftRatio 3 (5 / 6) = 23 / 24 ∧ liftRatio 4 (5 / 7) = 33 / 35 ∧
+    liftRatio 5 (5 / 8) = 15 / 16 ∧ liftRatio 6 (5 / 9) = 59 / 63 ∧
+    liftRatio 7 (5 / 10) = 15 / 16 ∧ liftRatio 8 (5 / 11) = 31 / 33 ∧
+    liftRatio 9 (5 / 12) = 113 / 120 ∧ liftRatio 10 (5 / 13) = 135 / 143 ∧
+    liftRatio 11 (5 / 14) = 53 / 56 ∧ liftRatio 12 (5 / 15) = 37 / 39 := by
+  norm_num [liftRatio]
+
 end PNP.BoundedDegree
