@@ -99,6 +99,31 @@ theorem splitEndpoint_eq (d : ℚ) (hd : 4 ≤ d) :
   ring_nf at hinv ⊢
   nlinarith [hinv]
 
+/-- Berman--Fujito endpoint `rho = 5/(d+3)` on `d`-regular graphs (`c = d`). -/
+theorem liftRatio_bf (d : ℚ) (hd : 0 ≤ d) :
+    liftRatio d (5 / (d + 3)) = (d ^ 2 + 3 * d + 5) / ((d + 1) * (d + 3)) := by
+  unfold liftRatio
+  have h1 : d + 1 ≠ 0 := by linarith
+  have h3 : d + 3 ≠ 0 := by linarith
+  field_simp
+
+/-- Exact values of the direct endpoint `L_d` and the split endpoint `S_d` for
+`4 ≤ d ≤ 15`. -/
+theorem endpoint_table :
+    liftRatio 4 (5 / 7) = 33 / 35 ∧ splitEndpoint 4 = 21 / 22 ∧
+    liftRatio 5 (5 / 8) = 15 / 16 ∧ splitEndpoint 5 = 103 / 108 ∧
+    liftRatio 6 (5 / 9) = 59 / 63 ∧ splitEndpoint 6 = 143 / 150 ∧
+    liftRatio 7 (5 / 10) = 15 / 16 ∧ splitEndpoint 7 = 61 / 64 ∧
+    liftRatio 8 (5 / 11) = 31 / 33 ∧ splitEndpoint 8 = 223 / 234 ∧
+    liftRatio 9 (5 / 12) = 113 / 120 ∧ splitEndpoint 9 = 263 / 276 ∧
+    liftRatio 10 (5 / 13) = 135 / 143 ∧ splitEndpoint 10 = 101 / 106 ∧
+    liftRatio 11 (5 / 14) = 53 / 56 ∧ splitEndpoint 11 = 343 / 360 ∧
+    liftRatio 12 (5 / 15) = 37 / 39 ∧ splitEndpoint 12 = 383 / 402 ∧
+    liftRatio 13 (5 / 16) = 213 / 224 ∧ splitEndpoint 13 = 141 / 148 ∧
+    liftRatio 14 (5 / 17) = 81 / 85 ∧ splitEndpoint 14 = 463 / 486 ∧
+    liftRatio 15 (5 / 18) = 275 / 288 ∧ splitEndpoint 15 = 503 / 528 := by
+  norm_num [splitEndpoint, splitPadding, liftRatio]
+
 /-- Loss of the cubic lift: a `rho` independent set lifts to `27/28 - (6/7 - rho)/4`. -/
 theorem liftRatio_cubic_loss (rho : ℚ) :
     liftRatio 3 rho = 27 / 28 - (6 / 7 - rho) / 4 := by

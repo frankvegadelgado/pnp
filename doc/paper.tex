@@ -12,7 +12,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[UGC + BHZ threshold + Berman--Fujito $\Rightarrow$ P = NP]{UGC $+$ the Brakensiek--Huang--Zwick threshold $+$ the Berman--Fujito algorithm $\Longrightarrow$ P $=$ NP}
+\title[UGC + BHZ + Berman--Fujito + zero-overhead realization $\Rightarrow$ P = NP]{UGC $+$ the Brakensiek--Huang--Zwick threshold $+$ the Berman--Fujito algorithm $+$ zero-overhead graph realization $\Longrightarrow$ P $=$ NP}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
@@ -221,9 +221,38 @@ decodes to an independent set of ratio greater than $\tau$.  For $\Delta=3$ this
 Complement every variable of $F_H$, writing $y_v=\neg x_v$.  The positive unit $(x_v)$ becomes $(\neg y_v)$ and the edge clause $(\neg x_u\lor\neg x_v)$ becomes $(y_u\lor y_v)$.  Hence the complemented family lies exactly in $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$, for which Brakensiek, Huang, and Zwick prove the UGC threshold $\gamma^*\approx0.95397990$~\cite[Theorem~4.7]{BrakensiekHuangZwick2024}.  The cubic endpoint $27/28$ and the degree-four split endpoint $21/22$ both exceed $\gamma^*$.
 \end{proposition}
 
+\begin{proposition}[Endpoints relative to $\gamma^*$]\label{prop:endpoints}
+For a $d$-regular graph, Theorem~\ref{thm:bounded} with the Berman--Fujito guarantee $5/(d+3)$ gives the direct endpoint $L_d=(d^2+3d+5)/((d+1)(d+3))$, and Theorem~\ref{thm:split} gives $S_d=(40d-97)/(42d-102)$.  Then $L_d<\gamma^*$ for $4\le d\le14$ and $L_d>\gamma^*$ for $d\ge15$, while $S_4>\gamma^*$ and $S_d<\gamma^*$ for $d\ge5$.  The values are listed in Table~\ref{tab:endpoints}.
+\end{proposition}
+
+\begin{proof}
+Since $1-L_d=(d-2)/((d+1)(d+3))$ and $1-\gamma^*=4602010/10^8$, the inequality $L_d>\gamma^*$ is equivalent to $f(d)>0$ for $f(d)=4602010\,(d+1)(d+3)-10^8(d-2)$.  The quadratic $f$ is convex with $f(4)=-38929650<0$, $f(14)=-26487450<0$ and $f(15)=25378880>0$, and it is increasing for $d\ge9$.  Hence $f<0$ on $[4,14]$ and $f>0$ for $d\ge15$.  For $S_d$, the inequality $S_d<\gamma^*$ is equivalent to $10^8(40d-97)<95397990\,(42d-102)$, that is $6715580\,d>30594980$, which holds exactly for $d\ge5$ among integers; $S_4=21/22>\gamma^*$ was shown above.
+\end{proof}
+
+\begin{table}[h]
+\caption{The direct endpoint $L_d$ and the split endpoint $S_d$ for $d$-regular origins, to be compared with $\gamma^*\approx0.953980$.}\label{tab:endpoints}
+\small
+\begin{tabular}{rcccc}
+$d$ & $L_d$ & decimal & $S_d$ & decimal \\
+\hline
+4 & $33/35$ & 0.942857 & $21/22$ & 0.954545 \\
+5 & $15/16$ & 0.937500 & $103/108$ & 0.953704 \\
+6 & $59/63$ & 0.936508 & $143/150$ & 0.953333 \\
+7 & $15/16$ & 0.937500 & $61/64$ & 0.953125 \\
+8 & $31/33$ & 0.939394 & $223/234$ & 0.952991 \\
+9 & $113/120$ & 0.941667 & $263/276$ & 0.952899 \\
+10 & $135/143$ & 0.944056 & $101/106$ & 0.952830 \\
+11 & $53/56$ & 0.946429 & $343/360$ & 0.952778 \\
+12 & $37/39$ & 0.948718 & $383/402$ & 0.952736 \\
+13 & $213/224$ & 0.950893 & $141/148$ & 0.952703 \\
+14 & $81/85$ & 0.952941 & $463/486$ & 0.952675 \\
+15 & $275/288$ & 0.954861 & $503/528$ & 0.952652 \\
+\end{tabular}
+\end{table}
+
 An arbitrary weighted instance of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$ is a graph with weighted edges and weighted vertex penalties, whereas $F_H$ has one unit clause per vertex, one clause per simple edge, and no parallel clauses.  The hypotheses of the following theorem state exactly how a weighted instance is realized inside $\{F_H\}$.
 
-\begin{theorem}[UGC $+$ BHZ threshold $+$ Berman--Fujito $\Longrightarrow$ $\mathrm{P}=\mathrm{NP}$]\label{thm:main}
+\begin{theorem}[UGC $+$ BHZ threshold $+$ Berman--Fujito $+$ zero-overhead realization $\Longrightarrow$ $\mathrm{P}=\mathrm{NP}$]\label{thm:main}
 Assume the Unique Games Conjecture, and let $\gamma^*\approx0.95397990$ be the threshold of Brakensiek, Huang, and Zwick for $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$.  Let $\Psi$ range over weighted instances of this problem of total weight $K$.  Then for every $\varepsilon>0$ there are $0<s<c$ with $s\le(\gamma^*+\varepsilon)c$ for which it is NP-hard to distinguish $\operatorname{OPT}_w(\Psi)\ge cK$ from $\operatorname{OPT}_w(\Psi)\le sK$.  Let $r=27/28$ and $0\le\beta<27-28\gamma^*\approx0.288562$, or let $r=21/22$ and $0\le\beta<21-22\gamma^*\approx0.012442$.  Suppose there is a polynomial-time reduction mapping each such $\Psi$ to a simple graph $H$ together with an efficiently computable integer $M_0\le\beta cK$ such that
 \begin{enumerate}
 \item $H$ is $3$-regular if $r=27/28$, and $H$ is the degree-three split image of a $4$-regular graph if $r=21/22$;
@@ -252,7 +281,7 @@ The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simp
  R(q,\rho)=\rho-q(1-\rho),\qquad
  Q(q,\tau)=1-\frac{1-\tau}{q+1},
 \]
-the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and $S_4=21/22$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$ and $S_4>\gamma^*$, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the direct endpoint $L_d$, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and the exact values of Table~\ref{tab:endpoints}.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$, $S_4>\gamma^*$, $S_d<\gamma^*$ for $d\ge5$, and the comparison of $L_d$ with $\gamma^*$ of Proposition~\ref{prop:endpoints}, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
 
 \section*{AI Provenance}
 

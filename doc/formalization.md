@@ -4,7 +4,7 @@ This document states what the Lean development proves, what it takes from the li
 
 ## Main result
 
-Theorem `thm:main`: **UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm ⟹ P = NP**, for a polynomial reduction realizing the weighted BHZ gap inside the simple graph-Horn family `{F_H}` with additive overhead `M₀ ≤ β c K`, `β < 27 - 28γ*` (cubic graphs, `r = 27/28`) or `β < 21 - 22γ*` (degree-three split images of `4`-regular graphs, `r = 21/22`), where `γ* ≈ 0.95397990` is the BHZ threshold of MAX CSP over `{x ∨ y, ¬x}`.
+Theorem `thm:main`: **UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP**, for a polynomial reduction realizing the weighted BHZ gap inside the simple graph-Horn family `{F_H}` with additive overhead `M₀ ≤ β c K`, `β < 27 - 28γ*` (cubic graphs, `r = 27/28`) or `β < 21 - 22γ*` (degree-three split images of `4`-regular graphs, `r = 21/22`), where `γ* ≈ 0.95397990` is the BHZ threshold of MAX CSP over `{x ∨ y, ¬x}`.
 
 Lean proves the arithmetic of the implication in `PNP.CitedResults`: `zero_overhead_decision` (the margin `γ + ε + (1 - r)β < r`, the soundness bound `s ≤ (γ + ε)c`, the offset bound `M₀ ≤ β c K` and the decoding bound `W ≥ r(M₀ + cK) - M₀` give `sK < W`), `cubic_overhead_budget` and `split_overhead_budget` (`(r - γ)/(1 - r) = 27 - 28γ` and `21 - 22γ`), `cubic_overhead_budget_value` and `split_overhead_budget_value` (the budgets exceed `0.288562` and `0.012442` at `γ*`), and `margin_room` (a positive loss `δ` serves both as the Berman–Fujito `ε` and as the gap parameter). The Unique Games Conjecture and the BHZ hardness theorem are not formalized.
 
@@ -33,6 +33,7 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 | Berman–Fujito hypothesis | CitedResults | `BFGuarantee`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end` |
 | `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_four`, `split_four_above_graph_horn_threshold` |
 | `prop:graphhorn-threshold` | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold` |
+| `prop:endpoints`, `tab:endpoints` | BoundedDegree, CitedResults | `liftRatio_bf`, `endpoint_table`, `regular_lift_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` |
 | `thm:main` (arithmetic of the final implication) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `margin_room` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |

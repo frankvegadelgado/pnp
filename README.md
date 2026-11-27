@@ -1,10 +1,10 @@
-# UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm ⟹ P = NP
+# UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP
 
-Lean 4 formalization for *UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm ⟹ P = NP* (`doc/paper.tex`). `formalization.yaml` is the machine-readable inventory; this file explains it.
+Lean 4 formalization for *UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP* (`doc/paper.tex`). `formalization.yaml` is the machine-readable inventory; this file explains it.
 
 ## Main result
 
-**UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm ⟹ P = NP** (Theorem `thm:main`).
+**UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP** (Theorem `thm:main`).
 
 For a graph `H`, the formula `F_H` has a positive unit clause for every vertex and the Horn clause `¬x_u ∨ ¬x_v` for every edge. The manuscript proves `OPT(F_H) = |E(H)| + α(H)` and repairs an assignment of value `A` to an independent set of size at least `A - |E(H)|` (Theorem `thm:identity`). A `ρ`-approximate independent set lifts to the guarantee `1 - (1 - ρ)/(δ + 1)` when the minimum degree is at least `δ` (Theorem `thm:bounded`). The Berman–Fujito algorithm gives `27/28` on cubic graphs and, after degree-three vertex splitting of a `4`-regular graph, `S_4 = 21/22` on subcubic graphs. Complementing every variable turns `F_H` into MAX CSP over `{x ∨ y, ¬x}`, whose Brakensiek–Huang–Zwick threshold under UGC is `γ* ≈ 0.95397990`; both `27/28` and `21/22` exceed it.
 
@@ -32,8 +32,8 @@ The Lean development proves the arithmetic of this implication in `PNP.CitedResu
 | `GraphHorn` | formalized | The formula `F_H` on a finite simple graph: clauses as sets of literals, satisfied-clause count `|S| + m - e(S)`, Horn and dual-Horn properties, complementation, `deg(v) + 1` occurrences of each variable. |
 | `GraphTransfer` | formalized | Repair to an independent set, `OPT(F_H) = m + α(H)`, graph-level decoding, `m ≥ δ α(H)`, graph-level bounded-degree and cubic lifts, Caro–Wei bound with `2m ≤ Δ(Δ+1)α` and the decoding bound for maximum degree `Δ`. |
 | `IndependentSet` | formalized (arithmetic) | Repair inequality, exact reverse threshold, cross-multiplied Caro–Wei padding bound, cubic denominator seven, cubic `27/28` lift and `27/28 > 0.95397990`. |
-| `BoundedDegree` | formalized (arithmetic) | The bounded-degree lift, the cubic loss formula, the split padding `c_d = (5d - 12)/(2d - 5)`, the split endpoint `S_d = (40d - 97)/(42d - 102)` and `S_4 = 21/22`. |
-| `CitedResults` | cited hypothesis and final implication | The Berman–Fujito guarantee as a hypothesis; the BHZ threshold `γ*`; `27/28 > γ*` and `S_4 > γ*`; the end-to-end Berman–Fujito certificate; and the arithmetic of the final implication (decision inequality, overhead budgets `27 - 28γ*` and `21 - 22γ*`, room for the loss `δ`). |
+| `BoundedDegree` | formalized (arithmetic) | The bounded-degree lift, the direct endpoint `L_d` and exact endpoint table for `4 ≤ d ≤ 15`, the cubic loss formula, the split padding `c_d = (5d - 12)/(2d - 5)`, the split endpoint `S_d = (40d - 97)/(42d - 102)` and `S_4 = 21/22`. |
+| `CitedResults` | cited hypothesis and final implication | The Berman–Fujito guarantee as a hypothesis; the BHZ threshold `γ*`; `27/28 > γ*`, `S_4 > γ*`, `S_d < γ*` for `d ≥ 5`, and `L_d` below `γ*` for `4 ≤ d ≤ 14` and above from `d = 15`; the end-to-end Berman–Fujito certificate; and the arithmetic of the final implication (decision inequality, overhead budgets `27 - 28γ*` and `21 - 22γ*`, room for the loss `δ`). |
 
 ## Lean theorems
 
@@ -48,6 +48,7 @@ The Lean development proves the arithmetic of this implication in `PNP.CitedResu
 | Berman–Fujito hypothesis | CitedResults | `BFGuarantee`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end` |
 | `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_four`, `split_four_above_graph_horn_threshold` |
 | `prop:graphhorn-threshold` | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold` |
+| `prop:endpoints`, `tab:endpoints` | BoundedDegree, CitedResults | `liftRatio_bf`, `endpoint_table`, `regular_lift_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` |
 | `thm:main` (arithmetic of the final implication) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `margin_room` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
