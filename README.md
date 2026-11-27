@@ -1,10 +1,18 @@
-# UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP
+# UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP
 
-Lean 4 formalization for *UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP* (`doc/paper.tex`). `formalization.yaml` is the machine-readable inventory; this file explains it.
+Lean 4 formalization for *UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP* (`doc/paper.tex`). `formalization.yaml` is the machine-readable inventory; this file explains it.
 
 ## Main result
 
-**UGC + the Brakensiek–Huang–Zwick threshold + the Berman–Fujito algorithm + zero-overhead graph realization ⟹ P = NP** (Theorem `thm:main`).
+**UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP** (Theorem `thm:mmm-main`).
+
+The new primary route complements the BHZ maximization objective. For the BHZ matching distribution, direct evaluation gives completeness `c ≈ 0.9165449223` and soundness `s = γ*c ≈ 0.8743654333`, hence the minimization gap `(1-s)/(1-c) ≈ 1.50541549`. This exceeds the best published cubic minimum-maximal-matching ratio `25/18 + o(1) ≈ 1.388889`. Lean proves the conservative rational crossing
+
+`(25/18)(1 - 229/250) < 1 - 0.95398(229/250)`.
+
+Theorem `thm:mmm-main` is conditional on two items not supplied by the cited papers: a certified interval proof that the BHZ distribution has `c ≥ 229/250`, and a polynomial zero-offset realization `μ(G_Ψ) = λ(K - OPT(Ψ))` by connected cubic graphs. Under those hypotheses, a `(25/18 + η)` approximation distinguishes the BHZ promise. The classical cubic vertex-cover-to-edge-domination reduction does not suffice because its identity `μ(G′) = 2n + τ(G)` introduces a gap-compressing baseline.
+
+The earlier Berman–Fujito route remains in the manuscript as a comparison and barrier analysis:
 
 For a graph `H`, the formula `F_H` has a positive unit clause for every vertex and the Horn clause `¬x_u ∨ ¬x_v` for every edge. The manuscript proves `OPT(F_H) = |E(H)| + α(H)` and repairs an assignment of value `A` to an independent set of size at least `A - |E(H)|` (Theorem `thm:identity`). A `ρ`-approximate independent set lifts to the guarantee `1 - (1 - ρ)/(δ + 1)` when the minimum degree is at least `δ` (Theorem `thm:bounded`). The Berman–Fujito algorithm gives `27/28` on cubic graphs and, after degree-three vertex splitting of a `4`-regular graph, `S_4 = 21/22` on subcubic graphs. Complementing every variable turns `F_H` into MAX CSP over `{x ∨ y, ¬x}`, whose Brakensiek–Huang–Zwick threshold under UGC is `γ* ≈ 0.95397990`; both `27/28` and `21/22` exceed it.
 
@@ -12,9 +20,9 @@ Theorem `thm:main` states: assume UGC, and suppose a polynomial reduction realiz
 
 Theorem `thm:occurrence` gives the same implication without any offset for regular instances with unit variable weights and integer edge weights at occurrence `d = Δ + 1 ≥ 45`: the Berman–Fujito endpoint `L_Δ > 1 - 1/d` exceeds `γ* + C/d²` whenever `2C ≤ (1 - γ*)d²`, so a bounded-occurrence hardness gap at that level would be decided by the algorithm.
 
-The paper now isolates the exact gap-preserving reduction into this regular class as Lemma `lem:regular-gap-transfer`. It proves two structural obstructions. Proposition `prop:no-affine-amplifier` shows that a common-baseline affine realization has gap ratio at least `Δ/(Δ+1) ≥ 44/45 = 0.977777...`, above the permitted `(1+γ*)/2 = 0.97698995`. Proposition `prop:baseline-separator` handles varying baselines: any successful gap transfer forces `W_E/n` into disjoint, explicitly computable intervals in the yes and no cases, so the reduction plus this elementary statistic already decides the source promise without Berman–Fujito. The paper also clarifies that BHZ's hard distribution uses only `x ∨ y` and `¬x`, but its theorem supplies none of the required occurrence, simple-support, or one-unit-unary regularity. Thus neither baseline variant is an ordinary missing padding gadget; a successful construction would itself contain the claimed complexity collapse.
+The paper now isolates the exact gap-preserving reduction into this regular class as Lemma `lem:regular-gap-transfer`. It proves two structural obstructions. Proposition `prop:no-affine-amplifier` shows that a common-baseline affine realization has gap ratio at least `Δ/(Δ+1) ≥ 44/45 = 0.977777...`, above the permitted `(1+γ*)/2 = 0.97698995`. Proposition `prop:baseline-separator` handles varying baselines: any successful gap transfer forces `W_E/n` into disjoint, explicitly computable intervals in the yes and no cases. Proposition `prop:baseline-equivalence` closes the logical loop with explicit `K_45` templates (edge weights `1` and `3`): such a non-common-baseline reduction exists exactly when the source BHZ promise already has a polynomial-time decider. The paper also clarifies that BHZ's hard distribution uses only `x ∨ y` and `¬x`, but its theorem supplies none of the required occurrence, simple-support, or one-unit-unary regularity. Thus neither baseline variant is an ordinary missing padding gadget; a successful construction would itself contain the claimed complexity collapse.
 
-The Lean development proves the arithmetic of this implication in `PNP.CitedResults` (`zero_overhead_decision`, the budgets, `margin_room`, `affine_barrier_above_occurrence_target`, and `variable_baseline_barrier_above_occurrence_target`). The Unique Games Conjecture, the BHZ hardness theorem, the Berman–Fujito algorithm and the reduction hypotheses of `thm:main` are not formalized.
+The Lean development proves the arithmetic of this implication in `PNP.CitedResults` (`zero_overhead_decision`, the budgets, `margin_room`, `affine_barrier_above_occurrence_target`, `variable_baseline_barrier_above_occurrence_target`, and `clique45_template_gap`). The Unique Games Conjecture, the BHZ hardness theorem, the Berman–Fujito algorithm and the reduction hypotheses of `thm:main` are not formalized.
 
 ## Repository layout
 

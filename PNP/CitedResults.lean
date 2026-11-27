@@ -142,6 +142,51 @@ theorem variable_baseline_barrier_above_occurrence_target (Δ C : ℚ)
   have hpos : (0 : ℚ) < 2 / (Δ + 1) ^ 2 := by positivity
   linarith
 
+/-- Exact arithmetic for the two `K₄₅` templates: unit edge weights give optimum
+density `991/1035`, edge weight three gives `2971/3015`, and their ratio is below
+the maximal allowed occurrence target `(1 + γ*)/2`. -/
+theorem clique45_template_gap :
+    ((991 : ℚ) / 1035) / ((2971 : ℚ) / 3015) <
+      (1 + graphHornUGCThreshold) / 2 := by
+  norm_num [graphHornUGCThreshold]
+
+/-! ### The violation-gap route through cubic minimum maximal matching -/
+
+/-- The asymptotic approximation factor for minimum maximal matching on connected cubic
+graphs proved by Cames van Batenburg.  The cited algorithm has an additive `O(1/n)` term;
+for every fixed positive loss this gives a `(25/18 + loss)` approximation by solving the
+finitely many smaller graphs exactly. -/
+def cubicMMMApproxRatio : ℚ := 25 / 18
+
+/-- A conservative rational floor below the numerical SDP completeness
+`c ≈ 0.9165449223` of the BHZ matching distribution.  Establishing this floor by certified
+interval evaluation of the Gaussian formula is deliberately kept as an external premise. -/
+def bhzMatchingCompletenessFloor : ℚ := 229 / 250
+
+/-- The proved upper endpoint `0.95398` for the BHZ threshold. -/
+def graphHornUGCThresholdCeiling : ℚ := 47699 / 50000
+
+/-- At completeness `c ≥ 229/250` and soundness `s ≤ 0.95398 c`, the complementary
+minimization gap is already strictly larger than `25/18`.  Written without division, this
+is exactly the inequality needed by a cubic minimum-maximal-matching approximation. -/
+theorem bhz_violation_gap_above_cubic_mmm :
+    cubicMMMApproxRatio * (1 - bhzMatchingCompletenessFloor) <
+      1 - graphHornUGCThresholdCeiling * bhzMatchingCompletenessFloor := by
+  norm_num [cubicMMMApproxRatio, bhzMatchingCompletenessFloor,
+    graphHornUGCThresholdCeiling]
+
+/-- Arithmetic decision lemma for a zero-offset violation-preserving realization.  In a
+yes instance the approximation output `A` is at most `r λ (1-c)K`; if this lies below the
+no-instance floor `λ(1-s)K`, comparing with that floor decides the promise. -/
+theorem mmm_yes_below_no_threshold
+    (r c s scale K A : ℚ) (hscalePos : 0 < scale) (hK : 0 < K)
+    (hgap : r * (1 - c) < 1 - s)
+    (hA : A ≤ r * scale * (1 - c) * K) :
+    A < scale * (1 - s) * K := by
+  have hscale : 0 < scale * K := mul_pos hscalePos hK
+  have := mul_lt_mul_of_pos_right hgap hscale
+  nlinarith
+
 /-- Cited: Berman--Fujito. For maximum degree `D` and `ε > 0`, the independent set found
 has `α ≤ ((D + 3)/5 + ε) · found`, written without division. -/
 def BFGuarantee (D eps alpha found : ℚ) : Prop :=

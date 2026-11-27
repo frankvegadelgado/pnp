@@ -12,7 +12,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[UGC + BHZ + Berman--Fujito + zero-overhead realization $\Rightarrow$ P = NP]{UGC $+$ the Brakensiek--Huang--Zwick threshold $+$ the Berman--Fujito algorithm $+$ zero-overhead graph realization $\Longrightarrow$ P $=$ NP}
+\title[UGC + BHZ + cubic edge domination + violation realization $\Rightarrow$ P = NP]{UGC $+$ the Brakensiek--Huang--Zwick hard distribution $+$ cubic edge domination (minimum maximal matching) $+$ violation-preserving realization $\Longrightarrow$ P $=$ NP}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
@@ -23,7 +23,7 @@
 \begin{document}
 
 \begin{abstract}
-For a graph $H=(V,E)$, give every vertex $v$ a positive unit clause $(x_v)$ and every edge $uv$ the Horn clause $(\neg x_u\lor\neg x_v)$.  The resulting graph-Horn MAX-$\{1,2\}$-SAT instance $F_H$ has exact optimum $\operatorname{OPT}(F_H)=|E|+\alpha(H)$, and an assignment of value $A$ repairs constructively to an independent set of size at least $A-|E|$.  A $\rho$-approximate independent set lifts to a graph-Horn guarantee $1-(1-\rho)/(\delta+1)$ whenever the minimum degree is at least $\delta$.  With the Berman--Fujito guarantees this gives $27/28$ on cubic graphs and, after degree-three vertex splitting of a $4$-regular graph, $21/22$ on subcubic graphs; both exceed the threshold $\gamma^*\approx0.95397990$ of Brakensiek, Huang, and Zwick for $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$, the language of $F_H$ after complementing every variable.  Consequently, assuming the Unique Games Conjecture, a polynomial reduction that realizes the weighted BHZ hard gap inside the simple graph-Horn family with additive overhead below $27-28\gamma^*$ (cubic) or $21-22\gamma^*$ (split) yields $\mathrm{P}=\mathrm{NP}$.  The same argument applies without any offset to regular instances with unit variable weights and integer edge weights, for which the Berman--Fujito guarantee $L_\Delta>1-1/(\Delta+1)$ lies above $\gamma^*+C/(\Delta+1)^2$ for large $\Delta$ (Theorem~\ref{thm:occurrence}).  Lean~4 formalizes the identities, the lifts, the thresholds, and the arithmetic of this implication.
+Complementing the objective of the Brakensiek--Huang--Zwick (BHZ) hard distribution turns satisfied weight into violated weight.  Its matching distribution has numerical completeness $c\approx0.91654492$ and soundness $s=\gamma^*c\approx0.87436543$, so the resulting minimization gap is $(1-s)/(1-c)\approx1.505415>25/18$.  The polynomial algorithm of Cames van Batenburg approximates minimum maximal matching (equivalently, edge domination) on connected cubic graphs within $25/18+o(1)$.  We therefore isolate a new sufficient route: a polynomial, zero-offset realization of BHZ violated weight as the minimum maximal matching number of a connected cubic graph would decide the BHZ promise and imply $\mathrm P=\mathrm{NP}$ under UGC.  The old Berman--Fujito graph-Horn route is retained for comparison, together with its common-baseline and bounded-occurrence barriers.  Crucially, neither the required cubic realization nor a certified interval proof of the conservative completeness bound $c\ge229/250$ is supplied by the cited BHZ theorem; these remain explicit hypotheses.  Lean~4 checks the rational inequality showing that $c\ge229/250$ and $s\le0.95398c$ leave room above $25/18$, as well as the arithmetic of both conditional implications.
 \end{abstract}
 
 \maketitle
@@ -286,6 +286,113 @@ Run the Berman--Fujito algorithm~\cite{BermanFujito1999} on $G$ with $\varepsilo
 If $\operatorname{OPT}_w(\Psi)\ge cK$, then $W\ge r'cK>(\gamma^*+C/d^2)cK\ge sK$.  If $\operatorname{OPT}_w(\Psi)\le sK$, then $W\le sK$, since $W$ is the weight of an assignment.  Hence the test $W>sK$ distinguishes the two cases in polynomial time, and the NP-hard gap problem on $\mathcal C_\Delta$ is in $\mathrm{P}$.
 \end{proof}
 
+\section{The complementary violation gap and cubic edge domination}
+\label{sec:mmm}
+
+For an instance $\Psi$ of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$ of
+total weight $K$, define its minimum violated weight by
+\[
+ \operatorname{Viol}(\Psi):=K-\operatorname{OPT}_w(\Psi).
+\]
+If the BHZ maximization promise has completeness $c$ and soundness $s$, its
+complement is the minimization promise
+\[
+ \operatorname{Viol}(\Psi)\le(1-c)K
+ \quad\hbox{versus}\quad
+ \operatorname{Viol}(\Psi)\ge(1-s)K .
+\]
+Thus the relevant multiplicative gap is $(1-s)/(1-c)$, not $s/c$.
+
+For the matching distribution $\Theta_1$ in the BHZ proof, their
+Proposition~4.5 gives
+\[
+ c=p_1+p_2\frac{1-b^*}{2},qquad p_1+p_2=1,
+\]
+where $b^*\approx-0.1824167935$ and $p_2/p_1$ is the Gaussian expression in
+their equation defining the matching distribution.  Direct numerical
+evaluation gives
+\[
+ c\approx0.9165449223,qquad
+ s=\gamma^*c\approx0.8743654333,qquad
+ \frac{1-s}{1-c}\approx1.50541549.
+\]
+Theorem~4.4 of BHZ certifies the displayed intervals for $b^*$ and
+$\gamma^*$, but the paper does not state a certified interval for the
+derived number $c$.  We therefore use the conservative bound
+\begin{equation}\label{eq:bhz-completeness-floor}
+ c\ge\frac{229}{250}=0.916
+\end{equation}
+as an explicit premise, rather than treating the decimal evaluation as a
+proved consequence of the citation.  Together with
+$s\le0.95398c$, it gives, by exact rational arithmetic,
+\begin{equation}\label{eq:mmm-crossing}
+ \frac{25}{18}(1-c)<1-s.
+\end{equation}
+Indeed the left-to-right margin at $c=229/250$ and
+$s=0.95398c$ is positive; equivalently
+$(1-s)/(1-c)\ge525643/350000>25/18$.
+
+Let $\mu(G)$ denote the minimum size of a maximal matching of $G$, equivalently
+its edge domination number.  The equality is constructive: a maximal matching
+dominates every edge, while an edge-dominating set can be reduced to a matching
+and extended to a maximal matching without increasing its cardinality.  Cames van Batenburg proved that a connected
+cubic graph on $n$ vertices has a polynomial-time constructible maximal
+matching of size at most $5n/12+1/2$.  Since
+$\mu(G)\ge3n/10$, this is a
+$(25/18+5/(3n))$ approximation~\cite{CamesVanBatenburg2022}.  Consequently,
+for every fixed $\eta>0$ there is a polynomial
+$(25/18+\eta)$-approximation on connected cubic graphs: solve the finitely
+many graphs below the corresponding constant size exactly and use the cited
+algorithm on the rest.
+
+\begin{lemma}[Violation-preserving cubic realization]\label{lem:mmm-realization}
+Assume that there are constants $\lambda>0$ and $c,s$ satisfying
+\eqref{eq:mmm-crossing}, and a polynomial-time map which, on every instance
+$\Psi$ in the BHZ promise, outputs a connected cubic graph $G_\Psi$ such that
+\[
+ \mu(G_\Psi)=\lambda\operatorname{Viol}(\Psi).
+\]
+Then the BHZ promise is decidable in polynomial time.
+\end{lemma}
+
+\begin{proof}
+Choose $\eta>0$ so that
+$(25/18+\eta)(1-c)<1-s$, run the corresponding cubic approximation algorithm,
+and let $M$ be the size it returns.  In the completeness case,
+\[
+ M\le(25/18+\eta)\mu(G_\Psi)
+ \le(25/18+\eta)\lambda(1-c)K
+ <\lambda(1-s)K.
+\]
+In the soundness case every maximal matching, including the returned one, has
+size at least $\mu(G_\Psi)\ge\lambda(1-s)K$.  Comparing $M$ with the displayed
+threshold decides the promise.
+\end{proof}
+
+\begin{theorem}[UGC $+$ BHZ $+$ cubic violation realization
+$\Longrightarrow\mathrm P=\mathrm{NP}$]\label{thm:mmm-main}
+Assume UGC, the BHZ matching-hardness construction with
+$c\ge229/250$ and $s\le0.95398c$, and the realization of
+Lemma~\ref{lem:mmm-realization}.  Then $\mathrm P=\mathrm{NP}$.
+\end{theorem}
+
+\begin{proof}
+Exact rational arithmetic gives \eqref{eq:mmm-crossing}.  The BHZ promise is
+NP-hard under UGC, while Lemma~\ref{lem:mmm-realization} puts it in $\mathrm P$.
+\end{proof}
+
+This route avoids the large satisfied-clause baseline that defeated the
+Berman--Fujito transfer: violations have no common additive $K$ term.  It does
+not, however, supply the realization lemma.  In particular, the classical
+Yannakakis--Gavril reduction from cubic vertex cover to edge domination has
+the affine identity $\mu(G')=2n+\tau(G)$~\cite{YannakakisGavril1980}; its
+$2n$ baseline compresses the multiplicative gap below the range needed here.
+A successful construction must encode BHZ violated weight with zero offset,
+or with an offset small enough that the strict inequality in
+\eqref{eq:mmm-crossing} survives.  Degree reduction of the known high-degree
+UGC hardness construction for minimum maximal matching is another possible
+approach, but no such cubic, gap-preserving degree reduction is proved here.
+
 \subsection{The missing regularization reduction}
 
 The bounded-occurrence hypothesis in Theorem~\ref{thm:occurrence} is not a
@@ -469,6 +576,63 @@ where the last inequality is Proposition~\ref{prop:no-affine-amplifier}'s
 arithmetic.  This contradicts $s'/c'\le\theta$, so $L>U$.
 \end{proof}
 
+The preceding statement can be sharpened to an equivalence, with completely
+explicit target instances.  This identifies exactly what would be needed to
+``fill'' the remaining gap.
+
+\begin{proposition}[Non-common-baseline transfer is equivalent to deciding the source gap]
+\label{prop:baseline-equivalence}
+Let $\mathcal B$ be the BHZ source promise problem.  Set $\Delta=44$, $d=45$,
+and
+\[
+ C=\frac{(1-\gamma^*)45^2}{2},\qquad
+ \theta=\gamma^*+\frac{C}{45^2}=\frac{1+\gamma^*}{2}.
+\]
+The following are equivalent.
+\begin{enumerate}
+\item $\mathcal B$ is decidable in polynomial time.
+\item There is a polynomial-time non-common-baseline reduction satisfying
+Lemma~\ref{lem:regular-gap-transfer} for
+\[
+ c'=\frac{2971}{3015},\qquad s'=\frac{991}{1035},
+ \qquad \frac{s'}{c'}<\theta.
+\]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Assume first that a polynomial-time decider $D$ for $\mathcal B$ is available.
+Let $G=K_{45}$, so $n=45$, $|E|=990$, and $\alpha(G)=1$.  Define two members
+of $\mathcal C_{44}$ on this same graph.  In $T_{\rm no}$ every edge has weight
+$1$, while in $T_{\rm yes}$ every edge has weight $3$.  Their total weights and
+optima are
+\[
+ (K_{\rm no},\operatorname{OPT}(T_{\rm no}))=(1035,991),
+ \qquad
+ (K_{\rm yes},\operatorname{OPT}(T_{\rm yes}))=(3015,2971).
+\]
+On input $\Psi$, run $D$ and output $T_{\rm yes}$ if $D$ accepts and
+$T_{\rm no}$ otherwise.  This is a polynomial-time reduction with the stated
+completeness and soundness.  Direct integer arithmetic gives
+\[
+ \frac{991/1035}{2971/3015}<\frac{1+\gamma^*}{2},
+\]
+and $2C=(1-\gamma^*)45^2$, so all parameters satisfy
+Lemma~\ref{lem:regular-gap-transfer}.
+
+Conversely, given the reduction in (2), Proposition~\ref{prop:baseline-separator}
+supplies explicit disjoint bounds $U<L$.  Compute the reduction's output and
+accept exactly when $W_E/n$ lies above any fixed threshold in $(U,L)$.  This
+decides $\mathcal B$ in polynomial time.
+\end{proof}
+
+Thus the non-common-baseline construction is now characterized rather than
+left as an unspecified gadget.  Its forward implementation requires the very
+polynomial-time BHZ-gap decider whose existence would yield the claimed
+complexity collapse.  Supplying that decider without assuming the conclusion
+would prove a new $\mathrm P=\mathrm{NP}$ result (under the stated UGC-to-NP-hardness
+premise); it cannot be inserted as a routine reduction step.
+
 The direct-hardness alternative is a genuinely additional theorem, not a
 corollary hidden in the cited BHZ result.  The BHZ matching distribution does
 already use only $x\lor y$ and $\neg x$, but Theorem~4.7 controls neither the
@@ -480,12 +644,12 @@ by a soft gadget while preserving the required ratio would itself require a
 new proof.  Thus a direct proof would have to rework the underlying UGC dictatorship test
 so that all three structural properties hold while proving the quantitative
 loss $C/d^2$; no such result is assumed or proved here.  Together with
-Propositions~\ref{prop:no-affine-amplifier} and~\ref{prop:baseline-separator}
-show that a non-common-baseline construction can work only by making an
-elementary output statistic decide the original hard promise.  Thus direct
-structured hardness and non-common-baseline gap transfer are not presently
-independent gadget routes: either one would already contain the claimed
-complexity collapse.
+Propositions~\ref{prop:no-affine-amplifier},~\ref{prop:baseline-separator},
+and~\ref{prop:baseline-equivalence} show that a non-common-baseline
+construction can work only by making an elementary output statistic decide
+the original hard promise.  Thus direct structured hardness and
+non-common-baseline gap transfer are not presently independent gadget routes:
+either one would already contain the claimed complexity collapse.
 
 \section{Lean scope}
 
@@ -494,7 +658,7 @@ The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simp
  R(q,\rho)=\rho-q(1-\rho),\qquad
  Q(q,\tau)=1-\frac{1-\tau}{q+1},
 \]
-the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the direct endpoint $L_d$, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and the exact values of Table~\ref{tab:endpoints}.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$, $S_4>\gamma^*$, $S_d<\gamma^*$ for $d\ge5$, and the comparison of $L_d$ with $\gamma^*$ of Proposition~\ref{prop:endpoints}, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  It also proves $L_\Delta>\gamma^*+C/d^2$, the affine barrier $\Delta/(\Delta+1)>\gamma^*+C/d^2$, and the stronger variable-baseline barrier used in Proposition~\ref{prop:baseline-separator}, for $\Delta\ge44$ and $2C\le(1-\gamma^*)d^2$.  The graph-semantic premises of Propositions~\ref{prop:no-affine-amplifier} and~\ref{prop:baseline-separator}, and the weighted repair in Theorem~\ref{thm:occurrence}, are not formalized.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the direct endpoint $L_d$, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and the exact values of Table~\ref{tab:endpoints}.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$, $S_4>\gamma^*$, $S_d<\gamma^*$ for $d\ge5$, and the comparison of $L_d$ with $\gamma^*$ of Proposition~\ref{prop:endpoints}, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  It also proves $L_\Delta>\gamma^*+C/d^2$, the affine barrier $\Delta/(\Delta+1)>\gamma^*+C/d^2$, and the stronger variable-baseline barrier used in Proposition~\ref{prop:baseline-separator}, for $\Delta\ge44$ and $2C\le(1-\gamma^*)d^2$.  Finally, it checks the exact $K_{45}$ template inequality $(991/1035)/(2971/3015)<(1+\gamma^*)/2$ used in Proposition~\ref{prop:baseline-equivalence}.  The graph-semantic premises of Propositions~\ref{prop:no-affine-amplifier} and~\ref{prop:baseline-separator}, the equivalence argument of Proposition~\ref{prop:baseline-equivalence}, and the weighted repair in Theorem~\ref{thm:occurrence}, are not formalized.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
 
 \section*{AI Provenance}
 
