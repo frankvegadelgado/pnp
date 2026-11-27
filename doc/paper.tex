@@ -32,7 +32,7 @@ and that an assignment of value $A$ repairs constructively to an independent set
 
 \maketitle
 
-\section{The graph-Horn construction}
+\section{The graph-Horn construction}\label{sec:construction}
 
 Let $H=(V,E)$ be a finite simple graph with $n$ vertices and $m$ edges.  Introduce a Boolean variable $x_v$ for every $v\in V$ and define
 \[
@@ -339,6 +339,24 @@ Complement every variable of $F_H$, writing $y_v=\neg x_v$.  The positive unit $
 
 This predicate match removes the need to pass through the full Horn language when the source already has graph-Horn form.  It does not by itself remove weights or multiplicities.  An arbitrary weighted instance of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$ is a graph with weighted edges and weighted vertex penalties, whereas the exact unweighted family $\{F_H\}$ has one unit clause per vertex, one clause per simple edge, and no parallel clauses.  Stankovi\'c's regularity theorem proves that an approximation for all unweighted regular instances of a CSP language transfers, up to arbitrary additive ratio loss, to weighted unrestricted instances~\cite[Theorems~1 and~3]{Stankovic2020}.  Its output is regular in total variable occurrence, but it need not have one unit clause per variable or be the clause set of a simple graph.  Thus it proves generic CSP regularization, while the remaining image theorem is the sharper statement that this regularization can be kept inside $\{F_H\}$ with a loss smaller than the available algorithmic margin.
 
+\begin{theorem}[Zero-overhead simple-graph realization]\label{thm:zero-overhead-pnp}
+Assume the Unique Games Conjecture, let $\gamma^*\approx0.95397990$ be the threshold of Brakensiek, Huang, and Zwick for $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$~\cite[Theorem~4.7]{BrakensiekHuangZwick2024}, and let $\Psi$ range over weighted instances of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$ of total weight $K$.  Under the Unique Games Conjecture, for every $\varepsilon>0$ there are $0<s<c$ with $s\le(\gamma^*+\varepsilon)c$ for which it is NP-hard to distinguish $\operatorname{OPT}_w(\Psi)\ge cK$ from $\operatorname{OPT}_w(\Psi)\le sK$.  Let $r=27/28$ and $\beta<27-28\gamma^*\approx0.288562$, or let $r=21/22$ and $\beta<21-22\gamma^*\approx0.012442$.  Suppose there is a polynomial-time reduction mapping each such $\Psi$ to a simple graph $H$ together with an efficiently computable integer $M_0\le\beta cK$ such that
+\begin{enumerate}
+\item $H$ is $3$-regular if $r=27/28$, and $H$ is the degree-three split image of a $4$-regular graph if $r=21/22$;
+\item $\operatorname{OPT}(F_H)=M_0+\operatorname{OPT}_w(\Psi)$;
+\item every assignment of $F_H$ of value $A$ can be decoded in polynomial time into an assignment of $\Psi$ of weight at least $A-M_0$.
+\end{enumerate}
+Then $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+
+\begin{proof}
+Choose $\varepsilon>0$ with $\gamma^*+\varepsilon+(1-r)\beta<r$; this is possible because $\beta<(r-\gamma^*)/(1-r)$, which equals $27-28\gamma^*$ for $r=27/28$ and $21-22\gamma^*$ for $r=21/22$.  Take $s,c$ from the NP-hard gap for this $\varepsilon$.  By Theorem~\ref{thm:cubic} in the cubic case and by the split endpoint $S_4=21/22$ of Theorem~\ref{thm:split} in the other case, the Berman--Fujito algorithm followed by the repair of the graph-Horn construction returns on $F_H$ an assignment of value $A\ge r\operatorname{OPT}(F_H)$.  Decoding gives a weight
+\[
+W\ge A-M_0\ge r(M_0+\operatorname{OPT}_w(\Psi))-M_0 .
+\]
+If $\operatorname{OPT}_w(\Psi)\ge cK$, then $W\ge r(M_0+cK)-M_0=rcK-(1-r)M_0\ge cK\bigl(r-(1-r)\beta\bigr)>(\gamma^*+\varepsilon)cK\ge sK$.  If $\operatorname{OPT}_w(\Psi)\le sK$, then $W\le sK$.  Hence the test $W>sK$ distinguishes the two cases in polynomial time, and the NP-hard gap problem is in P.
+\end{proof}
+
 \begin{theorem}[Self-contained three-occurrence bridge]\label{thm:three-occurrence-bridge}
 For every finite simple graph $H=(V,E)$ with $n=|V|$ and $m=|E|$, one can construct in polynomial time a Horn formula $T_H$ in which every variable occurs exactly three times and
 \[
@@ -401,13 +419,13 @@ The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simp
  R(q,\rho)=\rho-q(1-\rho),\qquad
  Q(q,\tau)=1-\frac{1-\tau}{q+1},
 \]
-the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact comparison with $0.94615981$.  The module \texttt{PNP.BoundedDegree} formalizes the bounded-degree lift of Theorem~\ref{thm:bounded}, the direct endpoint $L_d$, the exact direct comparisons, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, the strict inequality $S_d>20/21$, and every exact value for $4\le d\le10$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito, Ghosh, and Stankovi\'c interfaces as explicit hypotheses, defines both the general Horn threshold and the tighter graph-Horn threshold, proves $27/28>0.95397990$, $S_4>0.95397990$, and $S_d<0.95397990$ for $d\ge5$, gives direct and split end-to-end value certificates, formalizes the exact split-gap trigger~\eqref{eq:split-ugc-trigger}, and proves that an additive transfer loss $\delta<c_0/d^2$ preserves Ghosh's strict crossing of the BHZ threshold.  The conflict-graph bridge and degree-three split are proved in the manuscript and checked exhaustively by \texttt{scripts/verify\_conflict\_bridge.py} and \texttt{scripts/verify\_degree\_three\_split.py}.  Their full finite-graph formalizations, the cited algorithms and UGC hardness theorem, and either sharp image-preserving premise used by Corollaries~\ref{cor:occurrence-trigger} and~\ref{cor:split-pnp} remain outside the current Lean scope.  The standalone challenge and solution are prepared for Palomar comparison.
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact comparison with $0.94615981$.  The module \texttt{PNP.BoundedDegree} formalizes the bounded-degree lift of Theorem~\ref{thm:bounded}, the direct endpoint $L_d$, the exact direct comparisons, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, the strict inequality $S_d>20/21$, and every exact value for $4\le d\le10$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito, Ghosh, and Stankovi\'c interfaces as explicit hypotheses, defines both the general Horn threshold and the tighter graph-Horn threshold, proves $27/28>0.95397990$, $S_4>0.95397990$, and $S_d<0.95397990$ for $d\ge5$, gives direct and split end-to-end value certificates, formalizes the exact split-gap trigger~\eqref{eq:split-ugc-trigger}, and proves that an additive transfer loss $\delta<c_0/d^2$ preserves Ghosh's strict crossing of the BHZ threshold.  The conflict-graph bridge and degree-three split are proved in the manuscript and checked exhaustively by \texttt{scripts/verify\_conflict\_bridge.py} and \texttt{scripts/verify\_degree\_three\_split.py}.  Their full finite-graph formalizations, the cited algorithms and UGC hardness theorem, and either sharp image-preserving premise used by Corollaries~\ref{cor:occurrence-trigger} and~\ref{cor:split-pnp} remain outside the current Lean scope.  The module \texttt{PNP.CitedResults} also formalizes the arithmetic core of Theorem~\ref{thm:zero-overhead-pnp}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$, their numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of a positive $\varepsilon$.  The standalone challenge and solution are prepared for Palomar comparison.
 
 The module \texttt{PNP.ThreeOccurrence} formalizes the arbitrary-degree port-labelled clone construction of Theorem~\ref{thm:three-occurrence-bridge}, the identity $\sum_v d_v=2m$, the baseline $n+3m$, the assignment score, constructive repair, explicit clause semantics, the exact optimum identity, and the independent-set lift.
 
 \section*{AI Provenance}
 
-The author and OpenAI Codex jointly developed the degree-three splitting argument that resolves the numerical interval $4\le d\le10$, derived its UGC gap trigger, and prepared its Lean arithmetic interface.  OpenAI Codex also assisted with the arithmetic audit, source restructuring, and manuscript preparation.  Claude (Anthropic) assisted with the earlier bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization, and the organization of the repository.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
+Gemini (Google) proved Proposition~\ref{prop:mid-degree} and Theorem~\ref{thm:zero-overhead-pnp}, the latter closing the remaining gap between the exact approximation transfers and the final complexity conclusion.  The author and OpenAI Codex jointly developed the degree-three splitting argument that resolves the numerical interval $4\le d\le10$, derived its UGC gap trigger, and prepared its Lean arithmetic interface.  OpenAI Codex also assisted with the arithmetic audit, source restructuring, and manuscript preparation.  Claude (Anthropic) assisted with the earlier bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization, and the organization of the repository.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
 
 \bibliographystyle{plainurl}
 \bibliography{biblio}

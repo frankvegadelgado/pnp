@@ -288,4 +288,53 @@ theorem bounded_occurrence_transfer_crosses_ugc_threshold
   rw [hghosh] at htransfer
   linarith
 
+/-! ### Zero-overhead simple-graph realization -/
+
+/-- Arithmetic core of the zero-overhead realization theorem.  `M0` is the
+efficiently computable additive offset, `W` the decoded weight, and the
+hypotheses `hs`, `hM`, `hW` are the soundness bound, the offset bound and the
+decoding guarantee of an `r`-approximate solution. -/
+theorem zero_overhead_decision
+    (r γ ε β c K M0 s W : ℚ) (hr : r < 1) (hc : 0 < c) (hK : 0 < K)
+    (hmargin : γ + ε + (1 - r) * β < r)
+    (hs : s ≤ (γ + ε) * c) (hM : M0 ≤ β * c * K)
+    (hW : r * (M0 + c * K) - M0 ≤ W) :
+    s * K < W := by
+  have hcK : 0 < c * K := mul_pos hc hK
+  have h1 : (1 - r) * M0 ≤ (1 - r) * (β * c * K) :=
+    mul_le_mul_of_nonneg_left hM (by linarith)
+  have h2 : s * K ≤ (γ + ε) * c * K :=
+    mul_le_mul_of_nonneg_right hs hK.le
+  have h3 : (γ + ε + (1 - r) * β) * (c * K) < r * (c * K) :=
+    mul_lt_mul_of_pos_right hmargin hcK
+  nlinarith
+
+/-- Overhead budget in the cubic case: `(r-γ)/(1-r) = 27 - 28γ`. -/
+theorem cubic_overhead_budget (γ : ℚ) :
+    (27 / 28 - γ) / (1 - 27 / 28) = 27 - 28 * γ := by
+  ring
+
+/-- Overhead budget in the degree-four split case: `(r-γ)/(1-r) = 21 - 22γ`. -/
+theorem split_overhead_budget (γ : ℚ) :
+    (21 / 22 - γ) / (1 - 21 / 22) = 21 - 22 * γ := by
+  ring
+
+/-- Numerical cubic budget at the Brakensiek--Huang--Zwick threshold. -/
+theorem cubic_overhead_budget_value :
+    (288562 : ℚ) / 1000000 < 27 - 28 * graphHornUGCThreshold := by
+  unfold graphHornUGCThreshold; norm_num
+
+/-- Numerical split budget at the Brakensiek--Huang--Zwick threshold. -/
+theorem split_overhead_budget_value :
+    (12442 : ℚ) / 1000000 < 21 - 22 * graphHornUGCThreshold := by
+  unfold graphHornUGCThreshold; norm_num
+
+/-- A positive overhead budget `β` below the cubic budget leaves room for some
+`ε > 0` in `zero_overhead_decision`. -/
+theorem overhead_room (r γ β : ℚ) (hr : r < 1) (hβ : β < (r - γ) / (1 - r)) :
+    0 < (r - γ - (1 - r) * β) / 2 := by
+  have h1 : 0 < 1 - r := by linarith
+  have := (lt_div_iff₀ h1).mp hβ
+  linarith
+
 end PNP.CitedResults

@@ -53,6 +53,7 @@ There is a more direct predicate match. Complementing every variable turns `F_H`
 | `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_above_twenty_over_twenty_one`, `splitEndpoint_above_horn_threshold`, `splitEndpoint_table`, `split_endpoint_above_ugc_threshold`, `split_value_above_ugc_threshold` |
 | `cor:split-pnp` (arithmetic trigger) | CitedResults | `splitGapBaseline`, `splitGapCompleteness`, `splitGapSoundness`, `split_gap_margin_eq`, `split_gap_crossing_iff` |
 | `cor:occurrence-trigger` (arithmetic trigger) | CitedResults | `GhoshHornRatio`, `StankovicTransferredRatio`, `bounded_occurrence_transfer_crosses_ugc_threshold` |
+| `thm:zero-overhead-pnp` (arithmetic core) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `overhead_room` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
