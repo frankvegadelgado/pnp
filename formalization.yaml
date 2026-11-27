@@ -1,7 +1,7 @@
 version: v0.4
 project:
   name: "UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm + zero-overhead graph realization => P = NP"
-  description: "Lean 4 formalization of the arithmetic behind the implication UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm + zero-overhead graph realization => P = NP. The manuscript proves OPT(F_H)=m+alpha(H) for the graph-Horn formula F_H, constructive repair, the bounded-degree lift, the cubic 27/28 and degree-three-split 21/22 endpoints, both above the BHZ threshold 0.95397990 of MAX CSP({x or y, not x}), and the final implication for reductions realizing the weighted gap in the simple graph-Horn family with bounded additive overhead. Lean proves the identities, lifts, thresholds and the arithmetic of the implication; UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited."
+  description: "Lean 4 formalization of the arithmetic behind the implication UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm + zero-overhead graph realization => P = NP. The manuscript proves OPT(F_H)=m+alpha(H) for the graph-Horn formula F_H, constructive repair, the bounded-degree lift, the cubic 27/28 and degree-three-split 21/22 endpoints, both above the BHZ threshold 0.95397990 of MAX CSP({x or y, not x}), and the final implication for reductions realizing the weighted gap in the simple graph-Horn family with bounded additive overhead. It also isolates the gap-transfer lemma needed for the bounded-occurrence class and proves structural barriers for both common and varying edge baselines; in the varying case the computable statistic W_E/n itself separates the promise. Lean proves the identities, lifts, thresholds and the arithmetic of the implication; UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -50,7 +50,7 @@ automation:
 
 review:
   status: "self-assessed"
-  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited. The reduction hypotheses of Theorem thm:main (realization of the weighted gap inside the simple graph-Horn family with overhead below 27-28*gamma or 21-22*gamma) are hypotheses of the theorem and are not proved."
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited. The reduction hypotheses of Theorem thm:main (realization of the weighted gap inside the simple graph-Horn family with overhead below 27-28*gamma or 21-22*gamma) are hypotheses of the theorem and are not proved. The manuscript likewise treats regular gap transfer as an explicit hypothesis and proves that exact common-baseline affine amplification cannot meet its target ratio; Lean formalizes the arithmetic inequality, while the graph-semantic premises remain outside its scope."
 
 repository:
   role: substantive-development

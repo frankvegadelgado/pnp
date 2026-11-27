@@ -218,7 +218,7 @@ decodes to an independent set of ratio greater than $\tau$.  For $\Delta=3$ this
 \section{The UGC consequence}\label{sec:bridge}
 
 \begin{proposition}[Graph-Horn predicate threshold]\label{prop:graphhorn-threshold}
-Complement every variable of $F_H$, writing $y_v=\neg x_v$.  The positive unit $(x_v)$ becomes $(\neg y_v)$ and the edge clause $(\neg x_u\lor\neg x_v)$ becomes $(y_u\lor y_v)$.  Hence the complemented family lies exactly in $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$, for which Brakensiek, Huang, and Zwick prove the UGC threshold $\gamma^*\approx0.95397990$~\cite[Theorem~4.7]{BrakensiekHuangZwick2024}.  The cubic endpoint $27/28$ and the degree-four split endpoint $21/22$ both exceed $\gamma^*$.
+Complement every variable of $F_H$, writing $y_v=\neg x_v$.  The positive unit $(x_v)$ becomes $(\neg y_v)$ and the edge clause $(\neg x_u\lor\neg x_v)$ becomes $(y_u\lor y_v)$.  Hence the complemented family lies exactly in $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$.  Theorem~4.7 of Brakensiek, Huang, and Zwick is stated for $\operatorname{MAX\ CSP}(\{x\lor y,x,\neg x\})$, but its matching hard distribution $\Theta_1$ uses only the two predicate types $x\lor y$ and $\neg x$~\cite[Section~4.2]{BrakensiekHuangZwick2024}.  Thus the same UGC hardness threshold $\gamma^*\approx0.95397990$ applies to this sublanguage.  The cubic endpoint $27/28$ and the degree-four split endpoint $21/22$ both exceed $\gamma^*$.
 \end{proposition}
 
 \begin{proposition}[Endpoints relative to $\gamma^*$]\label{prop:endpoints}
@@ -286,6 +286,207 @@ Run the Berman--Fujito algorithm~\cite{BermanFujito1999} on $G$ with $\varepsilo
 If $\operatorname{OPT}_w(\Psi)\ge cK$, then $W\ge r'cK>(\gamma^*+C/d^2)cK\ge sK$.  If $\operatorname{OPT}_w(\Psi)\le sK$, then $W\le sK$, since $W$ is the weight of an assignment.  Hence the test $W>sK$ distinguishes the two cases in polynomial time, and the NP-hard gap problem on $\mathcal C_\Delta$ is in $\mathrm{P}$.
 \end{proof}
 
+\subsection{The missing regularization reduction}
+
+The bounded-occurrence hypothesis in Theorem~\ref{thm:occurrence} is not a
+consequence of the BHZ theorem as stated.  The precise additional statement
+that would remove it is the following reduction lemma.  We state it separately
+to make clear both what is sufficient and what is not proved here.
+
+\begin{lemma}[Sufficient gap transfer into $\mathcal C_\Delta$]\label{lem:regular-gap-transfer}
+Fix $\Delta\ge44$, put $d=\Delta+1$, and let $C>0$ satisfy
+$2C\le(1-\gamma^*)d^2$.  Suppose that, for a BHZ hard gap $(c,s)$, there are
+constants $0<s'<c'\le1$ with
+\[
+ s'\le(\gamma^*+C/d^2)c'
+\]
+and a polynomial-time map taking every weighted instance $\Psi$, of total
+weight $K$, to an instance $\Psi'\in\mathcal C_\Delta$, of total weight $K'$,
+such that
+\[
+ \operatorname{OPT}_w(\Psi)\ge cK
+ \Longrightarrow \operatorname{OPT}_w(\Psi')\ge c'K',
+ \qquad
+ \operatorname{OPT}_w(\Psi)\le sK
+ \Longrightarrow \operatorname{OPT}_w(\Psi')\le s'K'.
+\]
+Then the hypotheses of Theorem~\ref{thm:occurrence} hold, and hence
+$\mathrm P=\mathrm{NP}$.
+\end{lemma}
+
+\begin{proof}
+The map transfers the NP-hard BHZ promise problem to the displayed promise
+problem on $\mathcal C_\Delta$.  Theorem~\ref{thm:occurrence} decides the latter
+in polynomial time.
+\end{proof}
+
+There is a useful quantitative test for proposed constructions.  Suppose a
+reduction has the particularly transparent affine form
+\[
+ \operatorname{OPT}_w(\Psi')=B+\operatorname{OPT}_w(\Psi)
+\]
+in both promise cases, where $B=bK$ is assignment-independent.  (The value of
+$K'$ cancels from the ratio.)  The induced thresholds have ratio
+\[
+ \frac{s'}{c'}=\frac{B+sK}{B+cK}=\frac{b+s}{b+c}.
+\]
+Thus, writing $\theta=\gamma^*+C/d^2$, the necessary and sufficient overhead
+condition for this affine construction is
+\begin{equation}\label{eq:regularization-budget}
+ b\le\frac{\theta c-s}{1-\theta}.
+\end{equation}
+For a threshold-tight BHZ promise we may take
+$s=(\gamma^*+\varepsilon)c$ with $0<\varepsilon<C/d^2$: if the cited hardness
+statement supplies a smaller soundness value, enlarging it to this value only
+weakens the promise that a putative decision algorithm must handle.  The
+assumption on $C$ then gives
+\[
+ \frac{\theta c-s}{1-\theta}
+ =\frac{(C/d^2-\varepsilon)c}{1-\gamma^*-C/d^2}
+ < c\le1.
+\]
+
+This calculation rules out the canonical clause-copy/FGLSS construction as a
+way to prove Lemma~\ref{lem:regular-gap-transfer}.  After clearing rational
+weights, that construction creates at least one local-assignment vertex per
+unit of constraint weight, so its conflict graph has $N\ge K$ vertices and
+$\alpha=\operatorname{OPT}_w(\Psi)$.  If it is completed to a
+$\Delta$-regular simple graph while retaining the affine identity, the target
+instance has an assignment-independent baseline that includes all edge weight,
+and therefore
+\[
+ B\ge W_E\ge |E|=\frac{\Delta N}{2}\ge\frac{\Delta K}{2}.
+\]
+Consequently $b\ge\Delta/2\ge22$, contradicting
+\eqref{eq:regularization-budget}, which requires $b<1$.  Positive integer edge
+weights only increase this baseline.  Hence clause replication plus ordinary
+regular padding does not supply the missing reduction; a successful proof
+would need a genuinely different, non-affine gap amplifier or a direct BHZ
+hardness theorem for $\mathcal C_\Delta$.  Neither is established in this
+paper, so Lemma~\ref{lem:regular-gap-transfer} must not be read as an
+unconditional consequence of UGC and BHZ.
+
+In fact, the obstruction is not peculiar to FGLSS.  It rules out every exact
+affine amplifier with a common target baseline, the usual meaning of an affine
+gap realization on a size-normalized hard family.
+
+\begin{proposition}[No common-baseline affine amplifier]\label{prop:no-affine-amplifier}
+Let $\Delta\ge44$, $d=\Delta+1$, and
+$\theta=\gamma^*+C/d^2$ with
+$2C\le(1-\gamma^*)d^2$.  Suppose the yes- and no-instances of a normalized
+source gap are mapped to members of $\mathcal C_\Delta$ having the same number
+$n$ of vertices, the same total edge weight $W_E$, and an affine
+independent-set identity
+\[
+ \alpha(G)=M+a\operatorname{OPT}_w(\Psi),
+ \qquad M\ge0,\quad a>0.
+\]
+Then the induced soundness-to-completeness ratio is at least
+$\Delta/(\Delta+1)>\theta$.  In particular, such an affine amplifier cannot
+prove Lemma~\ref{lem:regular-gap-transfer}.
+\end{proposition}
+
+\begin{proof}
+The target optimum is $W_E+M+a\operatorname{OPT}_w(\Psi)$.  If the normalized
+source thresholds are $cK$ and $sK$, its induced ratio is
+\[
+ R=\frac{W_E+M+asK}{W_E+M+acK}.
+\]
+Every independent set in a nonempty regular graph has size at most $n/2$, so
+$M+acK\le n/2$ in the completeness case.  Also
+$W_E\ge|E|=\Delta n/2$.  Therefore
+\[
+ R\ge\frac{W_E}{W_E+n/2}\ge\frac{\Delta}{\Delta+1}.
+\]
+On the other hand, the hypothesis on $C$ gives
+$\theta\le(1+\gamma^*)/2=0.97698995$.  For $\Delta\ge44$,
+\[
+ \frac{\Delta}{\Delta+1}\ge\frac{44}{45}
+ =0.977777\ldots>0.97698995\ge\theta .
+\]
+\end{proof}
+
+Allowing the baseline to vary does not evade the obstruction in a
+black-box way.  Instead, the baseline itself must reveal the side of the
+promise.
+
+\begin{proposition}[A non-common baseline separates the promise]
+\label{prop:baseline-separator}
+Use the parameters of Lemma~\ref{lem:regular-gap-transfer}, put
+$\theta=\gamma^*+C/d^2$, and assume $0<s'<c'<1$ and $s'/c'\le\theta$.  For a
+target instance write
+\[
+ w=\frac{W_E}{n},\qquad a=\frac{\alpha(G)}n,qquad
+ q=\frac{\operatorname{OPT}_w(\Psi')}{K'}=\frac{w+a}{w+1}.
+\]
+Then every completeness image and every soundness image satisfy, respectively,
+\[
+ w_{\rm yes}\ge L:=\frac{c'-1/2}{1-c'},
+ \qquad
+ w_{\rm no}\le U:=\frac{s'-1/(\Delta+1)}{1-s'},
+ \qquad L>U.
+\]
+Consequently, after applying the purported reduction, comparing the
+polynomial-time computable quantity $W_E/n$ with any fixed rational in $(U,L)$
+already decides the source promise; the Berman--Fujito algorithm is not needed.
+\end{proposition}
+
+\begin{proof}
+For a $\Delta$-regular graph,
+\[
+ w\ge\frac\Delta2,
+ \qquad \frac1{\Delta+1}\le a\le\frac12.
+\]
+The lower bound on $a$ is the greedy (equivalently, regular Caro--Wei) bound,
+and the upper bound follows by counting the edges from an independent set to
+its complement.  Since $(w+a)/(w+1)$ is increasing in both $w$ and $a$, the
+conditions $q_{\rm yes}\ge c'$ and $q_{\rm no}\le s'$ give the displayed
+bounds $w_{\rm yes}\ge L$ and $w_{\rm no}\le U$.
+
+It remains to show they are disjoint.  The existence of a soundness image
+implies
+\[
+ s'\ge q_{\min}:=
+ \frac{\Delta/2+1/(\Delta+1)}{\Delta/2+1},
+\]
+whereas $s'/c'\le\theta$ and
+$\theta<q_{\min}/q_{\max}$ for
+$q_{\max}=(\Delta/2+1/2)/(\Delta/2+1)$.  Hence $c'>q_{\max}$ and therefore
+$L>\Delta/2$.  If $L\le U$, using
+$s'=(U+1/(\Delta+1))/(U+1)$ and
+$c'=(L+1/2)/(L+1)$, monotonicity now gives
+\[
+ \frac{s'}{c'}
+ \ge
+ \frac{\Delta/2+1/(\Delta+1)}{\Delta/2+1/2}.
+\]
+The final expression equals
+\[
+ \frac\Delta{\Delta+1}+\frac{2}{(\Delta+1)^2}
+ >\frac\Delta{\Delta+1}>\theta,
+\]
+where the last inequality is Proposition~\ref{prop:no-affine-amplifier}'s
+arithmetic.  This contradicts $s'/c'\le\theta$, so $L>U$.
+\end{proof}
+
+The direct-hardness alternative is a genuinely additional theorem, not a
+corollary hidden in the cited BHZ result.  The BHZ matching distribution does
+already use only $x\lor y$ and $\neg x$, but Theorem~4.7 controls neither the
+number of occurrences of each output variable nor a $\Delta$-regular simple
+binary support, and it does not give one unit unary constraint at every
+variable.  Standard occurrence splitting uses equality constraints between
+copies; equality is not one of the two available predicates, and replacing it
+by a soft gadget while preserving the required ratio would itself require a
+new proof.  Thus a direct proof would have to rework the underlying UGC dictatorship test
+so that all three structural properties hold while proving the quantitative
+loss $C/d^2$; no such result is assumed or proved here.  Together with
+Propositions~\ref{prop:no-affine-amplifier} and~\ref{prop:baseline-separator}
+show that a non-common-baseline construction can work only by making an
+elementary output statistic decide the original hard promise.  Thus direct
+structured hardness and non-common-baseline gap transfer are not presently
+independent gadget routes: either one would already contain the claimed
+complexity collapse.
+
 \section{Lean scope}
 
 The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simple graph: the unit clauses $(x_v)$ and the edge clauses $(\neg x_u\lor\neg x_v)$ as sets of literals, the number of satisfied clauses~\eqref{eq:value}, the Horn property of every clause, the value-preserving complementation to dual-Horn clauses, and the number $\deg(v)+1$ of occurrences of $x_v$.  The module \texttt{PNP.GraphTransfer} formalizes the repair of an assignment to an independent set, Theorem~\ref{thm:identity}, the decoding of Theorem~\ref{thm:reverse} at the graph level, Lemma~\ref{lem:padding}, the graph-level lifts of Theorems~\ref{thm:bounded} and~\ref{thm:cubic}, the Caro--Wei bound~\eqref{eq:caro-wei} with the padding control~\eqref{eq:caro-padding}, and the decoding bound for maximum degree $\Delta$.  The module \texttt{PNP.IndependentSet} formalizes the arithmetic repair inequality, the functions
@@ -293,7 +494,7 @@ The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simp
  R(q,\rho)=\rho-q(1-\rho),\qquad
  Q(q,\tau)=1-\frac{1-\tau}{q+1},
 \]
-the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the direct endpoint $L_d$, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and the exact values of Table~\ref{tab:endpoints}.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$, $S_4>\gamma^*$, $S_d<\gamma^*$ for $d\ge5$, and the comparison of $L_d$ with $\gamma^*$ of Proposition~\ref{prop:endpoints}, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  It also proves $L_\Delta>\gamma^*+C/d^2$ for $\Delta\ge44$ and $2C\le(1-\gamma^*)d^2$, the inequality used in Theorem~\ref{thm:occurrence}; the weighted repair of that proof is not formalized.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, and the cubic $27/28$ lift with $27/28>0.95397990$.  The module \texttt{PNP.BoundedDegree} formalizes the lift of Theorem~\ref{thm:bounded}, its cubic loss formula, the direct endpoint $L_d$, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, and the exact values of Table~\ref{tab:endpoints}.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines $\gamma^*$, proves $27/28>\gamma^*$, $S_4>\gamma^*$, $S_d<\gamma^*$ for $d\ge5$, and the comparison of $L_d$ with $\gamma^*$ of Proposition~\ref{prop:endpoints}, gives the end-to-end value certificate from the Berman--Fujito hypothesis, and proves the arithmetic of Theorem~\ref{thm:main}: the decision inequality $sK<W$ from the margin $\gamma+\varepsilon+(1-r)\beta<r$, the overhead budgets $27-28\gamma$ and $21-22\gamma$ with numerical lower bounds $0.288562$ and $0.012442$ at $\gamma^*$, and the existence of the loss $\delta>0$ used in the proof.  It also proves $L_\Delta>\gamma^*+C/d^2$, the affine barrier $\Delta/(\Delta+1)>\gamma^*+C/d^2$, and the stronger variable-baseline barrier used in Proposition~\ref{prop:baseline-separator}, for $\Delta\ge44$ and $2C\le(1-\gamma^*)d^2$.  The graph-semantic premises of Propositions~\ref{prop:no-affine-amplifier} and~\ref{prop:baseline-separator}, and the weighted repair in Theorem~\ref{thm:occurrence}, are not formalized.  The Unique Games Conjecture, the BHZ hardness theorem, the Berman--Fujito algorithm, the finite-graph vertex-splitting theorem, and the reduction hypotheses of Theorem~\ref{thm:main} remain outside the Lean scope.
 
 \section*{AI Provenance}
 

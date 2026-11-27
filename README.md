@@ -12,7 +12,9 @@ Theorem `thm:main` states: assume UGC, and suppose a polynomial reduction realiz
 
 Theorem `thm:occurrence` gives the same implication without any offset for regular instances with unit variable weights and integer edge weights at occurrence `d = Δ + 1 ≥ 45`: the Berman–Fujito endpoint `L_Δ > 1 - 1/d` exceeds `γ* + C/d²` whenever `2C ≤ (1 - γ*)d²`, so a bounded-occurrence hardness gap at that level would be decided by the algorithm.
 
-The Lean development proves the arithmetic of this implication in `PNP.CitedResults` (`zero_overhead_decision`, the budgets, and `margin_room`). The Unique Games Conjecture, the BHZ hardness theorem, the Berman–Fujito algorithm and the reduction hypotheses of `thm:main` are not formalized.
+The paper now isolates the exact gap-preserving reduction into this regular class as Lemma `lem:regular-gap-transfer`. It proves two structural obstructions. Proposition `prop:no-affine-amplifier` shows that a common-baseline affine realization has gap ratio at least `Δ/(Δ+1) ≥ 44/45 = 0.977777...`, above the permitted `(1+γ*)/2 = 0.97698995`. Proposition `prop:baseline-separator` handles varying baselines: any successful gap transfer forces `W_E/n` into disjoint, explicitly computable intervals in the yes and no cases, so the reduction plus this elementary statistic already decides the source promise without Berman–Fujito. The paper also clarifies that BHZ's hard distribution uses only `x ∨ y` and `¬x`, but its theorem supplies none of the required occurrence, simple-support, or one-unit-unary regularity. Thus neither baseline variant is an ordinary missing padding gadget; a successful construction would itself contain the claimed complexity collapse.
+
+The Lean development proves the arithmetic of this implication in `PNP.CitedResults` (`zero_overhead_decision`, the budgets, `margin_room`, `affine_barrier_above_occurrence_target`, and `variable_baseline_barrier_above_occurrence_target`). The Unique Games Conjecture, the BHZ hardness theorem, the Berman–Fujito algorithm and the reduction hypotheses of `thm:main` are not formalized.
 
 ## Repository layout
 
@@ -52,7 +54,7 @@ The Lean development proves the arithmetic of this implication in `PNP.CitedResu
 | `prop:graphhorn-threshold` | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold` |
 | `prop:endpoints`, `tab:endpoints` | BoundedDegree, CitedResults | `liftRatio_bf`, `endpoint_table`, `regular_lift_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` |
 | `thm:main` (arithmetic of the final implication) | CitedResults | `zero_overhead_decision`, `cubic_overhead_budget`, `split_overhead_budget`, `cubic_overhead_budget_value`, `split_overhead_budget_value`, `margin_room` |
-| `thm:occurrence` (arithmetic) | BoundedDegree, CitedResults | `liftRatio_bf`, `regular_lift_above_occurrence_barrier` |
+| `thm:occurrence` and baseline barriers (arithmetic) | BoundedDegree, CitedResults | `liftRatio_bf`, `regular_lift_above_occurrence_barrier`, `affine_barrier_above_occurrence_target`, `variable_baseline_barrier_above_occurrence_target` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |

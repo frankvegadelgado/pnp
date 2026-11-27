@@ -105,6 +105,43 @@ theorem regular_lift_above_occurrence_barrier (Δ C : ℚ) (hΔ : 44 ≤ Δ) (_h
     field_simp; ring
   linarith
 
+/-- The structural floor `Δ/(Δ+1)` for a common-baseline affine realization is
+strictly above every target `γ* + C/(Δ+1)²` allowed by the occurrence theorem. -/
+theorem affine_barrier_above_occurrence_target (Δ C : ℚ) (hΔ : 44 ≤ Δ) (_hC : 0 ≤ C)
+    (hCd : 2 * C ≤ (1 - graphHornUGCThreshold) * (Δ + 1) ^ 2) :
+    graphHornUGCThreshold + C / (Δ + 1) ^ 2 < Δ / (Δ + 1) := by
+  have hd : (0 : ℚ) < Δ + 1 := by linarith
+  have hd2 : (0 : ℚ) < (Δ + 1) ^ 2 := by positivity
+  have hC : C / (Δ + 1) ^ 2 ≤ (1 - graphHornUGCThreshold) / 2 := by
+    rw [div_le_iff₀ hd2]
+    calc
+      C ≤ ((1 - graphHornUGCThreshold) * (Δ + 1) ^ 2) / 2 := by linarith
+      _ = ((1 - graphHornUGCThreshold) / 2) * (Δ + 1) ^ 2 := by ring
+  have hbase : (1 + graphHornUGCThreshold) / 2 < (44 : ℚ) / 45 := by
+    norm_num [graphHornUGCThreshold]
+  have hmono : (44 : ℚ) / 45 ≤ Δ / (Δ + 1) := by
+    rw [div_le_div_iff₀ (by norm_num) hd]
+    linarith
+  linarith
+
+/-- Even when the edge baseline may vary between instances, the smallest possible ratio
+between a low-independence-density and a high-independence-density image at one baseline
+is still strictly above the occurrence target. -/
+theorem variable_baseline_barrier_above_occurrence_target (Δ C : ℚ)
+    (hΔ : 44 ≤ Δ) (hC : 0 ≤ C)
+    (hCd : 2 * C ≤ (1 - graphHornUGCThreshold) * (Δ + 1) ^ 2) :
+    graphHornUGCThreshold + C / (Δ + 1) ^ 2 <
+      (Δ / 2 + 1 / (Δ + 1)) / (Δ / 2 + 1 / 2) := by
+  have h := affine_barrier_above_occurrence_target Δ C hΔ hC hCd
+  have hd : (0 : ℚ) < Δ + 1 := by linarith
+  have heq :
+      (Δ / 2 + 1 / (Δ + 1)) / (Δ / 2 + 1 / 2) =
+        Δ / (Δ + 1) + 2 / (Δ + 1) ^ 2 := by
+    field_simp
+  rw [heq]
+  have hpos : (0 : ℚ) < 2 / (Δ + 1) ^ 2 := by positivity
+  linarith
+
 /-- Cited: Berman--Fujito. For maximum degree `D` and `ε > 0`, the independent set found
 has `α ≤ ((D + 3)/5 + ε) · found`, written without division. -/
 def BFGuarantee (D eps alpha found : ℚ) : Prop :=
