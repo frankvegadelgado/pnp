@@ -2,6 +2,7 @@
 \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
+\AtBeginEnvironment{thebibliography}{\footnotesize}
 \setlength{\emergencystretch}{1.5em}
 \IfFileExists{geometry.sty}{\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.7in,bottom=0.8in]{geometry}}{\setlength{\textwidth}{7in}\setlength{\textheight}{9.4in}\setlength{\oddsidemargin}{-0.25in}\setlength{\evensidemargin}{-0.25in}\setlength{\topmargin}{-0.5in}}
 
@@ -11,7 +12,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[Independent Set through Graph-Horn MAX-SAT]{From Maximum Independent Set through Graph-Horn MAX-$\{1,2\}$-SAT: Exact Approximation Transfers}
+\title[P = NP conditional on UGC]{P $=$ NP conditional on UGC}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
@@ -324,15 +325,46 @@ Given an assignment of $\Phi$, choose one true literal occurrence from each sati
 
 The weighted source used in the UGC theorem can be handled without changing its predicate language.  Normalize the $M$ nonnegative rational clause weights to sum to one, fix $\eta>0$, take $K\ge M/\eta$, and replace clause $C$ by an integer number of copies approximating $K w_C$.  The multiplicities can be chosen to sum to $K$ and to approximate every assignment's weighted value within $\eta$; this standard weighted-to-unweighted CSP reduction is also proved in~\cite[Lemma~7]{Stankovic2020}.  Applying Theorem~\ref{thm:conflict-bridge} to the replicated instance gives a polynomial unweighted graph-Horn image.
 
-\begin{corollary}[Transferred UGC gap and the $\mathrm{P}=\mathrm{NP}$ trigger]\label{cor:ugc-trigger}
-Suppose a UGC-hard weighted Horn family has completeness at least $c$ and soundness at most $s$, and let $m=|E(H_\Phi)|$ after $K$-fold unweighting with additive error at most $\eta$.  The graph-Horn image has completeness at least $m+K(c-\eta)$ and soundness at most $m+K(s+\eta)$.  Therefore any polynomial-time graph-Horn algorithm with guarantee $r$ satisfying
+\begin{corollary}[Transferred BHZ--UGC gap and the conditional $\mathrm{P}=\mathrm{NP}$ trigger]\label{cor:ugc-trigger}
+Assume the Unique Games Conjecture and take a weighted Horn completeness--soundness gap supplied by the tight hardness theorem of Brakensiek, Huang, and Zwick~\cite{BrakensiekHuangZwick2024}, with completeness at least $c$ and soundness at most $s$.  Let $m=|E(H_\Phi)|$ after $K$-fold unweighting with additive error at most $\eta$.  The graph-Horn image has completeness at least $m+K(c-\eta)$ and soundness at most $m+K(s+\eta)$.  Therefore any polynomial-time graph-Horn algorithm with guarantee $r$ satisfying
 \[
  r\bigl(m+K(c-\eta)\bigr)>m+K(s+\eta)
 \]
-distinguishes the UGC-hard gap.  Under the Unique Games Conjecture, such a guarantee yields $\mathrm{P}=\mathrm{NP}$.
+distinguishes the BHZ gap in polynomial time and hence yields $\mathrm{P}=\mathrm{NP}$.  No complexity-class conclusion is asserted without the Unique Games Conjecture.
 \end{corollary}
 
-This completes the previously missing syntactic and semantic reduction into the exact family $\{F_H\}$.  The remaining quantitative task is now explicit and testable: sparsify or degree-reduce the conflict graph while preserving the displayed completeness and soundness strongly enough for the available graph-Horn guarantee to satisfy Corollary~\ref{cor:ugc-trigger}.  The repository includes an exhaustive verifier for the exact bridge and decoder and a separate search that finds graph-Horn surplus gadgets for every allowed Horn predicate using at most four vertices.
+There is also a direct bounded-occurrence route.  Ghoshal, Huang, Lee, Makarychev, and Makarychev first obtained a gain of order $\Omega(1/(d^2\log d))$ above the threshold-rounding ratio for bounded-degree MAX 2-SAT~\cite{GhoshalEtAl2026}.  For the Horn predicate family needed here, Ghosh subsequently proved that there is an absolute constant $c_0>0$ such that weighted MAX-$\{1,2\}$-HORN-SAT of occurrence degree at most $d$ has a randomized polynomial-time approximation ratio $\alpha_H+c_0/d^2$, where $\alpha_H$ is the tight unrestricted threshold~\cite[Theorem~1.4]{Ghosh2026}.  Stankovi\'c gives polynomial regularization reductions for Max-CSPs with an explicit additive-error/degree tradeoff~\cite{Stankovic2020}.  These are cited results: their algorithms, probability bounds, and running times are not reproved in Lean.
+
+\begin{corollary}[Bounded-occurrence regularization trigger]\label{cor:occurrence-trigger}
+Assume the Unique Games Conjecture and the BHZ hardness theorem, and let $c_0>0$ be the absolute constant in Ghosh's bounded-occurrence Horn theorem.  Suppose that, for some finite $d\ge1$, a polynomial regularization transfers the BHZ hard instances to occurrence degree at most $d$ and transfers an approximation ratio back to the source with additive loss $\delta<c_0/d^2$.  Then $\mathrm{P}=\mathrm{NP}$.
+\end{corollary}
+
+\begin{proof}
+Run Ghosh's algorithm on the regularized instance.  Its ratio is $\alpha_H+c_0/d^2$; after transfer, the source ratio is at least $\alpha_H+c_0/d^2-\delta>\alpha_H$.  This crosses the tight BHZ threshold, distinguishes the UGC-hard gap in polynomial time, and yields the conclusion.
+\end{proof}
+
+The published Stankovi\'c tradeoff alone does not establish the strict inequality $\delta<c_0/d^2$: its degree grows as the requested error decreases, whereas Ghosh's gain simultaneously shrinks with that degree.  Corollary~\ref{cor:occurrence-trigger} therefore isolates, rather than silently assumes away, the exact quantitative premise still required.  The corresponding theorem in \texttt{PNP.CitedResults} formalizes this final inequality in Lean.
+
+For the split construction this trigger can be written in closed form.  Suppose a polynomial reduction from the UGC-hard gap produces $d$-regular graphs on the same $n$ vertices, with independent-set completeness at least $C$ and soundness at most $T$.  After $s=(d-3)n$ splits, the fixed part of the graph-Horn optimum is
+\[
+ B_d=|E(H^{\lhd})|+s=\frac{(7d-18)n}{2},
+\]
+so the two graph-Horn values are at least $B_d+C$ and at most $B_d+T$.  The split algorithm therefore distinguishes the gap precisely when
+\begin{equation}\label{eq:split-ugc-trigger}
+ S_d(B_d+C)>B_d+T
+ \quad\Longleftrightarrow\quad
+ S_dC-T>\frac{(2d-5)(7d-18)}{12(7d-17)}\,n.
+\end{equation}
+
+\begin{corollary}[Final consequence conditional on UGC]\label{cor:split-pnp}
+Assume the Unique Games Conjecture.  If the BHZ hard Horn gap admits the preceding polynomial regular conflict-graph reduction and inequality~\eqref{eq:split-ugc-trigger} holds for some $d\ge4$, then the Berman--Fujito algorithm on the degree-three split image distinguishes that gap in polynomial time and therefore $\mathrm{P}=\mathrm{NP}$.
+\end{corollary}
+
+\begin{proof}
+The split graph is subcubic, so Theorem~\ref{thm:split} guarantees value at least $S_d(B_d+C)$ in the completeness case.  By~\eqref{eq:split-ugc-trigger} this is strictly greater than the largest soundness value $B_d+T$; comparing the returned value with that threshold distinguishes the gap.  Under UGC, the BHZ hardness theorem then gives the stated consequence.
+\end{proof}
+
+This completes the syntactic bridge and derives the exact final implication.  The numerical fact $S_d>0.94615981$ supplies the algorithmic side, while~\eqref{eq:split-ugc-trigger} identifies the remaining reduction-side obligation: the conflict graphs must be regularized without making the additive baseline dominate their completeness--soundness separation.  The current clause-occurrence conflict graph is not proved to have that property, so Corollary~\ref{cor:split-pnp} is conditional on the explicitly stated regular-gap premise.  The repository includes exhaustive verifiers for the exact bridge, decoder, and vertex split, together with a search that finds graph-Horn surplus gadgets for every allowed Horn predicate using at most four vertices.
 
 \section{Lean and Palomar scope}
 
@@ -341,11 +373,11 @@ The module \texttt{PNP.GraphHorn} formalizes the formula $F_H$ for a finite simp
  R(q,\rho)=\rho-q(1-\rho),\qquad
  Q(q,\tau)=1-\frac{1-\tau}{q+1},
 \]
-the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact comparison with $0.94615981$.  The module \texttt{PNP.BoundedDegree} formalizes the bounded-degree lift of Theorem~\ref{thm:bounded}, the direct endpoint $L_d$, the exact direct comparisons, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, the strict inequality $S_d>20/21$, and every exact value for $4\le d\le10$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito guarantee as an explicit hypothesis, defines the UGC threshold constant, proves that the direct cubic, degree-at-least-eleven, and split endpoints exceed it, and gives direct and split end-to-end value certificates.  The conflict-graph bridge and degree-three split are proved in the manuscript and checked exhaustively by \texttt{scripts/verify\_conflict\_bridge.py} and \texttt{scripts/verify\_degree\_three\_split.py}.  Their full finite-graph formalizations, the cited UGC hardness theorem, and the final transferred-gap calculation including the additive split shift $s=(d-3)n$ remain outside the current Lean scope.  The standalone challenge and solution are prepared for Palomar comparison.
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact comparison with $0.94615981$.  The module \texttt{PNP.BoundedDegree} formalizes the bounded-degree lift of Theorem~\ref{thm:bounded}, the direct endpoint $L_d$, the exact direct comparisons, the split padding $c_d=(5d-12)/(2d-5)$, the split endpoint $S_d=(40d-97)/(42d-102)$, the strict inequality $S_d>20/21$, and every exact value for $4\le d\le10$.  The module \texttt{PNP.CitedResults} states the Berman--Fujito, Ghosh, and Stankovi\'c interfaces as explicit hypotheses, defines the UGC threshold constant, proves that the direct cubic, degree-at-least-eleven, and split endpoints exceed it, gives direct and split end-to-end value certificates, formalizes the exact split-gap trigger~\eqref{eq:split-ugc-trigger}, and proves that an additive transfer loss $\delta<c_0/d^2$ preserves Ghosh's strict crossing of the BHZ threshold.  The conflict-graph bridge and degree-three split are proved in the manuscript and checked exhaustively by \texttt{scripts/verify\_conflict\_bridge.py} and \texttt{scripts/verify\_degree\_three\_split.py}.  Their full finite-graph formalizations, the cited algorithms and UGC hardness theorem, and either sharp regularization premise used by Corollaries~\ref{cor:occurrence-trigger} and~\ref{cor:split-pnp} remain outside the current Lean scope.  The standalone challenge and solution are prepared for Palomar comparison.
 
 \section*{AI Provenance}
 
-OpenAI Codex assisted with the arithmetic audit, Lean formalization, source restructuring, and manuscript preparation.  Gemini (Google) proved Proposition~\ref{prop:mid-degree}.  Claude (Anthropic) assisted with the bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization, and the organization of the repository.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
+The author and OpenAI Codex jointly developed the degree-three splitting argument that resolves the numerical interval $4\le d\le10$, derived its UGC gap trigger, and prepared its Lean arithmetic interface.  OpenAI Codex also assisted with the arithmetic audit, source restructuring, and manuscript preparation.  Claude (Anthropic) assisted with the earlier bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization, and the organization of the repository.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
 
 \bibliographystyle{plainurl}
 \bibliography{biblio}

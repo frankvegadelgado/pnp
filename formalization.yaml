@@ -1,7 +1,7 @@
 version: v0.4
 project:
-  name: "PNP: maximum independent set through graph-Horn MAX-{1,2}-SAT"
-  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, and a degree-three vertex-splitting reduction. Lean proves the exact reverse threshold, the direct bounded-degree endpoints, and the split endpoint (40d-97)/(42d-102) > 20/21 > 0.94615981 for every d >= 4, including exact values for 4 <= d <= 10. The Berman-Fujito guarantee is a cited hypothesis. Repository scripts exhaustively check the two combinatorial reductions, which are not yet formalized as finite-graph theorems in Lean."
+  name: "P = NP conditional on UGC"
+  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, and a degree-three vertex-splitting reduction. Lean proves the exact reverse threshold, the direct bounded-degree endpoints, the split endpoint (40d-97)/(42d-102) > 20/21 > 0.94615981 for every d >= 4, and the exact loss condition under which Ghosh's cited inverse-square bounded-occurrence gain survives a Stankovic-style regularization. Published algorithms, regularization, and UGC hardness are explicit cited hypotheses rather than reproofs."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -21,7 +21,7 @@ paper: paper.tex
 lean_toolchain_file: lean-toolchain
 
 sources:
-  - title: "From Maximum Independent Set through Graph-Horn MAX-{1,2}-SAT: Exact Approximation Transfers"
+  - title: "P = NP conditional on UGC"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
@@ -45,17 +45,29 @@ sources:
     type: report
     relationship: background
     authors: ["V. K. Wei"]
+  - title: "An Inverse-Square Gain over Threshold Rounding at Bounded Degree: Reasonable Boolean 2-CSPs and Beyond"
+    type: preprint
+    relationship: background
+    authors: ["Mrinalkanti Ghosh"]
+  - title: "Threshold Rounding and Bounded-Degree Boolean MAX 2-CSP"
+    type: preprint
+    relationship: background
+    authors: ["Suprovat Ghoshal", "Neng Huang", "Euiwoong Lee", "Konstantin Makarychev", "Yury Makarychev"]
+  - title: "On Regularity of Max-CSPs and Min-CSPs"
+    type: preprint
+    relationship: background
+    authors: ["Aleksa Stankovic"]
 
 automation:
   methods:
     - method: manual
       notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
     - method: other
-      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. Gemini (Google) proved Proposition prop:mid-degree. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the Acknowledgments of the manuscript (doc/paper.tex)."
+      notes: "The author and OpenAI Codex jointly developed the degree-three splitting argument that resolves the interval 4 <= d <= 10, derived its UGC gap trigger, and prepared its Lean arithmetic interface. OpenAI Codex also assisted with the arithmetic audit, source restructuring and manuscript preparation. Claude (Anthropic) assisted with the earlier bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the AI Provenance section of the manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
-  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development."
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development. The final P = NP consequence is conditional on UGC and the cited BHZ hardness theorem, but it also requires the manuscript's stated gap-preserving regular conflict-graph construction; that reduction remains an explicit proof obligation and is not supplied by BHZ."
 
 repository:
   role: substantive-development
@@ -67,7 +79,7 @@ main_result:
   paper_theorem: thm:reverse
   statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
   lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
-  cited_not_formalized: [Berman-Fujito independent-set algorithm, APX-completeness of cubic Maximum Independent Set, Horn Unique-Games threshold 0.94615981]
+  cited_not_formalized: [Berman-Fujito independent-set algorithm, APX-completeness of cubic Maximum Independent Set, BHZ Horn Unique-Games hardness threshold, Ghosh bounded-occurrence Horn algorithm, Ghoshal et al. bounded-degree MAX 2-SAT algorithm, Stankovic regularization theorem]
 
 modules:
   - name: PNP.GraphHorn
@@ -92,8 +104,8 @@ modules:
 
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
-    status: hypotheses
-    notes: "The Berman-Fujito guarantee as the explicit hypothesis BFGuarantee, direct and split endpoint comparisons with the UGC threshold, end-to-end value certificates, and the transferred conflict-bridge gap trigger. The cited algorithm and its running time are not formalized."
+    status: axiomatized_as_hypotheses
+    notes: "Explicit interfaces for the Berman-Fujito guarantee, Ghosh's inverse-square bounded-occurrence Horn ratio, and a Stankovic-style additive-loss regularization; direct and split endpoint comparisons; end-to-end value certificates; the transferred conflict-bridge gap trigger; and a Lean proof that loss delta < c/d^2 preserves a strict crossing of the BHZ threshold. The cited algorithms, reductions, and running times are not formalized."
 
 unformalized_in_lean:
   - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
@@ -101,5 +113,9 @@ unformalized_in_lean:
   - The asymptotic discussion of the padding obstruction (Section 3.2 of the manuscript)
   - APX-completeness of cubic Maximum Independent Set
   - The unrestricted weighted Horn Unique-Games hardness theorem
+  - Ghosh's bounded-occurrence MAX-{1,2}-HORN-SAT approximation algorithm and its positive absolute constant
+  - Ghoshal et al.'s bounded-degree MAX 2-SAT approximation algorithm
+  - Stankovic's Max-CSP regularization construction, including its algorithmic degree/error tradeoff
+  - A regularization transfer with additive loss delta < c/d^2; Lean formalizes the consequence if this sharp premise is supplied
   - The manuscript's direct conflict-graph and degree-three vertex-splitting reductions as finite-graph Lean theorems
-  - The final transferred-gap calculation including the additive split shift s = (d - 3)n, and the resulting complexity-class consequence
+  - A gap-preserving regular conflict-graph construction satisfying the formalized split-gap trigger, and the resulting complexity-class consequence

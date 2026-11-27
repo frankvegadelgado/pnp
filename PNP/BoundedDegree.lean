@@ -107,9 +107,18 @@ def splitEndpoint (d : ℚ) : ℚ :=
 theorem splitEndpoint_eq (d : ℚ) (hd : 4 ≤ d) :
     splitEndpoint d = (40 * d - 97) / (42 * d - 102) := by
   unfold splitEndpoint splitPadding liftRatio
-  have h : 2 * d - 5 ≠ 0 := by linarith
-  field_simp
-  ring
+  have hden : 0 < 2 * d - 5 := by linarith
+  have hnum : 0 < 5 * d - 12 := by linarith
+  have hbase : (5 * d - 12) / (2 * d - 5) + 1 ≠ 0 := by
+    have : 0 < (5 * d - 12) / (2 * d - 5) + 1 := by positivity
+    exact ne_of_gt this
+  have hclosed : 42 * d - 102 ≠ 0 := by linarith
+  apply (div_eq_div_iff hbase hclosed).2
+  have hden' : -5 + d * 2 ≠ 0 := by linarith
+  have hinv : (-5 + d * 2) * (-5 + d * 2)⁻¹ = 1 :=
+    mul_inv_cancel₀ hden'
+  ring_nf at hinv ⊢
+  nlinarith [hinv]
 
 /-- The split endpoint is uniformly better than `20/21` for every original
 regular degree at least four. -/

@@ -17,6 +17,12 @@ and proves everything that follows from them.
   polynomial-time algorithm returns an independent set of size `found` with
   `α ≤ ((D + 3)/5 + ε) · found`.  Lean states only the inequality; the algorithm and its
   running time are in the reference.
+* `GhoshHornRatio`: the ratio interface used from Ghosh's bounded-occurrence
+  MAX-`{1,2}`-HORN-SAT theorem: for an absolute constant `c > 0`, occurrence
+  degree at most `d` admits ratio `α_H + c/d²`.
+* `StankovicTransferredRatio`: the additive-loss interface for a
+  Stanković-style regularization.  The cited construction and its running time
+  are not formalized; Lean checks the exact loss needed to preserve Ghosh's gain.
 
 The Caro--Wei bound, the APX-completeness of cubic Maximum Independent Set, and the
 hardness threshold `0.94615981` of unrestricted weighted MAX-`{1,2}`-HORN-SAT under the
@@ -144,6 +150,7 @@ theorem split_value_above_ugc_threshold (d m alpha found : ℚ) (hd : 4 ≤ d)
   have hend : splitEndpoint d * (m + alpha) ≤ m + found := by
     have h := bf_end_to_end (splitPadding d) 3 0 m alpha found hc
       (by norm_num) (by norm_num) hpadding hbf
+    norm_num at h
     simpa [splitEndpoint] using h
   have hratio : hornUGCThreshold ≤ splitEndpoint d :=
     (split_endpoint_above_ugc_threshold d hd).le
@@ -151,5 +158,78 @@ theorem split_value_above_ugc_threshold (d m alpha found : ℚ) (hd : 4 ≤ d)
     hornUGCThreshold * (m + alpha) ≤ splitEndpoint d * (m + alpha) :=
       mul_le_mul_of_nonneg_right hratio (add_nonneg hm halpha)
     _ ≤ m + found := hend
+
+/-- Fixed graph-Horn baseline after splitting a `d`-regular `n`-vertex graph:
+the split-image edge count plus the additive independence-number shift. -/
+def splitGapBaseline (d n : ℚ) : ℚ :=
+  ((7 * d - 18) * n) / 2
+
+/-- Completeness value of a regular independent-set gap after splitting and
+the graph-Horn lift. -/
+def splitGapCompleteness (d n C : ℚ) : ℚ :=
+  splitGapBaseline d n + C
+
+/-- Soundness value of a regular independent-set gap after splitting and the
+graph-Horn lift. -/
+def splitGapSoundness (d n T : ℚ) : ℚ :=
+  splitGapBaseline d n + T
+
+/-- The split gap margin separates into the original completeness/soundness
+term and the exact loss caused by the fixed additive baseline. -/
+theorem split_gap_margin_eq (d n C T : ℚ) :
+    splitEndpoint d * splitGapCompleteness d n C - splitGapSoundness d n T =
+      splitEndpoint d * C - T -
+        (1 - splitEndpoint d) * splitGapBaseline d n := by
+  unfold splitGapCompleteness splitGapSoundness
+  ring
+
+/-- Exact arithmetic condition under which the split endpoint distinguishes
+the transferred regular completeness/soundness gap. -/
+theorem split_gap_crossing_iff (d n C T : ℚ) :
+    splitGapSoundness d n T < splitEndpoint d * splitGapCompleteness d n C ↔
+      0 < splitEndpoint d * C - T -
+        (1 - splitEndpoint d) * splitGapBaseline d n := by
+  constructor
+  · intro h
+    have hmargin :
+        0 < splitEndpoint d * splitGapCompleteness d n C -
+          splitGapSoundness d n T := sub_pos.mpr h
+    rw [split_gap_margin_eq] at hmargin
+    exact hmargin
+  · intro h
+    have hmargin :
+        0 < splitEndpoint d * splitGapCompleteness d n C -
+          splitGapSoundness d n T := by
+      rw [split_gap_margin_eq]
+      exact h
+    exact sub_pos.mp hmargin
+
+/-- Cited-ratio interface for Ghosh's bounded-occurrence Horn theorem.  Here
+`regularRatio` is the ratio obtained at occurrence degree at most `d`, and `c`
+is the positive absolute constant supplied by the cited theorem. -/
+def GhoshHornRatio (d c regularRatio : ℚ) : Prop :=
+  regularRatio = hornUGCThreshold + c / d ^ 2
+
+/-- Additive-loss interface for transferring a bounded-occurrence guarantee
+back to the source instance.  A Stanković-style regularization theorem must
+supply this inequality together with its algorithmic and instance-level
+conditions. -/
+def StankovicTransferredRatio
+    (regularRatio delta sourceRatio : ℚ) : Prop :=
+  regularRatio - delta ≤ sourceRatio
+
+/-- The precise quantitative crossing condition: if regularization loses less
+than the inverse-square gain in Ghosh's cited bounded-occurrence ratio, then
+the transferred source ratio is strictly above the BHZ Horn threshold. -/
+theorem bounded_occurrence_transfer_crosses_ugc_threshold
+    (d c delta regularRatio sourceRatio : ℚ)
+    (hghosh : GhoshHornRatio d c regularRatio)
+    (htransfer : StankovicTransferredRatio regularRatio delta sourceRatio)
+    (hloss : delta < c / d ^ 2) :
+    hornUGCThreshold < sourceRatio := by
+  unfold GhoshHornRatio at hghosh
+  unfold StankovicTransferredRatio at htransfer
+  rw [hghosh] at htransfer
+  linarith
 
 end PNP.CitedResults

@@ -6,7 +6,11 @@ This document states what the Lean development proves, what it takes from the li
 
 Theorem `thm:reverse` of the paper, `PNP.IndependentSet.decodedRatio_gt_iff`: for `q ≥ 0`, `ρ - q(1 - ρ) > τ` if and only if `1 - (1 - τ)/(q + 1) < ρ`. The bounded-degree lift of Theorems `thm:bounded` and `thm:bf` is `PNP.BoundedDegree.lift_ratio_general` together with `PNP.BoundedDegree.liftRatio_bf`. The comparison with `0.94615981` is a numerical statement about the restricted family `{F_H}`, not a hardness contradiction.
 
-`PNP.CitedResults.hornUGCThreshold` names that exact rational constant. Theorems `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, and `bf_regular_value_above_ugc_threshold` provide a checked quantitative interface for the UGC bridge. Definitions `conflictBridgeCompleteness` and `conflictBridgeSoundness` encode its transferred gap, and `conflict_bridge_trigger_iff` proves the exact crossing inequality used by the conditional `P = NP` consequence.
+`PNP.CitedResults.hornUGCThreshold` names that exact rational constant. Theorems `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, and `bf_regular_value_above_ugc_threshold` provide a checked quantitative interface for the UGC bridge. Definitions `conflictBridgeCompleteness` and `conflictBridgeSoundness` encode its transferred gap, and `conflict_bridge_trigger_iff` proves the exact crossing inequality used with the Brakensiek--Huang--Zwick hardness theorem. The resulting `P = NP` consequence is expressly conditional on UGC.
+
+The cited bounded-occurrence route is represented by `GhoshHornRatio d c regularRatio`, which records Ghosh's ratio `α_H + c/d²`, and `StankovicTransferredRatio regularRatio δ sourceRatio`, which records an additive-loss transfer. The theorem `bounded_occurrence_transfer_crosses_ugc_threshold` proves that `δ < c/d²` forces the transferred source ratio strictly above `hornUGCThreshold`. The algorithmic theorems and the existence of a transfer satisfying this sharp inequality remain cited premises.
+
+For the degree-three split, `splitGapBaseline d n = (7d - 18)n/2` is the split-image edge baseline plus the additive independence-number shift. Theorems `split_gap_margin_eq` and `split_gap_crossing_iff` prove that a regular gap with completeness `C` and soundness `T` is distinguished exactly when `splitEndpoint d * C - T > (1 - splitEndpoint d) * splitGapBaseline d n`. The paper derives the conditional `P = NP` consequence under UGC from this exact trigger and an explicit regular gap-preserving reduction premise.
 
 The paper now proves the direct conflict-graph bridge. For every unweighted MAX-`{1,2}`-SAT formula `Φ`, its clause-occurrence conflict graph satisfies `α(H_Φ) = OPT(Φ)`; composing with the formalized graph-Horn identity gives `OPT(F_{H_Φ}) = |E(H_Φ)| + OPT(Φ)` and a constructive decoder. `scripts/verify_conflict_bridge.py` exhaustively checks the equality and decoder on 494 small formulas, while `scripts/search_graph_horn_gadgets.py` independently finds surplus gadgets for all four Horn predicate types. The full conflict-graph theorem is not yet formalized in Lean.
 
@@ -35,6 +39,8 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 | `thm:bf` | BoundedDegree, CitedResults | `liftRatio_bf`, `one_sub_liftRatio_bf`, `liftRatio_cubic`, `liftRatio_degree_three_bf`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end`, `bf_regular_endpoint` |
 | `thm:compare` | BoundedDegree | `bf_endpoint_above_horn_threshold`, `bf_endpoint_below_horn_threshold` |
 | `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_above_twenty_over_twenty_one`, `splitEndpoint_above_horn_threshold`, `splitEndpoint_table`, `split_endpoint_above_ugc_threshold`, `split_value_above_ugc_threshold` |
+| `cor:split-pnp` (arithmetic trigger) | CitedResults | `splitGapBaseline`, `splitGapCompleteness`, `splitGapSoundness`, `split_gap_margin_eq`, `split_gap_crossing_iff` |
+| `cor:occurrence-trigger` (arithmetic trigger) | CitedResults | `GhoshHornRatio`, `StankovicTransferredRatio`, `bounded_occurrence_transfer_crosses_ugc_threshold` |
 | Quantitative UGC interface | CitedResults | `hornUGCThreshold`, `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, `bf_regular_value_above_ugc_threshold` |
 | `cor:ugc-trigger` (arithmetic) | CitedResults | `conflictBridgeCompleteness`, `conflictBridgeSoundness`, `conflict_bridge_trigger_iff` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
@@ -53,9 +59,13 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 
 `PNP.CitedResults.BFGuarantee D ε α found` is the inequality `5 α ≤ (D + 3 + 5 ε) · found`, that is `α ≤ ((D + 3)/5 + ε) · found`: the Berman–Fujito guarantee for graphs of maximum degree `D` (Theory of Computing Systems 32, 1999). Lean states only the inequality; the algorithm and its running time are in the reference. `bf_end_to_end` and `bf_regular_endpoint` prove the consequences of this hypothesis for the lifted formula.
 
+`GhoshHornRatio` cites Mrinalkanti Ghosh's bounded-occurrence MAX-`{1,2}`-HORN-SAT theorem (arXiv:2611.32030). `StankovicTransferredRatio` is the exact inequality needed from a Stanković-style regularization (arXiv:2004.08374). Ghoshal, Huang, Lee, Konstantin Makarychev, and Yury Makarychev (arXiv:2607.11050) are included as background for the earlier `Ω(1/(d² log d))` bounded-degree MAX 2-SAT gain. As in the Paloma repository, these researchers are attributed under `sources` with `relationship: background`; they are not listed as manuscript coauthors.
+
 ## Not formalized in Lean
 
 - Construction and polynomial running time of the repaired independent set (Lean proves its existence and size).
 - The Berman–Fujito independent-set approximation algorithm (stated as the hypothesis `BFGuarantee` in `CitedResults`), APX-completeness of cubic Maximum Independent Set, and the Unique Games hardness theorem for unrestricted weighted MAX-`{1,2}`-HORN-SAT (only the decimal constant `0.94615981` is used).
+- Ghosh's bounded-occurrence Horn algorithm, Ghoshal et al.'s bounded-degree MAX 2-SAT algorithm, and Stanković's regularization construction; Lean formalizes only their stated ratio/transfer interfaces and downstream arithmetic.
 - The asymptotic discussion of the padding obstruction (Section 3.2 of the paper).
-- Lean finite-graph formalizations of the manuscript's conflict-graph and vertex-splitting reductions, and the final transferred UGC-gap calculation including the additive split shift `s = (d - 3)n`.
+- Lean finite-graph formalizations of the manuscript's conflict-graph and vertex-splitting reductions, and a gap-preserving regular conflict-graph construction satisfying the formalized split-gap trigger.
+- A polynomial regularization with additive loss `δ < c/d²`, the exact quantitative premise required by the bounded-occurrence trigger.
