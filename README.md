@@ -4,9 +4,11 @@ Lean 4 formalization for *From Maximum Independent Set through Graph-Horn MAX-{1
 
 ## Main result
 
-For a graph `H`, the formula `F_H` has a positive unit clause for every vertex and the Horn clause `¬x_u ∨ ¬x_v` for every edge. The manuscript proves `OPT(F_H) = |E(H)| + α(H)` and repairs an assignment of value `A` to an independent set of size at least `A - |E(H)|` (Theorem `thm:identity`). The main theorem in Lean is `PNP.IndependentSet.decodedRatio_gt_iff` (Theorem `thm:reverse`): for `q ≥ 0`, `ρ - q(1 - ρ)` exceeds `τ` exactly when `ρ` exceeds `1 - (1 - τ)/(q + 1)`. For every bounded degree, a graph of minimum degree at least `δ` has `|E| ≥ δ α(H)` (Lemma `lem:padding`) and a `ρ`-approximate independent set lifts to the guarantee `1 - (1 - ρ)/(δ + 1)` (Theorem `thm:bounded`, `PNP.BoundedDegree.lift_ratio_general`). With the Berman–Fujito guarantee, `d`-regular graphs give `(d² + 3d + 5)/((d + 1)(d + 3))` (Theorem `thm:bf`), and the sharper cubic guarantee `6/7` gives `27/28` (Theorem `thm:cubic`). These values are compared exactly with `0.94615981`: the comparison holds for `d = 3` and `d ≥ 11` and fails for `4 ≤ d ≤ 10` (Theorem `thm:compare`).
+For a graph `H`, the formula `F_H` has a positive unit clause for every vertex and the Horn clause `¬x_u ∨ ¬x_v` for every edge. The manuscript proves `OPT(F_H) = |E(H)| + α(H)` and repairs an assignment of value `A` to an independent set of size at least `A - |E(H)|` (Theorem `thm:identity`). The main theorem in Lean is `PNP.IndependentSet.decodedRatio_gt_iff` (Theorem `thm:reverse`): for `q ≥ 0`, `ρ - q(1 - ρ)` exceeds `τ` exactly when `ρ` exceeds `1 - (1 - τ)/(q + 1)`. For every bounded degree, a graph of minimum degree at least `δ` has `|E| ≥ δ α(H)` (Lemma `lem:padding`) and a `ρ`-approximate independent set lifts to the guarantee `1 - (1 - ρ)/(δ + 1)` (Theorem `thm:bounded`, `PNP.BoundedDegree.lift_ratio_general`). With the Berman–Fujito guarantee, the direct `d`-regular endpoint `(d² + 3d + 5)/((d + 1)(d + 3))` is above `0.94615981` for `d = 3` and `d ≥ 11`, but not for `4 ≤ d ≤ 10`. The new degree-three vertex-splitting route closes that numerical interval: it gives `S_d = (40d - 97)/(42d - 102) > 20/21 > 0.94615981` for every `d ≥ 4`, with exact values from `S_4 = 21/22` through `S_10 = 101/106`.
 
-Complementing every variable gives the value-preserving dual-Horn polarity used in Paloma. This equivalence does not prove hardness of the restricted graph-generated family. A gap-preserving reduction from a hard unrestricted Horn family into the same family `{F_H}` remains required before any `P = NP` conclusion.
+Complementing every variable gives the value-preserving dual-Horn polarity used in Paloma. The manuscript now supplies the direct semantic bridge into `{F_H}`: the clause-occurrence conflict graph `H_Φ` of an unweighted MAX-`{1,2}`-HORN-SAT instance satisfies `α(H_Φ) = OPT(Φ)`, so `OPT(F_{H_Φ}) = |E(H_Φ)| + OPT(Φ)`, with a constructive decoder for arbitrary target assignments. Clause replication transfers weighted instances with arbitrarily small additive loss. A UGC gap `(c,s)` therefore maps explicitly to `m + K(c-η)` versus `m + K(s+η)`; a polynomial guarantee strictly crossing that transferred ratio yields `P = NP` under UGC.
+
+The Lean development now names the UGC threshold as `PNP.CitedResults.hornUGCThreshold`, proves the cubic, degree-at-least-eleven, and split endpoints lie above it, and derives end-to-end value certificates from the cited Berman–Fujito hypothesis. It also formalizes the transferred completeness, soundness, and exact crossing inequality as `conflictBridgeCompleteness`, `conflictBridgeSoundness`, and `conflict_bridge_trigger_iff`. The manuscript and exhaustive checkers supply the combinatorial conflict-graph and vertex-splitting arguments. The remaining quantitative step is to insert the split shift `s = (d - 3)n` into the transferred UGC completeness and soundness and verify the displayed `P = NP` trigger inequality.
 
 ## Repository layout
 
@@ -19,7 +21,7 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 | `PNP/*.lean` | The Lean modules, listed in the table below. |
 | `Challenge.lean`, `Solution.lean` | Standalone challenge (imports only Mathlib) and its solution, compared by `lake comparator`. |
 | `comparator.json` | The compared theorems, in the namespace `PNP.Public`. |
-| `scripts/` | `check-lean-sources.py`, `verify-comparator.sh`. |
+| `scripts/` | Lean/comparator checks, exhaustive verification of the conflict bridge, the degree-three split on all 1,099 simple graphs through five vertices, and small graph-Horn gadget search. |
 
 ## Lean modules
 
@@ -28,8 +30,8 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 | `GraphHorn` | formalized | The formula `F_H` on a finite simple graph: clauses as sets of literals, satisfied-clause count `|S| + m - e(S)`, Horn and dual-Horn properties, complementation, `deg(v) + 1` occurrences of each variable. |
 | `GraphTransfer` | formalized | Repair to an independent set, `OPT(F_H) = m + α(H)`, graph-level decoding, `m ≥ δ α(H)`, graph-level bounded-degree and cubic lifts, Caro–Wei bound with `2m ≤ Δ(Δ+1)α` and the decoding bound for maximum degree `Δ`. |
 | `IndependentSet` | formalized (arithmetic) | Repair inequality, exact reverse threshold, cross-multiplied Caro–Wei padding bound, cubic denominator seven, cubic `27/28` lift and `27/28 > 0.94615981`. |
-| `BoundedDegree` | formalized (arithmetic) | Lift of a `ρ` independent set under `m ≥ c α` (real and integral forms), the Berman–Fujito endpoint `(d² + 3d + 5)/((d + 1)(d + 3))`, the exact comparison with `0.94615981` for `d ≥ 11` and `4 ≤ d ≤ 10`, Proposition `prop:mid-degree` (`L_d ≥ 59/63`, equality only at `d = 6`), the values of Table `tab:bf`, monotonicity of the required ratio and the decoding bound for maximum degree `Δ`. |
-| `CitedResults` | hypotheses | The Berman–Fujito guarantee as the explicit hypothesis `BFGuarantee` and the end-to-end lift `bf_end_to_end`, `bf_regular_endpoint`. |
+| `BoundedDegree` | formalized (arithmetic) | The bounded-degree lift, the direct Berman–Fujito endpoint and comparisons, and the split padding `c_d = (5d - 12)/(2d - 5)` and endpoint `S_d = (40d - 97)/(42d - 102)`, including `S_d > 20/21` and the exact values for `4 ≤ d ≤ 10`. |
+| `CitedResults` | hypotheses and UGC interface | The Berman–Fujito guarantee, threshold constant, direct and split endpoint comparisons, end-to-end value certificates, and the exact transferred conflict-bridge completeness/soundness trigger. |
 
 ## Lean theorems
 
@@ -43,6 +45,7 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 | `lem:padding`, `thm:bounded` (arithmetic) | BoundedDegree | `regular_lift_nat`, `lift_ratio_general`, `one_sub_liftRatio`, `liftRatio_sub` |
 | `thm:bf` | BoundedDegree, CitedResults | `liftRatio_bf`, `one_sub_liftRatio_bf`, `liftRatio_cubic`, `liftRatio_degree_three_bf`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end`, `bf_regular_endpoint` |
 | `thm:compare` | BoundedDegree | `bf_endpoint_above_horn_threshold`, `bf_endpoint_below_horn_threshold` |
+| `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_above_twenty_over_twenty_one`, `splitEndpoint_above_horn_threshold`, `splitEndpoint_table`, `split_endpoint_above_ugc_threshold`, `split_value_above_ugc_threshold` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
@@ -64,7 +67,7 @@ Complementing every variable gives the value-preserving dual-Horn polarity used 
 - Construction and polynomial running time of the repaired independent set (Lean proves its existence and size).
 - The Berman–Fujito independent-set approximation algorithm (stated as the hypothesis `BFGuarantee` in `CitedResults`), APX-completeness of cubic Maximum Independent Set, and the Unique Games hardness theorem for unrestricted weighted MAX-`{1,2}`-HORN-SAT (only the decimal constant `0.94615981` is used).
 - The asymptotic discussion of the padding obstruction (Section 3.2 of the paper).
-- A gap-preserving reduction from a hard Horn family into the restricted family `{F_H}`, and any complexity-class consequence that depends on it.
+- Lean finite-graph formalizations of the conflict-graph and vertex-splitting reductions, and the final transferred-gap calculation that includes the additive split shift before drawing a complexity-class consequence.
 
 ## Toolchain
 

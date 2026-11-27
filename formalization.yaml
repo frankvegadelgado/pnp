@@ -1,7 +1,7 @@
 version: v0.4
 project:
   name: "PNP: maximum independent set through graph-Horn MAX-{1,2}-SAT"
-  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H containing one positive unit clause per graph vertex and one clause (not x_u or not x_v) per edge. The manuscript proves OPT(F_H)=m+alpha(H) and constructive repair to an independent set. Lean proves the repair inequality, the exact reverse threshold, the cubic 27/28 lift from a 6/7 independent-set guarantee, the lift for every bounded degree (a rho independent set under m >= c alpha lifts to (c + rho)/(c + 1), with the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) on d-regular graphs), and the exact numerical comparisons with 0.94615981. The Berman-Fujito guarantee is a cited hypothesis, not reproved. The graph semantics, algorithms, hardness results, and the missing gap-preserving reduction into the restricted image family are not formalized."
+  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, and a degree-three vertex-splitting reduction. Lean proves the exact reverse threshold, the direct bounded-degree endpoints, and the split endpoint (40d-97)/(42d-102) > 20/21 > 0.94615981 for every d >= 4, including exact values for 4 <= d <= 10. The Berman-Fujito guarantee is a cited hypothesis. Repository scripts exhaustively check the two combinatorial reductions, which are not yet formalized as finite-graph theorems in Lean."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -88,12 +88,12 @@ modules:
   - name: PNP.BoundedDegree
     path: PNP/BoundedDegree.lean
     status: formalized_arithmetic
-    notes: "Lift of an independent set of size at least rho alpha when m >= c alpha, in real and integral cross-multiplied forms (thm:bounded); the loss (1 - rho)/(c + 1); the Berman-Fujito endpoint (d^2 + 3d + 5)/((d + 1)(d + 3)) and its loss (d - 2)/((d + 1)(d + 3)) (thm:bf); the exact comparison with 0.94615981, above for d >= 11 and at most for 4 <= d <= 10 (thm:compare); prop:mid-degree (L_d >= 59/63, equality only at d = 6) with its shortfalls and the table values; monotonicity of the required ratio in q and the decoding bound for maximum degree D."
+    notes: "The bounded-degree lift and direct Berman-Fujito endpoint; exact direct comparisons with 0.94615981; and the degree-three split padding (5d-12)/(2d-5) and endpoint (40d-97)/(42d-102), proved greater than 20/21 and 0.94615981 for d >= 4 with exact values for 4 <= d <= 10."
 
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: hypotheses
-    notes: "The Berman-Fujito guarantee as the explicit hypothesis BFGuarantee (5 alpha <= (D + 3 + 5 eps) found) and the end-to-end lift bf_end_to_end, bf_regular_endpoint. The algorithm and its running time are cited, not formalized."
+    notes: "The Berman-Fujito guarantee as the explicit hypothesis BFGuarantee, direct and split endpoint comparisons with the UGC threshold, end-to-end value certificates, and the transferred conflict-bridge gap trigger. The cited algorithm and its running time are not formalized."
 
 unformalized_in_lean:
   - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
@@ -101,5 +101,5 @@ unformalized_in_lean:
   - The asymptotic discussion of the padding obstruction (Section 3.2 of the manuscript)
   - APX-completeness of cubic Maximum Independent Set
   - The unrestricted weighted Horn Unique-Games hardness theorem
-  - A gap-preserving reduction from a hard Horn family into the restricted graph-Horn family {F_H}
-  - Complexity classes and any P=NP consequence dependent on that missing reduction
+  - The manuscript's direct conflict-graph and degree-three vertex-splitting reductions as finite-graph Lean theorems
+  - The final transferred-gap calculation including the additive split shift s = (d - 3)n, and the resulting complexity-class consequence

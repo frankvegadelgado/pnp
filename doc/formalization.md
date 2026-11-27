@@ -6,6 +6,12 @@ This document states what the Lean development proves, what it takes from the li
 
 Theorem `thm:reverse` of the paper, `PNP.IndependentSet.decodedRatio_gt_iff`: for `q ≥ 0`, `ρ - q(1 - ρ) > τ` if and only if `1 - (1 - τ)/(q + 1) < ρ`. The bounded-degree lift of Theorems `thm:bounded` and `thm:bf` is `PNP.BoundedDegree.lift_ratio_general` together with `PNP.BoundedDegree.liftRatio_bf`. The comparison with `0.94615981` is a numerical statement about the restricted family `{F_H}`, not a hardness contradiction.
 
+`PNP.CitedResults.hornUGCThreshold` names that exact rational constant. Theorems `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, and `bf_regular_value_above_ugc_threshold` provide a checked quantitative interface for the UGC bridge. Definitions `conflictBridgeCompleteness` and `conflictBridgeSoundness` encode its transferred gap, and `conflict_bridge_trigger_iff` proves the exact crossing inequality used by the conditional `P = NP` consequence.
+
+The paper now proves the direct conflict-graph bridge. For every unweighted MAX-`{1,2}`-SAT formula `Φ`, its clause-occurrence conflict graph satisfies `α(H_Φ) = OPT(Φ)`; composing with the formalized graph-Horn identity gives `OPT(F_{H_Φ}) = |E(H_Φ)| + OPT(Φ)` and a constructive decoder. `scripts/verify_conflict_bridge.py` exhaustively checks the equality and decoder on 494 small formulas, while `scripts/search_graph_horn_gadgets.py` independently finds surplus gadgets for all four Horn predicate types. The full conflict-graph theorem is not yet formalized in Lean.
+
+The degree-three split realizes the zero-objective chain insight at graph level: chain edges are hard independent-set constraints but carry no vertex reward. Repeated splitting of a `d`-regular origin yields the padding coefficient `splitPadding d = (5d - 12)/(2d - 5)` and graph-Horn endpoint `splitEndpoint d = (40d - 97)/(42d - 102)`. Lean proves this endpoint is greater than `20/21` for every `d ≥ 4`, hence greater than `0.94615981`, and checks the exact values for `4 ≤ d ≤ 10`. `scripts/verify_degree_three_split.py` verifies the combinatorial split identity and final maximum degree on all 1,099 simple graphs through five vertices. The finite-graph splitting theorem itself is not yet formalized in Lean.
+
 ## Toolchain
 
 The development builds with Lean `v4.35.0-rc2` and the Mathlib tag `v4.35.0-rc2`, as the Palomar comparator requires.
@@ -28,6 +34,9 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 | `lem:padding`, `thm:bounded` (arithmetic) | BoundedDegree | `regular_lift_nat`, `lift_ratio_general`, `one_sub_liftRatio`, `liftRatio_sub` |
 | `thm:bf` | BoundedDegree, CitedResults | `liftRatio_bf`, `one_sub_liftRatio_bf`, `liftRatio_cubic`, `liftRatio_degree_three_bf`, `bf_rho_le`, `bf_rho_le_one`, `bf_end_to_end`, `bf_regular_endpoint` |
 | `thm:compare` | BoundedDegree | `bf_endpoint_above_horn_threshold`, `bf_endpoint_below_horn_threshold` |
+| `thm:split` | BoundedDegree, CitedResults | `splitPadding`, `splitEndpoint`, `splitEndpoint_eq`, `splitEndpoint_above_twenty_over_twenty_one`, `splitEndpoint_above_horn_threshold`, `splitEndpoint_table`, `split_endpoint_above_ugc_threshold`, `split_value_above_ugc_threshold` |
+| Quantitative UGC interface | CitedResults | `hornUGCThreshold`, `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, `bf_regular_value_above_ugc_threshold` |
+| `cor:ugc-trigger` (arithmetic) | CitedResults | `conflictBridgeCompleteness`, `conflictBridgeSoundness`, `conflict_bridge_trigger_iff` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
@@ -49,4 +58,4 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 - Construction and polynomial running time of the repaired independent set (Lean proves its existence and size).
 - The Berman–Fujito independent-set approximation algorithm (stated as the hypothesis `BFGuarantee` in `CitedResults`), APX-completeness of cubic Maximum Independent Set, and the Unique Games hardness theorem for unrestricted weighted MAX-`{1,2}`-HORN-SAT (only the decimal constant `0.94615981` is used).
 - The asymptotic discussion of the padding obstruction (Section 3.2 of the paper).
-- A gap-preserving reduction from a hard Horn family into the restricted family `{F_H}`, and any complexity-class consequence that depends on it.
+- Lean finite-graph formalizations of the manuscript's conflict-graph and vertex-splitting reductions, and the final transferred UGC-gap calculation including the additive split shift `s = (d - 3)n`.

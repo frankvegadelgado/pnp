@@ -92,6 +92,50 @@ theorem liftRatio_cubic : liftRatio 3 (6 / 7) = 27 / 28 := by
 theorem liftRatio_degree_three_bf : liftRatio 3 (5 / 6) = 23 / 24 := by
   norm_num [liftRatio]
 
+/-- Padding ratio certified after repeatedly splitting every vertex of a
+`d`-regular graph until the resulting graph has maximum degree at most three.
+Each split adds two edges and one to the independence number. -/
+def splitPadding (d : ℚ) : ℚ :=
+  (5 * d - 12) / (2 * d - 5)
+
+/-- Graph-Horn endpoint obtained by combining the degree-three split padding
+with the Berman--Fujito `5/6` independent-set endpoint. -/
+def splitEndpoint (d : ℚ) : ℚ :=
+  liftRatio (splitPadding d) (5 / 6)
+
+/-- Closed form of the degree-three split endpoint. -/
+theorem splitEndpoint_eq (d : ℚ) (hd : 4 ≤ d) :
+    splitEndpoint d = (40 * d - 97) / (42 * d - 102) := by
+  unfold splitEndpoint splitPadding liftRatio
+  have h : 2 * d - 5 ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- The split endpoint is uniformly better than `20/21` for every original
+regular degree at least four. -/
+theorem splitEndpoint_above_twenty_over_twenty_one (d : ℚ) (hd : 4 ≤ d) :
+    (20 : ℚ) / 21 < splitEndpoint d := by
+  rw [splitEndpoint_eq d hd]
+  have hden : (0 : ℚ) < 42 * d - 102 := by linarith
+  rw [div_lt_div_iff₀ (by norm_num) hden]
+  linarith
+
+/-- In particular the degree-three split endpoint crosses the numerical Horn
+UGC constant for all original degrees `d ≥ 4`, covering `4 ≤ d ≤ 10`. -/
+theorem splitEndpoint_above_horn_threshold (d : ℚ) (hd : 4 ≤ d) :
+    (94615981 : ℚ) / 100000000 < splitEndpoint d := by
+  calc
+    (94615981 : ℚ) / 100000000 < 20 / 21 := by norm_num
+    _ < splitEndpoint d := splitEndpoint_above_twenty_over_twenty_one d hd
+
+/-- Exact split endpoints for the formerly missing degrees `4, …, 10`. -/
+theorem splitEndpoint_table :
+    splitEndpoint 4 = 21 / 22 ∧ splitEndpoint 5 = 103 / 108 ∧
+    splitEndpoint 6 = 143 / 150 ∧ splitEndpoint 7 = 61 / 64 ∧
+    splitEndpoint 8 = 223 / 234 ∧ splitEndpoint 9 = 263 / 276 ∧
+    splitEndpoint 10 = 101 / 106 := by
+  norm_num [splitEndpoint, splitPadding, liftRatio]
+
 /-- Exact comparison with `0.94615981` of the Berman--Fujito endpoint on
 `d`-regular graphs: the endpoint is above the constant for every `d ≥ 11`. -/
 theorem bf_endpoint_above_horn_threshold (d : ℚ) (hd : 11 ≤ d) :
