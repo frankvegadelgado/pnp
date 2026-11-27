@@ -1,0 +1,293 @@
+\documentclass[11pt]{amsart}
+\IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{1.5em}
+\IfFileExists{geometry.sty}{\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.7in,bottom=0.8in]{geometry}}{\setlength{\textwidth}{7in}\setlength{\textheight}{9.4in}\setlength{\oddsidemargin}{-0.25in}\setlength{\evensidemargin}{-0.25in}\setlength{\topmargin}{-0.5in}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{remark}[theorem]{Remark}
+
+\title[Independent Set through Graph-Horn MAX-SAT]{From Maximum Independent Set through Graph-Horn MAX-$\{1,2\}$-SAT: Exact Approximation Transfers}
+\author{Frank Vega}
+\address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
+\email{vega.frank@gmail.com}
+\date{November 26, 2026}
+\subjclass[2020]{68Q25, 68W25, 90C27}
+\keywords{maximum independent set; Horn satisfiability; approximation-preserving reduction; bounded degree; Lean 4}
+
+\begin{document}
+
+\begin{abstract}
+For a graph $H=(V,E)$, give every vertex $v$ a positive unit clause $(x_v)$ and
+every edge $uv$ the Horn clause $(\neg x_u\lor\neg x_v)$.  We prove that the
+resulting graph-Horn MAX-$\{1,2\}$-SAT instance $F_H$ has exact optimum
+\[
+  \operatorname{OPT}(F_H)=|E|+\alpha(H),
+\]
+and that an assignment of value $A$ repairs constructively to an independent
+set of size at least $A-|E|$.  Thus a $\rho$-approximation decodes with ratio
+$\rho-q(1-\rho)$, where $q=|E|/\alpha(H)$, and exceeds a target $\tau$ exactly
+when $\rho>1-(1-\tau)/(q+1)$.  On cubic graphs, a $6/7$ independent-set
+guarantee lifts to a $27/28\approx0.964286$ graph-Horn guarantee.  The
+Caro--Wei bound gives the general average-degree control
+$q\le\bar d(\bar d+1)/2$, recovering $q\le6$ for cubic graphs.  Complementing
+all variables gives the value-preserving dual-Horn presentation used by the
+Paloma construction.  The factor $27/28$ is numerically above the unrestricted
+weighted Horn Unique-Games threshold, but the present image is a restricted
+graph-generated class; a gap-preserving hardness reduction into this same
+class remains necessary before drawing a complexity-class conclusion.  Lean~4
+formalizes the repair arithmetic, exact threshold, conditional cubic endpoint,
+and numerical comparison.
+\end{abstract}
+
+\maketitle
+
+\section{The graph-Horn construction}
+
+Let $H=(V,E)$ be a finite simple graph with $n$ vertices and $m$ edges.  Introduce
+a Boolean variable $x_v$ for every $v\in V$ and define
+\[
+ F_H=\{(x_v):v\in V\}\cup
+     \{(\neg x_u\lor\neg x_v):uv\in E\}.
+\]
+Every clause is Horn and has at most two literals.  For an assignment let
+$S=\{v:x_v=\mathrm{true}\}$ and let $e(S)$ be the number of edges with both
+endpoints in $S$.  Its value is
+\begin{equation}\label{eq:value}
+ \operatorname{val}_{F_H}(S)=|S|+m-e(S).
+\end{equation}
+
+\begin{theorem}[Exact optimum and repair]\label{thm:identity}
+Every assignment of value $A$ repairs in polynomial time to an independent set
+$I$ satisfying $|I|\ge A-m$.  Consequently,
+\[
+ \operatorname{OPT}(F_H)=m+\alpha(H).
+\]
+\end{theorem}
+
+\begin{proof}
+For each edge internal to $S$, choose one endpoint and put all chosen endpoints
+in $D$.  Then $|D|\le e(S)$ and $I=S\setminus D$ is independent.  Therefore
+\[
+ |I|\ge |S|-e(S)=\operatorname{val}_{F_H}(S)-m.
+\]
+This proves the upper bound $\operatorname{OPT}(F_H)\le m+\alpha(H)$.  Conversely,
+an independent set $I$ satisfies all $m$ edge clauses and exactly $|I|$ unit
+clauses, proving equality.
+\end{proof}
+
+The construction uses no consistency gadget and hence has only the edge padding
+$m$.  Variable $x_v$ occurs $\deg(v)+1$ times; in particular, cubic origins give
+four occurrences per variable.
+
+\section{Polarity duality}
+
+Put $y_v=\neg x_v$.  Under this bijection the clauses become
+\[
+ (\neg y_v),\qquad (y_u\lor y_v).
+\]
+Thus the Horn presentation, which has no clause with two positive literals, is
+value-preservingly isomorphic to a dual-Horn presentation having no clause with
+two negative literals.  The number of satisfied clauses, optimum, occurrence
+counts, and every approximation ratio are unchanged.  This is the polarity
+duality formalized for the Paloma formulas in the previously accepted Palomar
+development~\cite{VegaPalomar2026}.
+
+This equivalence transfers algorithms and hardness between the \emph{full}
+Horn and dual-Horn classes.  It does not show that the restricted family
+$\{F_H\}$ is hard: that requires a reduction whose outputs have the displayed
+graph-generated form.
+
+\section{Exact approximation transfer}
+
+Write $\alpha=\alpha(H)>0$ and $q=m/\alpha$.  Suppose an assignment has value
+$A\ge\rho(m+\alpha)$.  Theorem~\ref{thm:identity} produces an independent set
+of size at least
+\[
+ A-m\ge \rho(m+\alpha)-m
+       =\bigl(\rho\alpha-m(1-\rho)\bigr).
+\]
+Dividing by $\alpha$ gives the following exact statement.
+
+\begin{theorem}[Reverse approximation threshold]\label{thm:reverse}
+The decoded independent set has approximation ratio at least
+\[
+ R(q,\rho)=\rho-q(1-\rho).
+\]
+For $q\ge0$ and every target $\tau$,
+\[
+ \tau<R(q,\rho)
+ \quad\Longleftrightarrow\quad
+ 1-\frac{1-\tau}{q+1}<\rho.
+\]
+\end{theorem}
+
+\begin{proof}
+The first statement is the preceding calculation.  For the second, expand
+$\tau<\rho-q(1-\rho)$ and collect the coefficient $(q+1)$ of $\rho$; division
+is valid because $q+1>0$.
+\end{proof}
+
+\subsection{Caro--Wei control of the padding}
+
+Let $d(v)$ be the degree of $v$ and let $\bar d=2m/n$ be the average
+degree.  The Caro--Wei bound~\cite{Caro1979,Wei1981}, followed by the
+harmonic--arithmetic mean inequality, gives
+\begin{equation}\label{eq:caro-wei}
+ \alpha(H)\ge \sum_{v\in V}\frac{1}{d(v)+1}
+ \ge \frac{n}{\bar d+1}.
+\end{equation}
+The standard ordering and greedy proofs give the corresponding polynomial-time
+construction.  Since $\alpha(H)\le n$, the resulting independent set is an
+approximation within a factor at most $\bar d+1$.  More importantly for the
+graph-Horn transfer,~\eqref{eq:caro-wei} and $m=\bar d n/2$ imply
+\begin{equation}\label{eq:caro-padding}
+ q=\frac{m}{\alpha(H)}
+ \le \frac{\bar d(\bar d+1)}{2}.
+\end{equation}
+Thus the padding is controlled by average degree, not only by maximum degree.
+For a cubic graph, $\bar d=3$ and~\eqref{eq:caro-padding} is exactly $q\le6$.
+The cross-multiplied integral form of this implication is verified in Lean.
+
+\subsection{Polynomial case splits and the padding obstruction}
+
+Fix $0<\varepsilon<1$.  Caro--Wei strengthens the elementary split for an
+$n$-vertex graph.  If $\bar d+1\le n^{1-\varepsilon}$, its constructive bound
+already gives an $n^{1-\varepsilon}$-approximation of Maximum Independent Set.
+This includes, but is not limited to, the earlier easy case in which a single
+vertex suffices because $\alpha(H)\le n^{1-\varepsilon}$.  In the remaining
+branch $\bar d+1>n^{1-\varepsilon}$, the graph can be dense; neither this
+inequality nor the alternative condition $\alpha(H)>n^{1-\varepsilon}$ makes
+the padding ratio $q=m/\alpha(H)$ constant.
+Here $m$ denotes the number of edges and hence the number of binary edge
+clauses.  Since the graph is simple and loopless, $m\le n(n-1)/2$; including
+the $n$ unit clauses, the total formula size is at most
+$m+n\le n(n+1)/2$.  The reverse-transfer padding is the edge baseline $m$,
+not the total clause count.  Thus the general bound gives only
+\[
+ q<\frac12 n^{1+\varepsilon}.
+\]
+
+For a desired decoded ratio $\tau=n^{-(1-\varepsilon)}$,
+Theorem~\ref{thm:reverse} requires
+\begin{equation}\label{eq:polynomial-requirement}
+ \rho>
+ 1-\frac{1-n^{-(1-\varepsilon)}}{1+m/\alpha(H)}.
+\end{equation}
+At the preceding general upper bound on $q$, this can demand
+$\rho=1-O(n^{-(1+\varepsilon)})$.  On the other hand, if the average degree is
+bounded by a fixed $d$,~\eqref{eq:caro-padding} gives the constant bound
+$q\le d(d+1)/2$ without using the large-optimum branch.  A fixed Horn ratio
+above the corresponding threshold then decodes to a constant-factor
+independent set approximation.  The square-root split is the special case
+$\varepsilon=1/2$.
+
+Therefore a fixed factor such as $27/28$ does not by itself yield an
+$n^{1-\varepsilon}$-approximation through the reverse transfer.  One
+additionally needs a near-one Horn guarantee with error $O(1/q)$, a direct
+approximation of the surplus $\operatorname{val}(F_H)-m$, or a hardness
+reduction whose images satisfy $m=O(\alpha(H))$.  This exposes the central
+trade-off: bounded degree controls the padding, but the strongest
+$n^{1-\varepsilon}$ independent-set hardness results concern unbounded-average-
+degree families.  In that dense branch the Caro--Wei upper bound on $q$ grows
+quadratically with $\bar d$ and therefore does not close the reduction by
+itself.
+
+\section{The cubic factor $27/28$}
+
+Let $H$ be cubic.  Then $m=3n/2$.  Every independent set sends all three of its
+incident edges into its complement, so $\alpha(H)\le n/2$ and hence
+\begin{equation}\label{eq:padding}
+ m\ge3\alpha(H).
+\end{equation}
+Suppose an independent set $I$ satisfies the endpoint premise
+$|I|\ge6\alpha(H)/7$.  The corresponding assignment satisfies
+$m+|I|$ clauses, and
+\[
+ \frac{m+|I|}{m+\alpha(H)}
+ =1-\frac{\alpha(H)-|I|}{m+\alpha(H)}
+ \ge1-\frac{\alpha(H)/7}{4\alpha(H)}
+ =\frac{27}{28}.
+\]
+
+\begin{theorem}[Conditional cubic graph-Horn endpoint]\label{thm:cubic}
+Every independent set satisfying $|I|\ge6\alpha(H)/7$ lifts to a
+$27/28$ approximation of $F_H$.  Moreover,
+\[
+ \frac{27}{28}\approx0.9642857>0.94615981.
+\]
+\end{theorem}
+
+The cited bounded-degree independent-set result approaches the $6/7$ endpoint
+arbitrarily closely~\cite{BermanFujito1999}.  If
+$|I|\ge(6/7-\varepsilon)\alpha(H)$, the same calculation gives
+\[
+ \frac{m+|I|}{m+\alpha(H)}
+ \ge \frac{27}{28}-\frac{\varepsilon}{4}.
+\]
+Thus sufficiently small fixed $\varepsilon>0$ still gives a ratio strictly
+above $0.94615981$ on the cubic graph-Horn image family.
+
+The comparison is with the constant quoted for unrestricted weighted
+MAX-$\{1,2\}$-HORN-SAT~\cite{BrakensiekHuangZwick2024}.  It is a numerical
+comparison, not a hardness contradiction, because $\{F_H:H\text{ cubic}\}$ is
+a strict structured subclass.  Cubic Maximum Independent Set is APX-complete
+\cite{AlimontiKann2000}, so the family is a natural APX-hard image, but
+APX-hardness alone does not supply the specific $0.94615981$ gap.
+
+For the reverse direction, the greedy bound $\alpha(H)\ge n/4$ gives
+$q=m/\alpha(H)\le6$.  Thus the largest Horn ratio required to decode above a
+target $\tau$ is
+\[
+ 1-\frac{1-\tau}{7}.
+\]
+This bound is also formalized in Lean.
+
+\section{The remaining hardness bridge}
+
+The next required result is not another numerical comparison.  It is a
+gap-preserving reduction from an approximation-hard Horn family into the same
+graph-Horn image family $\{F_H\}$, preferably with bounded degree and a proved
+bound on $m/\alpha(H)$.  Concretely, one must prove both:
+\begin{enumerate}
+\item completeness and soundness gaps survive the mapping to $F_H$; and
+\item an assignment of $F_H$ can be decoded to the source solution with the
+      claimed approximation loss.
+\end{enumerate}
+Variable complementation proves neither item; it only exchanges Horn and
+dual-Horn polarity.  Similarly, an algorithm on the restricted family is not
+an algorithm on all Horn instances.
+
+If such a reduction establishes NP-hardness below a factor achieved by the
+preceding polynomial-time lift on this exact image family, it would yield the
+corresponding complexity-class consequence.  That premise is not asserted in
+this paper.
+
+\section{Lean and Palomar scope}
+
+The module \texttt{PNP.IndependentSet} formalizes the arithmetic repair
+inequality, the functions
+\[
+ R(q,\rho)=\rho-q(1-\rho),\qquad
+ Q(q,\tau)=1-\frac{1-\tau}{q+1},
+\]
+the equivalence $\tau<R(q,\rho)\leftrightarrow Q(q,\tau)<\rho$, the
+cross-multiplied Caro--Wei padding bound, the cubic $27/28$ lift, and its exact
+comparison with $0.94615981$.  The graph semantics,
+the published independent-set algorithm, polynomial running times, and any
+future hardness reduction into $\{F_H\}$ are outside the current Lean scope.
+The standalone challenge and solution are prepared for Palomar comparison.
+
+\section*{Acknowledgments}
+
+OpenAI Codex assisted with the arithmetic audit, Lean formalization, and
+manuscript preparation.  The author reviewed the statements and is responsible
+for the final submission.
+
+\bibliographystyle{plainurl}
+\bibliography{biblio}
+
+\end{document}

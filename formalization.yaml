@@ -1,0 +1,74 @@
+version: v0.4
+project:
+  name: "PNP: maximum independent set through graph-Horn MAX-{1,2}-SAT"
+  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H containing one positive unit clause per graph vertex and one clause (not x_u or not x_v) per edge. The manuscript proves OPT(F_H)=m+alpha(H) and constructive repair to an independent set. Lean proves the repair inequality, the exact reverse threshold, the cubic 27/28 lift from a 6/7 independent-set guarantee, and the numerical comparison with 0.94615981. The graph semantics, algorithms, hardness results, and the missing gap-preserving reduction into the restricted image family are not formalized."
+  authors:
+    - name: "Frank Vega"
+      orcid: "0000-0001-8210-4126"
+      email: "vega.frank@gmail.com"
+      affiliation: "Information Physics Institute"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Frank Vega"
+      github: "frankvegadelgado"
+      email: "vega.frank@gmail.com"
+
+classification:
+  arxiv: ["cs.CC", "cs.DS"]
+  msc: ["68Q25", "68W25", "90C27"]
+
+paper: paper.tex
+lean_toolchain_file: lean-toolchain
+
+sources:
+  - title: "From Maximum Independent Set through Graph-Horn MAX-{1,2}-SAT: Exact Approximation Transfers"
+    type: manuscript
+    relationship: formalizes
+    authors: ["Frank Vega"]
+  - title: "On approximation properties of the independent set problem for low degree graphs"
+    type: article
+    relationship: background
+    authors: ["Piotr Berman", "Toshihiro Fujito"]
+  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
+    type: article
+    relationship: background
+    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
+
+automation:
+  methods:
+    - method: manual
+      notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
+    - method: other
+      notes: "OpenAI Codex assisted with the arithmetic audit, Lean formalization and manuscript preparation. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions."
+
+review:
+  status: "self-assessed"
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development."
+
+repository:
+  role: substantive-development
+
+related_formalizations:
+  - "PALOMAR-2026-11-26-000028 version 2"
+
+main_result:
+  name: decodedRatio_gt_iff
+  paper_theorem: thm:reverse
+  statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
+  lean_modules: [PNP.IndependentSet]
+  cited_not_formalized: [graph-Horn clause semantics, Berman-Fujito algorithm, APX-completeness, Horn UGC threshold, polynomial running times]
+
+modules:
+  - name: PNP.IndependentSet
+    path: PNP/IndependentSet.lean
+    status: formalized_arithmetic
+    notes: "Graph-Horn repair inequality; exact reverse threshold; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha; and 27/28 > 0.94615981."
+
+unformalized_in_lean:
+  - The explicit graph and clause semantics proving OPT(F_H)=m+alpha(H)
+  - Construction and polynomial running time of the repaired independent set
+  - The Berman-Fujito independent-set approximation algorithm
+  - APX-completeness of cubic Maximum Independent Set
+  - The unrestricted weighted Horn Unique-Games hardness theorem
+  - A gap-preserving reduction from a hard Horn family into the restricted graph-Horn family {F_H}
+  - Complexity classes and any P=NP consequence dependent on that missing reduction

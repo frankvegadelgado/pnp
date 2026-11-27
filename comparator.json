@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "PNP.Public.hornValue_le_padding_add_repaired",
+    "PNP.Public.decodedRatio_gt_iff",
+    "PNP.Public.cubic_required_eq",
+    "PNP.Public.cubic_ratio_27_28",
+    "PNP.Public.ratio_27_28_above_horn_threshold"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
