@@ -1,7 +1,7 @@
 version: v0.4
 project:
   name: "P = NP conditional on UGC"
-  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, and a degree-three vertex-splitting reduction. Lean proves the exact reverse threshold, the direct bounded-degree endpoints, the split endpoint (40d-97)/(42d-102) > 20/21 > 0.94615981 for every d >= 4, and the exact loss condition under which Ghosh's cited inverse-square bounded-occurrence gain survives a Stankovic-style regularization. Published algorithms, regularization, and UGC hardness are explicit cited hypotheses rather than reproofs."
+  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, a self-contained exact three-occurrence construction, and a degree-three vertex-splitting reduction. Lean distinguishes the unrestricted Horn threshold 0.94615981 from the tighter BHZ threshold 0.95397990 of the exact complemented graph-Horn language {x or y, not x}; it proves that the cubic and degree-four split endpoints cross the latter, that split degrees d >= 5 do not, and that the direct regular endpoint crosses it from d = 15. Published algorithms, Stankovic regularization, and UGC hardness are cited results rather than reproofs."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -57,7 +57,6 @@ sources:
     type: preprint
     relationship: background
     authors: ["Aleksa Stankovic"]
-
 automation:
   methods:
     - method: manual
@@ -67,7 +66,7 @@ automation:
 
 review:
   status: "self-assessed"
-  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development. The final P = NP consequence is conditional on UGC and the cited BHZ hardness theorem, but it also requires the manuscript's stated gap-preserving regular conflict-graph construction; that reduction remains an explicit proof obligation and is not supplied by BHZ."
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development. Stankovic supplies generic CSP regularization, while the manuscript proves its exact three-occurrence bridge directly. The remaining proof obligation is sharper: preserve the exact simple graph-Horn image (one unit per variable and one clause per simple edge), or verify that the additive baseline preserves the BHZ completeness-soundness gap."
 
 repository:
   role: substantive-development
@@ -78,7 +77,7 @@ main_result:
   name: decodedRatio_gt_iff
   paper_theorem: thm:reverse
   statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
-  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
+  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.ThreeOccurrence, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
   cited_not_formalized: [Berman-Fujito independent-set algorithm, APX-completeness of cubic Maximum Independent Set, BHZ Horn Unique-Games hardness threshold, Ghosh bounded-occurrence Horn algorithm, Ghoshal et al. bounded-degree MAX 2-SAT algorithm, Stankovic regularization theorem]
 
 modules:
@@ -97,6 +96,11 @@ modules:
     status: formalized_arithmetic
     notes: "Graph-Horn repair inequality (thm:identity, arithmetic core); exact reverse threshold (thm:reverse); cross-multiplied Caro-Wei padding bound; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha (thm:cubic); and 27/28 > 0.94615981. The graph semantics are not formalized."
 
+  - name: PNP.ThreeOccurrence
+    path: PNP/ThreeOccurrence.lean
+    status: formalized
+    notes: "Self-contained arbitrary-degree port-labelled clone construction. Proves sum_v deg(v) = 2m, the baseline n + 3m, the assignment score identity, constructive repair to an independent set, explicit clause semantics, OPT(T_H) = n + 3m + alpha(H), and the independent-set lift."
+
   - name: PNP.BoundedDegree
     path: PNP/BoundedDegree.lean
     status: formalized_arithmetic
@@ -105,7 +109,7 @@ modules:
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: axiomatized_as_hypotheses
-    notes: "Explicit interfaces for the Berman-Fujito guarantee, Ghosh's inverse-square bounded-occurrence Horn ratio, and a Stankovic-style additive-loss regularization; direct and split endpoint comparisons; end-to-end value certificates; the transferred conflict-bridge gap trigger; and a Lean proof that loss delta < c/d^2 preserves a strict crossing of the BHZ threshold. The cited algorithms, reductions, and running times are not formalized."
+    notes: "Explicit interfaces for the Berman-Fujito guarantee, both BHZ thresholds, Ghosh's inverse-square bounded-occurrence Horn ratio, and a Stankovic-style additive-loss regularization. Lean proves the exact graph-Horn comparisons: cubic and split degree four are above 0.95397990, split degrees at least five are below it, and the direct regular endpoint is above it from degree fifteen. The cited algorithms, reductions, and running times are not formalized."
 
 unformalized_in_lean:
   - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
@@ -117,5 +121,6 @@ unformalized_in_lean:
   - Ghoshal et al.'s bounded-degree MAX 2-SAT approximation algorithm
   - Stankovic's Max-CSP regularization construction, including its algorithmic degree/error tradeoff
   - A regularization transfer with additive loss delta < c/d^2; Lean formalizes the consequence if this sharp premise is supplied
+  - An image-preserving regularization into the exact simple graph-Horn family with one unit constraint per variable and no parallel edge constraints
   - The manuscript's direct conflict-graph and degree-three vertex-splitting reductions as finite-graph Lean theorems
   - A gap-preserving regular conflict-graph construction satisfying the formalized split-gap trigger, and the resulting complexity-class consequence

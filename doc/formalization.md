@@ -10,6 +10,8 @@ Theorem `thm:reverse` of the paper, `PNP.IndependentSet.decodedRatio_gt_iff`: fo
 
 The cited bounded-occurrence route is represented by `GhoshHornRatio d c regularRatio`, which records Ghosh's ratio `α_H + c/d²`, and `StankovicTransferredRatio regularRatio δ sourceRatio`, which records an additive-loss transfer. The theorem `bounded_occurrence_transfer_crosses_ugc_threshold` proves that `δ < c/d²` forces the transferred source ratio strictly above `hornUGCThreshold`. The algorithmic theorems and the existence of a transfer satisfying this sharp inequality remain cited premises.
 
+Complementing every variable of `F_H` places it in BHZ's smaller language `{x ∨ y, ¬x}`. `graphHornUGCThreshold` records its tighter threshold `0.95397990`. Lean proves `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold` for every `d ≥ 5`, and `regular_lift_above_graph_horn_threshold` for every `d ≥ 15`. These results separate the exact graph-Horn comparison from the weaker full-Horn constant `0.94615981`.
+
 For the degree-three split, `splitGapBaseline d n = (7d - 18)n/2` is the split-image edge baseline plus the additive independence-number shift. Theorems `split_gap_margin_eq` and `split_gap_crossing_iff` prove that a regular gap with completeness `C` and soundness `T` is distinguished exactly when `splitEndpoint d * C - T > (1 - splitEndpoint d) * splitGapBaseline d n`. The paper derives the conditional `P = NP` consequence under UGC from this exact trigger and an explicit regular gap-preserving reduction premise.
 
 The paper now proves the direct conflict-graph bridge. For every unweighted MAX-`{1,2}`-SAT formula `Φ`, its clause-occurrence conflict graph satisfies `α(H_Φ) = OPT(Φ)`; composing with the formalized graph-Horn identity gives `OPT(F_{H_Φ}) = |E(H_Φ)| + OPT(Φ)` and a constructive decoder. `scripts/verify_conflict_bridge.py` exhaustively checks the equality and decoder on 494 small formulas, while `scripts/search_graph_horn_gadgets.py` independently finds surplus gadgets for all four Horn predicate types. The full conflict-graph theorem is not yet formalized in Lean.
@@ -26,7 +28,7 @@ In `PNP.GraphHorn` the graph `H` is a `SimpleGraph` on a finite type; a clause i
 
 ## Proved in Lean
 
-The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP.BoundedDegree` and `PNP.CitedResults`. The table maps each statement of the paper to its Lean theorems.
+The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.ThreeOccurrence`, `PNP.IndependentSet`, `PNP.BoundedDegree` and `PNP.CitedResults`. The table maps each statement of the paper to its Lean theorems.
 
 | Paper | Lean modules (`PNP.*`) | Lean theorems |
 |---|---|---|
@@ -42,10 +44,12 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 | `cor:split-pnp` (arithmetic trigger) | CitedResults | `splitGapBaseline`, `splitGapCompleteness`, `splitGapSoundness`, `split_gap_margin_eq`, `split_gap_crossing_iff` |
 | `cor:occurrence-trigger` (arithmetic trigger) | CitedResults | `GhoshHornRatio`, `StankovicTransferredRatio`, `bounded_occurrence_transfer_crosses_ugc_threshold` |
 | Quantitative UGC interface | CitedResults | `hornUGCThreshold`, `cubic_lift_above_ugc_threshold`, `regular_lift_above_ugc_threshold`, `bf_regular_value_above_ugc_threshold` |
+| Exact graph-Horn UGC interface | CitedResults | `graphHornUGCThreshold`, `cubic_lift_above_graph_horn_threshold`, `split_four_above_graph_horn_threshold`, `split_endpoint_below_graph_horn_threshold`, `regular_lift_above_graph_horn_threshold` |
 | `cor:ugc-trigger` (arithmetic) | CitedResults | `conflictBridgeCompleteness`, `conflictBridgeSoundness`, `conflict_bridge_trigger_iff` |
 | `thm:identity` (clause semantics), `eq:value` | GraphHorn, GraphTransfer | `val_eq`, `internal_card_le`, `val_indicator`, `exists_repair`, `repair_value`, `optimum_identity` |
 | Horn and dual-Horn clauses, polarity duality (Section 2) | GraphHorn | `unit_horn`, `edge_horn`, `edge_card_le`, `sat_flip`, `unit_flip_dualHorn`, `edge_flip_dualHorn` |
 | Occurrences of `x_v` | GraphHorn | `occurrences_eq` |
+| `thm:three-occurrence-bridge` (semantic identity and decoder) | ThreeOccurrence | `sum_deg_eq`, `constant_eq`, `repairedSet_independent`, `score_le`, `satCount_eq_score`, `optimum_identity`, `lift_satCount` |
 | `thm:reverse` (graph level) | GraphTransfer | `decode` |
 | `lem:padding` | GraphTransfer | `padding_indep`, `padding_alpha` |
 | `thm:bounded`, `thm:cubic` (graph level) | GraphTransfer | `lift_graph`, `cubic_graph` |
@@ -59,7 +63,7 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 
 `PNP.CitedResults.BFGuarantee D ε α found` is the inequality `5 α ≤ (D + 3 + 5 ε) · found`, that is `α ≤ ((D + 3)/5 + ε) · found`: the Berman–Fujito guarantee for graphs of maximum degree `D` (Theory of Computing Systems 32, 1999). Lean states only the inequality; the algorithm and its running time are in the reference. `bf_end_to_end` and `bf_regular_endpoint` prove the consequences of this hypothesis for the lifted formula.
 
-`GhoshHornRatio` cites Mrinalkanti Ghosh's bounded-occurrence MAX-`{1,2}`-HORN-SAT theorem (arXiv:2611.32030). `StankovicTransferredRatio` is the exact inequality needed from a Stanković-style regularization (arXiv:2004.08374). Ghoshal, Huang, Lee, Konstantin Makarychev, and Yury Makarychev (arXiv:2607.11050) are included as background for the earlier `Ω(1/(d² log d))` bounded-degree MAX 2-SAT gain. As in the Paloma repository, these researchers are attributed under `sources` with `relationship: background`; they are not listed as manuscript coauthors.
+`GhoshHornRatio` cites Mrinalkanti Ghosh's bounded-occurrence MAX-`{1,2}`-HORN-SAT theorem (arXiv:2611.32030). `StankovicTransferredRatio` is the exact inequality needed from a Stanković-style regularization (arXiv:2004.08374). Ghoshal, Huang, Lee, Konstantin Makarychev, and Yury Makarychev (arXiv:2607.11050) are included as background for the earlier `Ω(1/(d² log d))` bounded-degree MAX 2-SAT gain. These researchers are attributed under `sources` with `relationship: background`; they are not listed as manuscript coauthors.
 
 ## Not formalized in Lean
 
@@ -69,3 +73,4 @@ The modules are `PNP.GraphHorn`, `PNP.GraphTransfer`, `PNP.IndependentSet`, `PNP
 - The asymptotic discussion of the padding obstruction (Section 3.2 of the paper).
 - Lean finite-graph formalizations of the manuscript's conflict-graph and vertex-splitting reductions, and a gap-preserving regular conflict-graph construction satisfying the formalized split-gap trigger.
 - A polynomial regularization with additive loss `δ < c/d²`, the exact quantitative premise required by the bounded-occurrence trigger.
+- An image-preserving reduction from weighted regular `{x ∨ y, ¬x}` instances to the exact simple graph-Horn family `{F_H}`. Stanković regularizes total CSP occurrence but does not enforce one unit per variable, simplicity, or absence of parallel constraints.

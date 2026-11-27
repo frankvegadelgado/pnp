@@ -38,6 +38,62 @@ open PNP.IndependentSet PNP.BoundedDegree
 /-- The unrestricted weighted MAX-`{1,2}`-HORN-SAT UGC threshold used in the paper. -/
 def hornUGCThreshold : ℚ := 94615981 / 100000000
 
+/-- The tighter BHZ threshold for the complemented graph-Horn predicate language
+`{x ∨ y, ¬x}`.  Complementing all variables turns `F_H` into exactly this
+language. -/
+def graphHornUGCThreshold : ℚ := 95397990 / 100000000
+
+/-- The cubic `6/7` independent-set lift crosses the UGC threshold of the exact
+complemented graph-Horn predicate language. -/
+theorem cubic_lift_above_graph_horn_threshold :
+    graphHornUGCThreshold < liftRatio 3 (6 / 7) := by
+  norm_num [graphHornUGCThreshold, liftRatio]
+
+/-- The degree-four split endpoint still crosses the tighter graph-Horn
+threshold. -/
+theorem split_four_above_graph_horn_threshold :
+    graphHornUGCThreshold < splitEndpoint 4 := by
+  norm_num [graphHornUGCThreshold, splitEndpoint, splitPadding, liftRatio]
+
+/-- From original degree five onward, the present split endpoint is below the
+tighter threshold for `{x ∨ y, ¬x}`.  Thus the general-Horn comparison alone
+cannot discharge the direct graph-Horn UGC reduction. -/
+theorem split_endpoint_below_graph_horn_threshold (d : ℚ) (hd : 5 ≤ d) :
+    splitEndpoint d < graphHornUGCThreshold := by
+  rw [splitEndpoint_eq d (by linarith)]
+  unfold graphHornUGCThreshold
+  have hden : (0 : ℚ) < 42 * d - 102 := by linarith
+  rw [div_lt_div_iff₀ hden (by norm_num)]
+  linarith
+
+/-- The direct Berman--Fujito regular endpoint crosses the tighter graph-Horn
+threshold from degree fifteen onward. -/
+theorem regular_lift_above_graph_horn_threshold (d : ℚ) (hd : 15 ≤ d) :
+    graphHornUGCThreshold < liftRatio d (5 / (d + 3)) := by
+  have hd0 : 0 ≤ d := by linarith
+  rw [liftRatio_bf d hd0]
+  unfold graphHornUGCThreshold
+  have hden : (0 : ℚ) < (d + 1) * (d + 3) := by positivity
+  rw [div_lt_div_iff₀ (by norm_num) hden]
+  have hfactor : 0 ≤ 4602010 * (d + 15) - 81591960 := by linarith
+  have hprod : 0 ≤ (d - 15) * (4602010 * (d + 15) - 81591960) :=
+    mul_nonneg (by linarith) hfactor
+  nlinarith
+
+/-- For the integer degrees four through fourteen, the direct regular endpoint
+is still below the tighter graph-Horn threshold. -/
+theorem regular_lift_below_graph_horn_threshold (d : ℚ) (hd : 4 ≤ d)
+    (hd' : d ≤ 14) :
+    liftRatio d (5 / (d + 3)) < graphHornUGCThreshold := by
+  have hd0 : 0 ≤ d := by linarith
+  rw [liftRatio_bf d hd0]
+  unfold graphHornUGCThreshold
+  have hden : (0 : ℚ) < (d + 1) * (d + 3) := by positivity
+  rw [div_lt_div_iff₀ hden (by norm_num)]
+  have hprod : (d - 4) * (d - 14) ≤ 0 :=
+    mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
+  nlinarith
+
 /-- Completeness value of the unweighted conflict-graph bridge after `K`-fold
 weight simulation with additive loss `eta`. -/
 def conflictBridgeCompleteness (m K c eta : ℚ) : ℚ := m + K * (c - eta)
