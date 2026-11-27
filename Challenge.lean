@@ -51,8 +51,8 @@ theorem cubic_ratio_27_28 (m alpha found : ℕ)
     27 * (m + alpha) ≤ 28 * (m + found) := by
   omega
 
-theorem ratio_27_28_above_horn_threshold :
-    (94615981 : ℚ) / 100000000 < 27 / 28 := by
+theorem ratio_27_28_above_graph_horn_threshold :
+    (95397990 : ℚ) / 100000000 < 27 / 28 := by
   norm_num
 
 def liftRatio (c rho : ℚ) : ℚ :=
@@ -77,31 +77,8 @@ theorem lift_ratio_general (c rho m alpha found : ℚ)
   nlinarith [mul_le_mul_of_nonneg_left hpadding (sub_nonneg.mpr hrho),
     mul_le_mul_of_nonneg_left hfound hden.le]
 
-theorem liftRatio_bf (d : ℚ) (hd : 0 ≤ d) :
-    liftRatio d (5 / (d + 3)) = (d ^ 2 + 3 * d + 5) / ((d + 1) * (d + 3)) := by
-  unfold liftRatio
-  have h1 : d + 1 ≠ 0 := by linarith
-  have h3 : d + 3 ≠ 0 := by linarith
-  field_simp
-
-theorem one_sub_liftRatio_bf (d : ℚ) (hd : 0 ≤ d) :
-    1 - liftRatio d (5 / (d + 3)) = (d - 2) / ((d + 1) * (d + 3)) := by
-  rw [liftRatio_bf d hd]
-  have h1 : d + 1 ≠ 0 := by linarith
-  have h3 : d + 3 ≠ 0 := by linarith
-  field_simp
-  ring
-
 theorem liftRatio_cubic : liftRatio 3 (6 / 7) = 27 / 28 := by
   norm_num [liftRatio]
-
-theorem bf_endpoint_above_horn_threshold (d : ℚ) (hd : 11 ≤ d) :
-    (94615981 : ℚ) / 100000000 < liftRatio d (5 / (d + 3)) := by
-  have hd0 : 0 ≤ d := by linarith
-  rw [liftRatio_bf d hd0]
-  have h1 : 0 < (d + 1) * (d + 3) := by positivity
-  rw [div_lt_div_iff₀ (by norm_num) h1]
-  nlinarith
 
 theorem requiredRatio_mono (q q' tau : ℚ) (hq : 0 ≤ q) (hqq : q ≤ q')
     (htau : tau ≤ 1) :
@@ -135,36 +112,47 @@ theorem caro_wei_padding_bound (d n m alpha : ℕ)
     _ ≤ d * ((d + 1) * alpha) := Nat.mul_le_mul_left d hcaro
     _ = d * (d + 1) * alpha := by simp [Nat.mul_assoc]
 
-theorem bf_endpoint_ge (d : ℕ) (hd : 3 ≤ d) :
-    (59 : ℚ) / 63 ≤ liftRatio d (5 / (d + 3)) := by
-  have hd0 : (0 : ℚ) ≤ d := by positivity
-  rw [liftRatio_bf d hd0]
-  have h1 : (0 : ℚ) < (d + 1) * (d + 3) := by positivity
-  rw [div_le_div_iff₀ (by norm_num) h1]
-  have hprod : (0 : ℚ) ≤ ((d : ℚ) - 6) * (4 * d - 23) := by
-    rcases le_or_gt d 5 with h | h
-    · have h' : (d : ℚ) ≤ 5 := by exact_mod_cast h
-      exact mul_nonneg_of_nonpos_of_nonpos (by linarith) (by linarith)
-    · have h' : (6 : ℚ) ≤ d := by exact_mod_cast h
-      exact mul_nonneg (by linarith) (by linarith)
+theorem liftRatio_cubic_loss (rho : ℚ) :
+    liftRatio 3 rho = 27 / 28 - (6 / 7 - rho) / 4 := by
+  unfold liftRatio
+  ring
+
+theorem zero_overhead_decision
+    (r γ ε β c K M0 s W : ℚ) (hr : r < 1) (hc : 0 < c) (hK : 0 < K)
+    (hmargin : γ + ε + (1 - r) * β < r)
+    (hs : s ≤ (γ + ε) * c) (hM : M0 ≤ β * c * K)
+    (hW : r * (M0 + c * K) - M0 ≤ W) :
+    s * K < W := by
+  have hcK : 0 < c * K := mul_pos hc hK
+  have h1 : (1 - r) * M0 ≤ (1 - r) * (β * c * K) :=
+    mul_le_mul_of_nonneg_left hM (by linarith)
+  have h2 : s * K ≤ (γ + ε) * c * K :=
+    mul_le_mul_of_nonneg_right hs hK.le
+  have h3 : (γ + ε + (1 - r) * β) * (c * K) < r * (c * K) :=
+    mul_lt_mul_of_pos_right hmargin hcK
   nlinarith
 
-theorem bf_endpoint_eq_iff (d : ℕ) (hd : 3 ≤ d) :
-    liftRatio d (5 / (d + 3)) = 59 / 63 ↔ d = 6 := by
-  have hd0 : (0 : ℚ) ≤ d := by positivity
-  constructor
-  · intro h
-    rw [liftRatio_bf d hd0] at h
-    have h1 : ((d : ℚ) + 1) * (d + 3) ≠ 0 := by positivity
-    rw [div_eq_div_iff h1 (by norm_num)] at h
-    have hprod : ((d : ℚ) - 6) * (4 * d - 23) = 0 := by nlinarith
-    rcases mul_eq_zero.mp hprod with h6 | h23
-    · exact_mod_cast (by linarith : (d : ℚ) = 6)
-    · have : (4 * d : ℚ) = 23 := by linarith
-      have h' : 4 * d = 23 := by exact_mod_cast this
-      omega
-  · rintro rfl
-    norm_num [liftRatio]
+theorem cubic_overhead_budget_value :
+    (288562 : ℚ) / 1000000 < 27 - 28 * ((95397990 : ℚ) / 100000000) := by
+  norm_num
+
+theorem split_overhead_budget_value :
+    (12442 : ℚ) / 1000000 < 21 - 22 * ((95397990 : ℚ) / 100000000) := by
+  norm_num
+
+theorem margin_room (r γ β : ℚ) (hr : r < 1) (hβ0 : 0 ≤ β)
+    (hβ : β < (r - γ) / (1 - r)) :
+    ∃ δ : ℚ, 0 < δ ∧ γ + δ + (1 - (r - δ)) * β < r - δ := by
+  have h1 : 0 < 1 - r := by linarith
+  have hM : 0 < r - γ - (1 - r) * β := by
+    have := (lt_div_iff₀ h1).mp hβ
+    linarith
+  refine ⟨(r - γ - (1 - r) * β) / (3 + β), by positivity, ?_⟩
+  set t := (r - γ - (1 - r) * β) / (3 + β) with ht
+  have htβ : t * (3 + β) = r - γ - (1 - r) * β := by
+    rw [ht]; exact div_mul_cancel₀ _ (by positivity)
+  have htpos : 0 < t := by positivity
+  nlinarith
 
 section GraphHorn
 

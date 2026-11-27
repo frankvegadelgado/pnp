@@ -36,9 +36,9 @@ theorem cubic_ratio_27_28 (m alpha found : ℕ)
     27 * (m + alpha) ≤ 28 * (m + found) :=
   PNP.IndependentSet.cubic_ratio_27_28 m alpha found hpadding hmis
 
-theorem ratio_27_28_above_horn_threshold :
-    (94615981 : ℚ) / 100000000 < 27 / 28 :=
-  PNP.IndependentSet.ratio_27_28_above_horn_threshold
+theorem ratio_27_28_above_graph_horn_threshold :
+    (95397990 : ℚ) / 100000000 < 27 / 28 :=
+  PNP.IndependentSet.ratio_27_28_above_graph_horn_threshold
 
 def liftRatio (c rho : ℚ) : ℚ :=
   PNP.BoundedDegree.liftRatio c rho
@@ -56,20 +56,35 @@ theorem lift_ratio_general (c rho m alpha found : ℚ)
     liftRatio c rho * (m + alpha) ≤ m + found :=
   PNP.BoundedDegree.lift_ratio_general c rho m alpha found hc hrho hpadding hfound
 
-theorem liftRatio_bf (d : ℚ) (hd : 0 ≤ d) :
-    liftRatio d (5 / (d + 3)) = (d ^ 2 + 3 * d + 5) / ((d + 1) * (d + 3)) :=
-  PNP.BoundedDegree.liftRatio_bf d hd
-
-theorem one_sub_liftRatio_bf (d : ℚ) (hd : 0 ≤ d) :
-    1 - liftRatio d (5 / (d + 3)) = (d - 2) / ((d + 1) * (d + 3)) :=
-  PNP.BoundedDegree.one_sub_liftRatio_bf d hd
-
 theorem liftRatio_cubic : liftRatio 3 (6 / 7) = 27 / 28 :=
   PNP.BoundedDegree.liftRatio_cubic
 
-theorem bf_endpoint_above_horn_threshold (d : ℚ) (hd : 11 ≤ d) :
-    (94615981 : ℚ) / 100000000 < liftRatio d (5 / (d + 3)) :=
-  PNP.BoundedDegree.bf_endpoint_above_horn_threshold d hd
+theorem liftRatio_cubic_loss (rho : ℚ) :
+    liftRatio 3 rho = 27 / 28 - (6 / 7 - rho) / 4 :=
+  PNP.BoundedDegree.liftRatio_cubic_loss rho
+
+theorem zero_overhead_decision
+    (r γ ε β c K M0 s W : ℚ) (hr : r < 1) (hc : 0 < c) (hK : 0 < K)
+    (hmargin : γ + ε + (1 - r) * β < r)
+    (hs : s ≤ (γ + ε) * c) (hM : M0 ≤ β * c * K)
+    (hW : r * (M0 + c * K) - M0 ≤ W) :
+    s * K < W :=
+  PNP.CitedResults.zero_overhead_decision r γ ε β c K M0 s W hr hc hK hmargin hs hM hW
+
+theorem cubic_overhead_budget_value :
+    (288562 : ℚ) / 1000000 < 27 - 28 * ((95397990 : ℚ) / 100000000) := by
+  simpa [PNP.CitedResults.graphHornUGCThreshold] using
+    PNP.CitedResults.cubic_overhead_budget_value
+
+theorem split_overhead_budget_value :
+    (12442 : ℚ) / 1000000 < 21 - 22 * ((95397990 : ℚ) / 100000000) := by
+  simpa [PNP.CitedResults.graphHornUGCThreshold] using
+    PNP.CitedResults.split_overhead_budget_value
+
+theorem margin_room (r γ β : ℚ) (hr : r < 1) (hβ0 : 0 ≤ β)
+    (hβ : β < (r - γ) / (1 - r)) :
+    ∃ δ : ℚ, 0 < δ ∧ γ + δ + (1 - (r - δ)) * β < r - δ :=
+  PNP.CitedResults.margin_room r γ β hr hβ0 hβ
 
 theorem requiredRatio_mono (q q' tau : ℚ) (hq : 0 ≤ q) (hqq : q ≤ q')
     (htau : tau ≤ 1) :
@@ -91,14 +106,6 @@ theorem caro_wei_padding_bound (d n m alpha : ℕ)
     (hcaro : n ≤ (d + 1) * alpha) :
     2 * m ≤ d * (d + 1) * alpha := by
   exact PNP.IndependentSet.caro_wei_padding_bound d n m alpha hedges hcaro
-
-theorem bf_endpoint_ge (d : ℕ) (hd : 3 ≤ d) :
-    (59 : ℚ) / 63 ≤ liftRatio d (5 / (d + 3)) := by
-  exact PNP.BoundedDegree.bf_endpoint_ge d hd
-
-theorem bf_endpoint_eq_iff (d : ℕ) (hd : 3 ≤ d) :
-    liftRatio d (5 / (d + 3)) = 59 / 63 ↔ d = 6 := by
-  exact PNP.BoundedDegree.bf_endpoint_eq_iff d hd
 
 section GraphSemantics
 

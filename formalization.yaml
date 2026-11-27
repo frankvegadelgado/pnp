@@ -1,7 +1,7 @@
 version: v0.4
 project:
-  name: "P = NP conditional on UGC"
-  description: "Lean 4 formalization of the arithmetic approximation transfer for the graph-Horn formula F_H. The manuscript proves OPT(F_H)=m+alpha(H), constructive repair, a direct clause-occurrence conflict-graph reduction, a self-contained exact three-occurrence construction, and a degree-three vertex-splitting reduction. Lean distinguishes the unrestricted Horn threshold 0.94615981 from the tighter BHZ threshold 0.95397990 of the exact complemented graph-Horn language {x or y, not x}; it proves that the cubic and degree-four split endpoints cross the latter, that split degrees d >= 5 do not, and that the direct regular endpoint crosses it from d = 15. Published algorithms, Stankovic regularization, and UGC hardness are cited results rather than reproofs."
+  name: "UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm => P = NP"
+  description: "Lean 4 formalization of the arithmetic behind the implication UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm => P = NP. The manuscript proves OPT(F_H)=m+alpha(H) for the graph-Horn formula F_H, constructive repair, the bounded-degree lift, the cubic 27/28 and degree-three-split 21/22 endpoints, both above the BHZ threshold 0.95397990 of MAX CSP({x or y, not x}), and the final implication for reductions realizing the weighted gap in the simple graph-Horn family with bounded additive overhead. Lean proves the identities, lifts, thresholds and the arithmetic of the implication; UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -21,7 +21,7 @@ paper: paper.tex
 lean_toolchain_file: lean-toolchain
 
 sources:
-  - title: "P = NP conditional on UGC"
+  - title: "UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm => P = NP"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
@@ -33,10 +33,6 @@ sources:
     type: article
     relationship: background
     authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
-  - title: "Some APX-completeness results for cubic graphs"
-    type: article
-    relationship: background
-    authors: ["Paola Alimonti", "Viggo Kann"]
   - title: "New Results on the Independence Number"
     type: report
     relationship: background
@@ -45,28 +41,16 @@ sources:
     type: report
     relationship: background
     authors: ["V. K. Wei"]
-  - title: "An Inverse-Square Gain over Threshold Rounding at Bounded Degree: Reasonable Boolean 2-CSPs and Beyond"
-    type: preprint
-    relationship: background
-    authors: ["Mrinalkanti Ghosh"]
-  - title: "Threshold Rounding and Bounded-Degree Boolean MAX 2-CSP"
-    type: preprint
-    relationship: background
-    authors: ["Suprovat Ghoshal", "Neng Huang", "Euiwoong Lee", "Konstantin Makarychev", "Yury Makarychev"]
-  - title: "On Regularity of Max-CSPs and Min-CSPs"
-    type: preprint
-    relationship: background
-    authors: ["Aleksa Stankovic"]
 automation:
   methods:
     - method: manual
       notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
     - method: other
-      notes: "Gemini (Google) proved the mid-degree proposition (prop:mid-degree) and the zero-overhead simple-graph realization theorem (thm:zero-overhead-pnp). The author and OpenAI Codex jointly developed the degree-three splitting argument that resolves the interval 4 <= d <= 10, derived its UGC gap trigger, and prepared its Lean arithmetic interface. OpenAI Codex also assisted with the arithmetic audit, source restructuring and manuscript preparation. Claude (Anthropic) assisted with the earlier bounded-degree extension (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the AI Provenance section of the manuscript (doc/paper.tex)."
+      notes: "Gemini (Google) proved Theorem thm:main, the final implication from the exact approximation transfers to the complexity conclusion. The author and OpenAI Codex jointly developed the degree-three splitting argument and prepared its Lean arithmetic interface. OpenAI Codex also assisted with the arithmetic audit, source restructuring and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree lift (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the AI Provenance section of the manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
-  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. Cited algorithms and hardness results are outside the Lean development. Stankovic supplies generic CSP regularization, while the manuscript proves its exact three-occurrence bridge directly. The remaining proof obligation is sharper: preserve the exact simple graph-Horn image (one unit per variable and one clause per simple edge), or verify that the additive baseline preserves the BHZ completeness-soundness gap."
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. UGC, the BHZ hardness theorem and the Berman-Fujito algorithm are cited. The reduction hypotheses of Theorem thm:main (realization of the weighted gap inside the simple graph-Horn family with overhead below 27-28*gamma or 21-22*gamma) are hypotheses of the theorem and are not proved."
 
 repository:
   role: substantive-development
@@ -74,11 +58,11 @@ repository:
 related_formalizations: []
 
 main_result:
-  name: decodedRatio_gt_iff
-  paper_theorem: thm:reverse
-  statement: "For q >= 0, rho-q(1-rho) exceeds tau exactly when rho exceeds 1-(1-tau)/(q+1)."
-  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.ThreeOccurrence, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
-  cited_not_formalized: [Berman-Fujito independent-set algorithm, APX-completeness of cubic Maximum Independent Set, BHZ Horn Unique-Games hardness threshold, Ghosh bounded-occurrence Horn algorithm, Ghoshal et al. bounded-degree MAX 2-SAT algorithm, Stankovic regularization theorem]
+  name: zero_overhead_decision
+  paper_theorem: thm:main
+  statement: "UGC + the Brakensiek-Huang-Zwick threshold + the Berman-Fujito algorithm imply P = NP, for reductions realizing the weighted BHZ gap in the simple graph-Horn family with additive overhead below 27-28*gamma (cubic) or 21-22*gamma (degree-three split of 4-regular graphs). Lean proves the arithmetic core: the margin implies sK < W."
+  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
+  cited_not_formalized: [Berman-Fujito independent-set algorithm, "BHZ Unique-Games hardness threshold for MAX CSP over x-or-y and not-x", Unique Games Conjecture]
 
 modules:
   - name: PNP.GraphHorn
@@ -94,33 +78,21 @@ modules:
   - name: PNP.IndependentSet
     path: PNP/IndependentSet.lean
     status: formalized_arithmetic
-    notes: "Graph-Horn repair inequality (thm:identity, arithmetic core); exact reverse threshold (thm:reverse); cross-multiplied Caro-Wei padding bound; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha (thm:cubic); and 27/28 > 0.94615981. The graph semantics are not formalized."
-
-  - name: PNP.ThreeOccurrence
-    path: PNP/ThreeOccurrence.lean
-    status: formalized
-    notes: "Self-contained arbitrary-degree port-labelled clone construction. Proves sum_v deg(v) = 2m, the baseline n + 3m, the assignment score identity, constructive repair to an independent set, explicit clause semantics, OPT(T_H) = n + 3m + alpha(H), and the independent-set lift."
+    notes: "Graph-Horn repair inequality (thm:identity, arithmetic core); exact reverse threshold (thm:reverse); cross-multiplied Caro-Wei padding bound; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha (thm:cubic); and 27/28 > 0.95397990."
 
   - name: PNP.BoundedDegree
     path: PNP/BoundedDegree.lean
     status: formalized_arithmetic
-    notes: "The bounded-degree lift and direct Berman-Fujito endpoint; exact direct comparisons with 0.94615981; and the degree-three split padding (5d-12)/(2d-5) and endpoint (40d-97)/(42d-102), proved greater than 20/21 and 0.94615981 for d >= 4 with exact values for 4 <= d <= 10."
+    notes: "The bounded-degree lift (thm:bounded), the cubic loss formula, the degree-three split padding (5d-12)/(2d-5), the split endpoint (40d-97)/(42d-102) (thm:split) and S_4 = 21/22."
 
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: axiomatized_as_hypotheses
-    notes: "Explicit interfaces for the Berman-Fujito guarantee, both BHZ thresholds, Ghosh's inverse-square bounded-occurrence Horn ratio, and a Stankovic-style additive-loss regularization. Lean proves the exact graph-Horn comparisons: cubic and split degree four are above 0.95397990, split degrees at least five are below it, and the direct regular endpoint is above it from degree fifteen. The cited algorithms, reductions, and running times are not formalized."
+    notes: "The Berman-Fujito guarantee as an explicit hypothesis with its end-to-end lift, the BHZ threshold 0.95397990, 27/28 and 21/22 above it, and the arithmetic of thm:main: the decision inequality sK < W, the overhead budgets 27-28*gamma and 21-22*gamma with numerical bounds 0.288562 and 0.012442, and the room for the loss delta. The cited algorithm, UGC and the hardness theorem are not formalized."
 
 unformalized_in_lean:
   - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
   - The Berman-Fujito independent-set approximation algorithm (a hypothesis in PNP.CitedResults)
-  - The asymptotic discussion of the padding obstruction (Section 3.2 of the manuscript)
-  - APX-completeness of cubic Maximum Independent Set
-  - The unrestricted weighted Horn Unique-Games hardness theorem
-  - Ghosh's bounded-occurrence MAX-{1,2}-HORN-SAT approximation algorithm and its positive absolute constant
-  - Ghoshal et al.'s bounded-degree MAX 2-SAT approximation algorithm
-  - Stankovic's Max-CSP regularization construction, including its algorithmic degree/error tradeoff
-  - A regularization transfer with additive loss delta < c/d^2; Lean formalizes the consequence if this sharp premise is supplied
-  - An image-preserving regularization into the exact simple graph-Horn family with one unit constraint per variable and no parallel edge constraints
-  - The manuscript's direct conflict-graph and degree-three vertex-splitting reductions as finite-graph Lean theorems
-  - A gap-preserving regular conflict-graph construction satisfying the formalized split-gap trigger, and the resulting complexity-class consequence
+  - The Unique Games Conjecture and the BHZ hardness theorem for MAX CSP({x or y, not x})
+  - The finite-graph degree-three vertex-splitting theorem alpha(G') = alpha(G) + 1 (checked exhaustively by scripts/verify_degree_three_split.py)
+  - The reduction hypotheses of thm:main, namely the realization of the weighted gap inside the simple graph-Horn family with overhead below the stated budget

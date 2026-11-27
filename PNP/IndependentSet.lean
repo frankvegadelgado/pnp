@@ -85,11 +85,10 @@ theorem cubic_ratio_27_28 (m alpha found : ℕ)
     27 * (m + alpha) ≤ 28 * (m + found) := by
   omega
 
-/-- Exact numerical comparison with the unrestricted weighted Horn UGC
-threshold quoted in the manuscript.  This arithmetic statement does not place
-the restricted graph-Horn class under that hardness theorem. -/
-theorem ratio_27_28_above_horn_threshold :
-    (94615981 : ℚ) / 100000000 < 27 / 28 := by
+/-- Exact numerical comparison of the cubic endpoint with the
+Brakensiek--Huang--Zwick threshold `0.95397990` of `MAX CSP({x ∨ y, ¬x})`. -/
+theorem ratio_27_28_above_graph_horn_threshold :
+    (95397990 : ℚ) / 100000000 < 27 / 28 := by
   norm_num
 
 end PNP.IndependentSet
