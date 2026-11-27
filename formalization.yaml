@@ -60,8 +60,7 @@ review:
 repository:
   role: substantive-development
 
-related_formalizations:
-  - "PALOMAR-2026-11-26-000028 version 2"
+related_formalizations: []
 
 main_result:
   name: decodedRatio_gt_iff
