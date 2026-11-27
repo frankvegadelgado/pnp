@@ -8,6 +8,7 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
 \title[Independent Set through Graph-Horn MAX-SAT]{From Maximum Independent Set through Graph-Horn MAX-$\{1,2\}$-SAT: Exact Approximation Transfers}
@@ -337,6 +338,21 @@ Since $1-L_d=(d-2)/((d+1)(d+3))$ and $1-0.94615981=5384019/10^8$, the inequality
 
 As in Theorem~\ref{thm:cubic}, these comparisons are numerical statements about the restricted family $\{F_H\}$ and are not hardness contradictions.
 
+\begin{proposition}[Uniform lower bound on $4\le d\le10$]\label{prop:mid-degree}
+For every integer $d\ge3$, the Berman--Fujito endpoint $L_d$ satisfies $L_d\ge59/63\approx0.9365079$, with equality if and only if $d=6$.  In particular, for $4\le d\le10$ the shortfall below $0.94615981$ is less than $0.009652$, and at $d=4$ and $d=10$ it is less than $0.003303$ and $0.002104$, respectively.
+\end{proposition}
+
+\begin{proof}
+Write $1-L_d=\frac{d-2}{(d+1)(d+3)}$.  Comparing $L_d$ with $L_6=59/63=1-4/63$ gives
+\[
+ L_d-\frac{59}{63}
+ =\frac{4}{63}-\frac{d-2}{(d+1)(d+3)}
+ =\frac{4(d+1)(d+3)-63(d-2)}{63(d+1)(d+3)}
+ =\frac{4d^2-47d+138}{63(d+1)(d+3)}.
+\]
+The numerator factors as $4d^2-47d+138=(d-6)(4d-23)$.  For an integer $d\ge3$ the two factors have the same sign: both are negative for $3\le d\le5$ (since $4d-23\le-3$), at $d=6$ the first factor vanishes and the second equals $1$, and both are positive for $d\ge7$ (since $4d-23\ge5$).  Hence $(d-6)(4d-23)\ge0$ for all integers $d\ge3$, with equality if and only if $d=6$, and since $63(d+1)(d+3)>0$ we get $L_d\ge59/63$.  The shortfalls are $0.94615981-59/63<0.009652$, $0.94615981-33/35<0.003303$ and $0.94615981-135/143<0.002104$, by the values of Table~\ref{tab:bf}.
+\end{proof}
+
 For the reverse direction, a graph of maximum degree at most $\Delta$ has $\bar d\le\Delta$, so~\eqref{eq:caro-padding} gives $q\le\Delta(\Delta+1)/2$.  Since $Q(q,\tau)$ is nondecreasing in $q$, a Horn ratio $\rho$ satisfying
 \[
  \rho>1-\frac{2(1-\tau)}{\Delta(\Delta+1)+2}
@@ -381,7 +397,7 @@ The standalone challenge and solution are prepared for Palomar comparison.
 \section*{Acknowledgments}
 
 OpenAI Codex assisted with the arithmetic audit, Lean formalization, and
-manuscript preparation.  Claude (Anthropic) assisted with the
+manuscript preparation.  Gemini (Google) proved Proposition~\ref{prop:mid-degree}.  Claude (Anthropic) assisted with the
 bounded-degree extension of Section~\ref{sec:bounded}, its Lean formalization,
 and the organization of the repository.  The author reviewed the statements and
 is responsible for the final submission.
