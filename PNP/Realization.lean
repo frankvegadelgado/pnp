@@ -1,0 +1,143 @@
+module
+
+public import Mathlib
+public import PNP.CitedResults
+public import PNP.EdgeDomination
+public import PNP.Violation
+
+@[expose] public section
+
+/-!
+# The violation-preserving realization lemma and the cubic approximation
+
+Combines the graph semantics of `PNP.EdgeDomination`, the violated weight of
+`PNP.Violation` and the cited constants of `PNP.CitedResults`:
+
+* the cubic ratio `25/18 + 5/(3n)` from the cited bound `5n/12 + 1/2` and `μ ≥ 3n/10`;
+* the crossing `(25/18 + 1/1000)(1-c) < 1-s` for every `c ≥ 229/250`, `s ≤ 0.95398 c`;
+* Lemma `lem:mmm-realization`: the size of the returned maximal matching decides the promise.
+-/
+
+namespace PNP.Realization
+
+open PNP.CitedResults PNP.EdgeDomination PNP.Violation
+
+/-- The cited bound `A ≤ 5n/12 + 1/2` and `μ ≥ 3n/10` give the ratio `25/18 + 5/(3n)`. -/
+theorem cubic_ratio (n A m : ℚ) (hn : 0 < n) (hA : A ≤ 5 * n / 12 + 1 / 2)
+    (hm : 3 * n / 10 ≤ m) : A ≤ (25 / 18 + 5 / (3 * n)) * m := by
+  have hn0 : n ≠ 0 := hn.ne'
+  have hid : (25 / 18 + 5 / (3 * n)) * (3 * n / 10) = 5 * n / 12 + 1 / 2 := by
+    first
+      | (field_simp; ring)
+      | field_simp
+  have hpos : 0 ≤ 25 / 18 + 5 / (3 * n) := by positivity
+  calc A ≤ 5 * n / 12 + 1 / 2 := hA
+    _ = (25 / 18 + 5 / (3 * n)) * (3 * n / 10) := hid.symm
+    _ ≤ (25 / 18 + 5 / (3 * n)) * m := mul_le_mul_of_nonneg_left hm hpos
+
+/-- For every fixed `η > 0` the factor is at most `25/18 + η` once `n ≥ 5/(3η)`. -/
+theorem cubic_ratio_loss (η n A m : ℚ) (hη : 0 < η) (hn : 5 / (3 * η) ≤ n)
+    (hA : A ≤ 5 * n / 12 + 1 / 2) (hm : 3 * n / 10 ≤ m) : A ≤ (25 / 18 + η) * m := by
+  have hnpos : 0 < n := lt_of_lt_of_le (by positivity) hn
+  have h5 : 5 ≤ n * (3 * η) := (div_le_iff₀ (by positivity)).1 hn
+  have hle : 5 / (3 * n) ≤ η := by
+    rw [div_le_iff₀ (by positivity)]
+    nlinarith
+  have hm0 : 0 ≤ m := le_trans (by positivity) hm
+  calc A ≤ (25 / 18 + 5 / (3 * n)) * m := cubic_ratio n A m hnpos hA hm
+    _ ≤ (25 / 18 + η) * m := mul_le_mul_of_nonneg_right (by linarith) hm0
+
+/-- For every `c ≥ 229/250` and `s ≤ 0.95398 c` the loss `1/1000` still fits in the gap. -/
+theorem crossing_of_bounds (c s : ℚ) (hc : bhzMatchingCompletenessFloor ≤ c)
+    (hs : s ≤ bhzThresholdCeiling * c) :
+    (cubicMMMApproxRatio + cubicMMMApproxSlack) * (1 - c) < 1 - s := by
+  have hc' : (229 / 250 : ℚ) ≤ c := hc
+  have hs' : s ≤ (47699 / 50000 : ℚ) * c := hs
+  show ((25 / 18 : ℚ) + 1 / 1000) * (1 - c) < 1 - s
+  linarith
+
+/-- Arithmetic of Lemma `lem:mmm-realization`: with `μ = λ Viol`, an output `A` with
+`μ ≤ A ≤ r μ` is below `λ(1-s)K` in the completeness case and at least `λ(1-s)K`
+in the soundness case. -/
+theorem decides_promise (r c s lam K opt μ A : ℚ) (hlam : 0 < lam) (hr : 0 ≤ r)
+    (hK : 0 < K) (hgap : r * (1 - c) < 1 - s) (hμ : μ = lam * (K - opt))
+    (hA1 : μ ≤ A) (hA2 : A ≤ r * μ) :
+    (c * K ≤ opt → A < lam * (1 - s) * K) ∧
+    (opt ≤ s * K → lam * (1 - s) * K ≤ A) := by
+  constructor
+  · intro hc
+    have h1 : K - opt ≤ (1 - c) * K := by nlinarith [hc]
+    have h2 : A ≤ r * (lam * ((1 - c) * K)) :=
+      calc A ≤ r * μ := hA2
+        _ = r * (lam * (K - opt)) := by rw [hμ]
+        _ ≤ r * (lam * ((1 - c) * K)) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left h1 hlam.le) hr
+    exact mmm_yes_below_no_threshold r c s lam K A hlam hK hgap
+      (h2.trans_eq (by ring))
+  · intro hs
+    have h1 : (1 - s) * K ≤ K - opt := by nlinarith [hs]
+    calc lam * (1 - s) * K = lam * ((1 - s) * K) := by ring
+      _ ≤ lam * (K - opt) := mul_le_mul_of_nonneg_left h1 hlam.le
+      _ = μ := hμ.symm
+      _ ≤ A := hA1
+
+/-- Lemma `lem:mmm-realization` with all objects explicit: a weighted instance `Ψ`, a graph
+`G` with `μ(G) = λ Viol(Ψ)`, and a maximal matching `M` of `G` with `|M| ≤ r μ(G)`.  The size
+of `M` is below `λ(1-s)K` if `OPT ≥ cK` and at least `λ(1-s)K` if `OPT ≤ sK`. -/
+theorem decides_promise_graph
+    {X ι V : Type*} [Fintype X] [DecidableEq X] [Fintype ι] [Fintype V] [DecidableEq V]
+    (Ψ : Inst X ι) (G : SimpleGraph V) (lam r c s : ℚ)
+    (hlam : 0 < lam) (hr : 0 ≤ r) (hK : 0 < Ψ.total)
+    (hgap : r * (1 - c) < 1 - s)
+    (hμ : (mu G : ℚ) = lam * Ψ.viol)
+    {M : Finset (Sym2 V)} (hM : IsMaximalMatching G M)
+    (hMr : (M.card : ℚ) ≤ r * (mu G : ℚ)) :
+    (c * Ψ.total ≤ Ψ.opt → (M.card : ℚ) < lam * (1 - s) * Ψ.total) ∧
+    (Ψ.opt ≤ s * Ψ.total → lam * (1 - s) * Ψ.total ≤ (M.card : ℚ)) := by
+  have hμle : (mu G : ℚ) ≤ M.card := by exact_mod_cast mu_le_card G hM
+  have hμ' : (mu G : ℚ) = lam * (Ψ.total - Ψ.opt) := hμ
+  exact decides_promise r c s lam Ψ.total Ψ.opt (mu G : ℚ) (M.card : ℚ)
+    hlam hr hK hgap hμ' hμle hMr
+
+/-- The same with the explicit BHZ endpoints and the loss `1/1000`. -/
+theorem decides_promise_bhz
+    {X ι V : Type*} [Fintype X] [DecidableEq X] [Fintype ι] [Fintype V] [DecidableEq V]
+    (Ψ : Inst X ι) (G : SimpleGraph V) (lam c s : ℚ)
+    (hlam : 0 < lam) (hK : 0 < Ψ.total)
+    (hc : bhzMatchingCompletenessFloor ≤ c) (hs : s ≤ bhzThresholdCeiling * c)
+    (hμ : (mu G : ℚ) = lam * Ψ.viol)
+    {M : Finset (Sym2 V)} (hM : IsMaximalMatching G M)
+    (hMr : (M.card : ℚ) ≤ (cubicMMMApproxRatio + cubicMMMApproxSlack) * (mu G : ℚ)) :
+    (c * Ψ.total ≤ Ψ.opt → (M.card : ℚ) < lam * (1 - s) * Ψ.total) ∧
+    (Ψ.opt ≤ s * Ψ.total → lam * (1 - s) * Ψ.total ≤ (M.card : ℚ)) :=
+  decides_promise_graph Ψ G lam _ c s hlam
+    (by unfold cubicMMMApproxRatio cubicMMMApproxSlack; norm_num) hK
+    (crossing_of_bounds c s hc hs) hμ hM hMr
+
+/-- A set of `A ≤ 5n/12 + 1/2` edges of a cubic graph on `n` vertices (the bound of the cited
+algorithm) has size at most `(25/18 + 5/(3n)) μ(G)`. -/
+theorem cubic_matching_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (h3 : ∀ v, G.degree v = 3) (hV : 0 < Fintype.card V)
+    {M : Finset (Sym2 V)}
+    (hMn : (M.card : ℚ) ≤ 5 * (Fintype.card V : ℚ) / 12 + 1 / 2) :
+    (M.card : ℚ) ≤ (25 / 18 + 5 / (3 * (Fintype.card V : ℚ))) * (mu G : ℚ) := by
+  have hmu : 3 * (Fintype.card V : ℚ) / 10 ≤ (mu G : ℚ) := by
+    have h := three_mul_card_le_ten_mul_mu G h3
+    have h' : (3 * Fintype.card V : ℚ) ≤ 10 * (mu G : ℚ) := by exact_mod_cast h
+    linarith
+  exact cubic_ratio _ _ _ (by exact_mod_cast hV) hMn hmu
+
+/-- The same with a fixed loss `η > 0` once `n ≥ 5/(3η)`. -/
+theorem cubic_matching_ratio_loss {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (h3 : ∀ v, G.degree v = 3) (η : ℚ) (hη : 0 < η)
+    (hV : 5 / (3 * η) ≤ (Fintype.card V : ℚ))
+    {M : Finset (Sym2 V)}
+    (hMn : (M.card : ℚ) ≤ 5 * (Fintype.card V : ℚ) / 12 + 1 / 2) :
+    (M.card : ℚ) ≤ (25 / 18 + η) * (mu G : ℚ) := by
+  have hmu : 3 * (Fintype.card V : ℚ) / 10 ≤ (mu G : ℚ) := by
+    have h := three_mul_card_le_ten_mul_mu G h3
+    have h' : (3 * Fintype.card V : ℚ) ≤ 10 * (mu G : ℚ) := by exact_mod_cast h
+    linarith
+  exact cubic_ratio_loss η _ _ _ hη hV hMn hmu
+
+end PNP.Realization

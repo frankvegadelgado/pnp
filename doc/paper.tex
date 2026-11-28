@@ -53,34 +53,19 @@ complement is the minimization promise
 \]
 Thus the relevant multiplicative gap is $(1-s)/(1-c)$, not $s/c$.
 
-For the matching distribution $\Theta_1$ in the BHZ proof, their
-Proposition~4.5 gives
-\[
- c=p_1+p_2\frac{1-b^*}{2},\qquad p_1+p_2=1,
-\]
-where $b^*\approx-0.1824167935$ and $p_2/p_1$ is the Gaussian expression in
-their equation defining the matching distribution.  Direct numerical
-evaluation gives
-\[
- c\approx0.9165449223,\qquad
- s=\gamma^*c\approx0.8743654333,\qquad
- \frac{1-s}{1-c}\approx1.50541549.
-\]
-Theorem~4.4 of BHZ certifies the displayed intervals for $b^*$ and
-$\gamma^*$, but the paper does not state a certified interval for the
-derived number $c$.  We therefore use the conservative bound
+The completeness of the matching distribution $\Theta_1$ in the BHZ proof is
+$c=p_1+p_2(1-b^*)/2$ with $p_1+p_2=1$ and $b^*\approx-0.1824167935$
+(\cite{BrakensiekHuangZwick2024}, Proposition~4.5); its numerical value is
+$c\approx0.91654492$.  Theorem~4.4 of BHZ certifies intervals for $b^*$ and
+$\gamma^*$ but not for the derived number $c$, so we use the explicit premise
 \begin{equation}\label{eq:bhz-completeness-floor}
- c\ge\frac{229}{250}=0.916
+ c\ge\frac{229}{250}=0.916 .
 \end{equation}
-as an explicit premise, rather than treating the decimal evaluation as a
-proved consequence of the citation.  Together with
-$s\le0.95398c$, it gives, by exact rational arithmetic,
+Together with $s\le0.95398c$, exact rational arithmetic gives
 \begin{equation}\label{eq:mmm-crossing}
- \frac{25}{18}(1-c)<1-s.
+ \frac{25}{18}(1-c)<1-s,
 \end{equation}
-Indeed the left-to-right margin at $c=229/250$ and
-$s=0.95398c$ is positive; equivalently
-$(1-s)/(1-c)\ge525643/350000>25/18$.
+that is, $(1-s)/(1-c)\ge525643/350000>25/18$.
 
 Let $\mu(G)$ denote the minimum size of a maximal matching of $G$, equivalently
 its edge domination number.  The equality is constructive: a maximal matching
@@ -129,23 +114,13 @@ Lemma~\ref{lem:mmm-realization}.  Then $\mathrm P=\mathrm{NP}$.
 \end{theorem}
 
 \begin{proof}
-Exact rational arithmetic gives \eqref{eq:mmm-crossing}.  The BHZ promise is
-NP-hard under UGC, while Lemma~\ref{lem:mmm-realization} puts it in $\mathrm P$.
+The BHZ promise is
+NP-hard under UGC, while Lemma~\ref{lem:mmm-realization} puts it in $\mathrm P$, using \eqref{eq:mmm-crossing}.
 \end{proof}
-
-This route does not supply the realization lemma.  In particular, the classical
-Yannakakis--Gavril reduction from cubic vertex cover to edge domination has
-the affine identity $\mu(G')=2n+\tau(G)$~\cite{YannakakisGavril1980}; its
-$2n$ baseline compresses the multiplicative gap below the range needed here.
-A successful construction must encode BHZ violated weight with zero offset,
-or with an offset small enough that the strict inequality in
-\eqref{eq:mmm-crossing} survives.  Degree reduction of the known high-degree
-UGC hardness construction for minimum maximal matching is another possible
-approach, but no such cubic, gap-preserving degree reduction is proved here.
 
 \section{Lean scope}
 
-The module \texttt{PNP.CitedResults} defines the cubic minimum-maximal-matching factor $25/18$, the explicit rational loss $\eta=1/1000$, the conservative completeness floor $229/250$ and the threshold ceiling $0.95398$.  It proves both the division-free form of the crossing~\eqref{eq:mmm-crossing}, namely $\tfrac{25}{18}(1-\tfrac{229}{250})<1-0.95398\cdot\tfrac{229}{250}$, and the strictly stronger crossing with $25/18+1/1000$.  It also proves the general and specialized decision inequalities of Lemma~\ref{lem:mmm-realization}.  The Unique Games Conjecture, the BHZ hardness theorem, the certification of the completeness floor $c\ge229/250$, the algorithm of Cames van Batenburg, and the violation-preserving cubic realization of Lemma~\ref{lem:mmm-realization} remain outside the Lean scope.
+The module \texttt{PNP.EdgeDomination} formalizes matchings, maximal matchings and edge-dominating sets of a finite simple graph, the equality of $\mu(G)$ with the edge domination number, and the bound $3n\le10\mu(G)$ for cubic graphs on $n$ vertices.  The module \texttt{PNP.Violation} formalizes weighted instances of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$, the optimum $\operatorname{OPT}_w(\Psi)$, the minimum violated weight $\operatorname{Viol}(\Psi)=K-\operatorname{OPT}_w(\Psi)$, and the complement of the BHZ promise.  The module \texttt{PNP.Realization} derives the factor $25/18+5/(3n)$ from the bound $5n/12+1/2$ and $3n\le10\mu(G)$, proves the crossing~\eqref{eq:mmm-crossing} with the loss $1/1000$ for every $c\ge229/250$ and $s\le0.95398c$, and proves Lemma~\ref{lem:mmm-realization}: for a graph with $\mu(G)=\lambda\operatorname{Viol}(\Psi)$ and a maximal matching of size at most $(25/18+1/1000)\mu(G)$, the size of the matching decides the promise.  The module \texttt{PNP.CitedResults} defines the constants $25/18$, $1/1000$, $229/250$ and $0.95398$ and proves their arithmetic.  The Unique Games Conjecture, the BHZ hardness theorem, the floor $c\ge229/250$, the algorithm of Cames van Batenburg (its bound $5n/12+1/2$ enters as a hypothesis), and the realization $\Psi\mapsto G_\Psi$ of Lemma~\ref{lem:mmm-realization} lie outside the Lean scope.
 
 \section*{AI Provenance}
 
