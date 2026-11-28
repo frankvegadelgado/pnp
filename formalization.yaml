@@ -1,7 +1,7 @@
 version: v0.4
 project:
   name: "UGC + the Brakensiek-Huang-Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization => P = NP"
-  description: "Lean 4 formalization of the arithmetic behind a cubic minimum-maximal-matching route from the BHZ hard distribution. Complementing the BHZ objective gives a numerical violation gap about 1.505415, above the cubic 25/18 approximation factor. Lean proves the conservative rational crossing at completeness 229/250 and threshold ceiling 0.95398, and the zero-offset minimization decision inequality. The necessary certified BHZ completeness bound and violation-preserving cubic realization are explicit unproved hypotheses. The manuscript retains the earlier Berman-Fujito graph-Horn route and its baseline barriers for comparison."
+  description: "Lean 4 formalization of the arithmetic behind a cubic minimum-maximal-matching route from the BHZ hard distribution. Complementing the BHZ objective gives a numerical violation gap about 1.505415, above the cubic 25/18 approximation factor. Lean proves the conservative rational crossing at completeness 229/250 and threshold ceiling 0.95398, and the zero-offset minimization decision inequality. The necessary certified BHZ completeness bound and violation-preserving cubic realization are explicit unproved hypotheses."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -25,32 +25,20 @@ sources:
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
-  - title: "On approximation properties of the independent set problem for low degree graphs"
-    type: article
-    relationship: background
-    authors: ["Piotr Berman", "Toshihiro Fujito"]
   - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
     type: article
     relationship: background
     authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
-  - title: "New Results on the Independence Number"
-    type: report
-    relationship: background
-    authors: ["Yair Caro"]
-  - title: "A Lower Bound on the Stability Number of a Simple Graph"
-    type: report
-    relationship: background
-    authors: ["V. K. Wei"]
 automation:
   methods:
     - method: manual
       notes: "The author states the theorems, reviews the mathematical argument and standalone challenge, and prepares the manuscript."
     - method: other
-      notes: "Gemini (Google) proved Theorem thm:main, the final implication from the exact approximation transfers to the complexity conclusion. The author and OpenAI Codex jointly developed the degree-three splitting argument and prepared its Lean arithmetic interface. OpenAI Codex also assisted with the arithmetic audit, source restructuring and manuscript preparation. Claude (Anthropic) assisted with the bounded-degree lift (Section sec:bounded of the manuscript), its Lean formalization, the graph-level Lean modules and the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the AI Provenance section of the manuscript (doc/paper.tex)."
+      notes: "OpenAI Codex assisted with the arithmetic audit, source restructuring and manuscript preparation. Claude (Anthropic) assisted with the repository structure. The author reviewed the AI-assisted content. Lean proofs are checked by lake build and the Palomar comparator in GitHub Actions. The fuller account is in the AI Provenance section of the manuscript (doc/paper.tex)."
 
 review:
   status: "self-assessed"
-  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. The primary theorem is conditional on a certified BHZ matching-distribution completeness floor c >= 229/250 and a zero-offset realization of violated weight as the minimum maximal matching number of a connected cubic graph; neither hypothesis is proved. Lean checks that the complementary gap then exceeds 25/18 and checks the decision arithmetic. The earlier Berman-Fujito reduction hypotheses and baseline barriers remain conditional comparison results."
+  notes: "Staged for mechanical checking by the Lean kernel and Palomar comparator. The primary theorem is conditional on a certified BHZ matching-distribution completeness floor c >= 229/250 and a zero-offset realization of violated weight as the minimum maximal matching number of a connected cubic graph; neither hypothesis is proved. Lean checks that the complementary gap then exceeds 25/18 and checks the decision arithmetic."
 
 repository:
   role: substantive-development
@@ -61,41 +49,17 @@ main_result:
   name: mmm_yes_below_no_threshold
   paper_theorem: thm:mmm-main
   statement: "If the BHZ matching distribution has completeness at least 229/250 and soundness at most 0.95398 times completeness, and violated weight has a zero-offset realization as the minimum maximal matching number of a connected cubic graph, then the cubic 25/18 approximation distinguishes the BHZ promise. Under UGC this implies P = NP. Lean proves the rational gap crossing and decision inequality."
-  lean_modules: [PNP.GraphHorn, PNP.GraphTransfer, PNP.IndependentSet, PNP.BoundedDegree, PNP.CitedResults]
+  lean_modules: [PNP.CitedResults]
   cited_not_formalized: ["Cames van Batenburg cubic minimum-maximal-matching algorithm", "BHZ Unique-Games hardness distribution for MAX CSP over x-or-y and not-x", "certified BHZ completeness floor", "violation-preserving cubic realization", Unique Games Conjecture]
 
 modules:
-  - name: PNP.GraphHorn
-    path: PNP/GraphHorn.lean
-    status: formalized
-    notes: "The formula F_H on a finite simple graph: unit and edge clauses as sets of literals, the satisfied-clause count |S| + m - e(S) (eq:value), the Horn property of every clause with at most two literals, complementation to dual-Horn clauses preserving satisfaction (Section 2), and deg(v) + 1 occurrences of each variable."
-
-  - name: PNP.GraphTransfer
-    path: PNP/GraphTransfer.lean
-    status: formalized
-    notes: "Repair of an assignment to an independent set, OPT(F_H) = m + alpha(H) (thm:identity), graph-level decoding (thm:reverse), lem:padding (m >= delta alpha), graph-level bounded-degree and cubic lifts (thm:bounded, thm:cubic), the Caro-Wei bound with n^2 <= (2m + n) alpha, n <= (Delta + 1) alpha and 2m <= Delta (Delta + 1) alpha, and the decoding bound for maximum degree Delta."
-
-  - name: PNP.IndependentSet
-    path: PNP/IndependentSet.lean
-    status: formalized_arithmetic
-    notes: "Graph-Horn repair inequality (thm:identity, arithmetic core); exact reverse threshold (thm:reverse); cross-multiplied Caro-Wei padding bound; cubic denominator-seven threshold; 27/28 lift from a 6/7 independent set when m >= 3 alpha (thm:cubic); and 27/28 > 0.95397990."
-
-  - name: PNP.BoundedDegree
-    path: PNP/BoundedDegree.lean
-    status: formalized_arithmetic
-    notes: "The bounded-degree lift (thm:bounded), the direct endpoint L_d and the exact endpoint table for 4 <= d <= 15 (tab:endpoints), the cubic loss formula, the degree-three split padding (5d-12)/(2d-5), the split endpoint (40d-97)/(42d-102) (thm:split) and S_4 = 21/22."
-
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
-    status: axiomatized_as_hypotheses
-    notes: "The cubic minimum-maximal-matching factor 25/18, conservative BHZ matching completeness floor 229/250, threshold ceiling 0.95398, their exact complementary-gap crossing, and the zero-offset minimization decision inequality. The module also retains the Berman-Fujito guarantee, graph-Horn lifts, occurrence barriers, overhead budgets, and K45 template arithmetic. The cited algorithms, UGC, the BHZ theorem, the completeness-floor certification, and the cubic realization are not formalized."
+    status: formalized_arithmetic
+    notes: "The cubic minimum-maximal-matching factor 25/18, conservative BHZ matching completeness floor 229/250, threshold ceiling 0.95398, their exact complementary-gap crossing, and the zero-offset minimization decision inequality. The cited algorithms, UGC, the BHZ theorem, the completeness-floor certification, and the cubic realization are not formalized."
 
 unformalized_in_lean:
   - Certified interval derivation of the BHZ matching-distribution completeness floor c >= 229/250
   - A violation-preserving reduction to connected cubic minimum maximal matching
   - The Cames van Batenburg 25/18 + o(1) cubic minimum-maximal-matching algorithm
-  - Polynomial running time of the repair of an assignment to an independent set (Lean proves existence and size)
-  - The Berman-Fujito independent-set approximation algorithm (a hypothesis in PNP.CitedResults)
   - The Unique Games Conjecture and the BHZ hardness theorem for MAX CSP({x or y, not x})
-  - The finite-graph degree-three vertex-splitting theorem alpha(G') = alpha(G) + 1 (checked exhaustively by scripts/verify_degree_three_split.py)
-  - The reduction hypotheses of thm:main, namely the realization of the weighted gap inside the simple graph-Horn family with overhead below the stated budget
