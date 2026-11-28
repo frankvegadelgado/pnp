@@ -1,10 +1,13 @@
-# UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP
+# Conditional cubic minimum-maximal-matching route for the BHZ violation gap
 
 Lean 4 formalization for *UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP* (`doc/paper.tex`). `formalization.yaml` is the machine-readable inventory; this file explains it.
 
 ## Main result
 
-**UGC + the Brakensiek–Huang–Zwick hard distribution + cubic edge domination (minimum maximal matching) + violation-preserving realization ⟹ P = NP** (Theorem `thm:mmm-main`).
+**Conditional implication.** If the stated BHZ gap bounds and a polynomial
+zero-offset cubic realization are available, the cubic minimum-maximal-matching
+algorithm distinguishes the BHZ promise. Together with UGC this would imply
+`P = NP` (Theorem `thm:mmm-main`).
 
 The route complements the BHZ maximization objective. For the BHZ matching distribution, direct evaluation gives completeness `c ≈ 0.9165449223` and soundness `s = γ*c ≈ 0.8743654333`, hence the minimization gap `(1-s)/(1-c) ≈ 1.50541549`. This exceeds the best published cubic minimum-maximal-matching ratio `25/18 + o(1) ≈ 1.388889`. Lean proves the conservative rational crossing
 
@@ -31,14 +34,16 @@ The Lean development proves the arithmetic of this implication in `PNP.CitedResu
 
 | Module | Status | What it contains |
 | --- | --- | --- |
-| `CitedResults` | formalized (arithmetic) | The cubic minimum-maximal-matching factor `25/18`, the conservative BHZ completeness floor `229/250`, the threshold ceiling `0.95398`, the complementary-gap crossing, and the zero-offset minimization decision inequality. |
+| `CitedResults` | formalized (arithmetic) | The cubic minimum-maximal-matching factor `25/18`, a certified rational slack `η = 1/1000`, the conservative BHZ completeness floor `229/250`, the threshold ceiling `0.95398`, the complementary-gap crossings, and the zero-offset minimization decision inequalities. |
 
 ## Lean theorems
 
 | Paper | Lean module (`PNP.*`) | Lean theorems |
 |---|---|---|
 | `eq:mmm-crossing` | CitedResults | `bhz_violation_gap_above_cubic_mmm` |
+| Explicit slack for `eq:mmm-crossing` | CitedResults | `bhz_violation_gap_above_cubic_mmm_with_slack` |
 | Decision step of `lem:mmm-realization` | CitedResults | `mmm_yes_below_no_threshold` |
+| Explicit BHZ decision step | CitedResults | `bhz_mmm_yes_below_no_threshold_with_slack` |
 
 ## Cited, not proved
 

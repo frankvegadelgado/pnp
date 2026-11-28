@@ -12,7 +12,7 @@
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[UGC + BHZ + cubic edge domination + violation realization $\Rightarrow$ P = NP]{UGC $+$ the Brakensiek--Huang--Zwick hard distribution $+$ cubic edge domination (minimum maximal matching) $+$ violation-preserving realization $\Longrightarrow$ P $=$ NP}
+\title[Conditional cubic edge-domination route for the BHZ violation gap]{A conditional cubic edge-domination route for the Brakensiek--Huang--Zwick violation gap}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
@@ -23,7 +23,7 @@
 \begin{document}
 
 \begin{abstract}
-Complementing the objective of the Brakensiek--Huang--Zwick (BHZ) hard distribution turns satisfied weight into violated weight.  Its matching distribution has numerical completeness $c\approx0.91654492$ and soundness $s=\gamma^*c\approx0.87436543$, so the resulting minimization gap is $(1-s)/(1-c)\approx1.505415>25/18$.  The polynomial algorithm of Cames van Batenburg approximates minimum maximal matching (equivalently, edge domination) on connected cubic graphs within $25/18+o(1)$.  We therefore isolate a sufficient route: a polynomial, zero-offset realization of BHZ violated weight as the minimum maximal matching number of a connected cubic graph would decide the BHZ promise and imply $\mathrm P=\mathrm{NP}$ under UGC.  Neither the required cubic realization nor a certified interval proof of the conservative completeness bound $c\ge229/250$ is supplied by the cited BHZ theorem; these remain explicit hypotheses.  Lean~4 checks the rational inequality showing that $c\ge229/250$ and $s\le0.95398c$ leave room above $25/18$, as well as the arithmetic of the conditional implication.
+Complementing the objective of the Brakensiek--Huang--Zwick (BHZ) hard distribution turns satisfied weight into violated weight.  Its matching distribution has numerical completeness $c\approx0.91654492$ and soundness $s=\gamma^*c\approx0.87436543$, so the resulting minimization gap is $(1-s)/(1-c)\approx1.505415>25/18$.  The polynomial algorithm of Cames van Batenburg approximates minimum maximal matching (equivalently, edge domination) on connected cubic graphs within $25/18+o(1)$.  We isolate a conditional route: a polynomial, zero-offset realization of BHZ violated weight as the minimum maximal matching number of a connected cubic graph would decide the BHZ promise and, under UGC, imply $\mathrm P=\mathrm{NP}$.  Neither the required cubic realization nor a certified interval proof of the conservative completeness bound $c\ge229/250$ is supplied by the cited BHZ theorem; these remain explicit hypotheses.  Lean~4 checks the rational inequality showing that $c\ge229/250$ and $s\le0.95398c$ leave room above $25/18$, as well as the arithmetic of the conditional implication.
 \end{abstract}
 
 \maketitle
@@ -31,6 +31,10 @@ Complementing the objective of the Brakensiek--Huang--Zwick (BHZ) hard distribut
 \section{The BHZ promise}\label{sec:bhz}
 
 Let $\gamma^*\approx0.95397990$ be the threshold of Brakensiek, Huang, and Zwick for $\operatorname{MAX\ CSP}(\{x\lor y,x,\neg x\})$~\cite{BrakensiekHuangZwick2024}.  Their matching hard distribution $\Theta_1$ uses only the two predicate types $x\lor y$ and $\neg x$~\cite[Section~4.2]{BrakensiekHuangZwick2024}, so the same threshold applies to $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$.  Let $\Psi$ range over weighted instances of this problem of total weight $K$.  Assuming the Unique Games Conjecture, for every $\varepsilon>0$ there are $0<s<c$ with $s\le(\gamma^*+\varepsilon)c$ for which it is NP-hard to distinguish $\operatorname{OPT}_w(\Psi)\ge cK$ from $\operatorname{OPT}_w(\Psi)\le sK$.  We call this decision problem the BHZ promise.
+
+For the numerical route below, fix $\varepsilon>0$ small enough that
+$\gamma^*+\varepsilon\le0.95398$, and use the corresponding BHZ promise.
+Its soundness parameter then satisfies $s\le0.95398c$.
 
 \section{The complementary violation gap and cubic edge domination}
 \label{sec:mmm}
@@ -92,9 +96,10 @@ many graphs below the corresponding constant size exactly and use the cited
 algorithm on the rest.
 
 \begin{lemma}[Violation-preserving cubic realization]\label{lem:mmm-realization}
-Assume that there are constants $\lambda>0$ and $c,s$ satisfying
+Assume that there are constants $c,s$ satisfying
 \eqref{eq:mmm-crossing}, and a polynomial-time map which, on every instance
-$\Psi$ in the BHZ promise, outputs a connected cubic graph $G_\Psi$ such that
+$\Psi$ in the BHZ promise, outputs a connected cubic graph $G_\Psi$.  Assume
+also that $\lambda>0$ is a fixed, effectively known rational constant such that
 \[
  \mu(G_\Psi)=\lambda\operatorname{Viol}(\Psi).
 \]
@@ -102,8 +107,9 @@ Then the BHZ promise is decidable in polynomial time.
 \end{lemma}
 
 \begin{proof}
-Choose $\eta>0$ so that
-$(25/18+\eta)(1-c)<1-s$, run the corresponding cubic approximation algorithm,
+The inequality~\eqref{eq:mmm-crossing} is strict, so choose a rational
+$\eta>0$ such that $(25/18+\eta)(1-c)<1-s$.  Run the corresponding cubic
+approximation algorithm,
 and let $M$ be the size it returns.  In the completeness case,
 \[
  M\le(25/18+\eta)\mu(G_\Psi)
@@ -139,7 +145,7 @@ approach, but no such cubic, gap-preserving degree reduction is proved here.
 
 \section{Lean scope}
 
-The module \texttt{PNP.CitedResults} defines the cubic minimum-maximal-matching factor $25/18$, the conservative completeness floor $229/250$ and the threshold ceiling $0.95398$, and proves the division-free form of the crossing~\eqref{eq:mmm-crossing}, namely $\tfrac{25}{18}(1-\tfrac{229}{250})<1-0.95398\cdot\tfrac{229}{250}$.  It also proves the decision inequality of Lemma~\ref{lem:mmm-realization}: if $r(1-c)<1-s$ and the returned size $A$ satisfies $A\le r\lambda(1-c)K$ with $\lambda,K>0$, then $A<\lambda(1-s)K$.  The Unique Games Conjecture, the BHZ hardness theorem, the certification of the completeness floor $c\ge229/250$, the algorithm of Cames van Batenburg, and the violation-preserving cubic realization of Lemma~\ref{lem:mmm-realization} remain outside the Lean scope.
+The module \texttt{PNP.CitedResults} defines the cubic minimum-maximal-matching factor $25/18$, the explicit rational loss $\eta=1/1000$, the conservative completeness floor $229/250$ and the threshold ceiling $0.95398$.  It proves both the division-free form of the crossing~\eqref{eq:mmm-crossing}, namely $\tfrac{25}{18}(1-\tfrac{229}{250})<1-0.95398\cdot\tfrac{229}{250}$, and the strictly stronger crossing with $25/18+1/1000$.  It also proves the general and specialized decision inequalities of Lemma~\ref{lem:mmm-realization}.  The Unique Games Conjecture, the BHZ hardness theorem, the certification of the completeness floor $c\ge229/250$, the algorithm of Cames van Batenburg, and the violation-preserving cubic realization of Lemma~\ref{lem:mmm-realization} remain outside the Lean scope.
 
 \section*{AI Provenance}
 
