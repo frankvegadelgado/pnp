@@ -10,6 +10,16 @@ public import PNP.Violation
 /-!
 # The violation-preserving realization lemma and the cubic approximation
 
+Hypotheses are of two kinds, and the statements keep them apart.
+
+* *Results of the references*, taken as given and not proved here: the bound `5n/12 + 1/2`
+  of Cames van Batenburg (hypothesis `halg`, `hMn`), the Unique Games Conjecture and the BHZ
+  hardness theorem (not formalized).
+* *Conditions that are not a result of any reference*: the certified floor `c ≥ 229/250`
+  computed from the BHZ formula (hypothesis `hc`) and the realization `μ(G_Ψ) = λ Viol(Ψ)`
+  (hypothesis `hμ`).  They are not assumed to hold; they are the conditions under which the
+  implication is stated.
+
 Combines the graph semantics of `PNP.EdgeDomination`, the violated weight of
 `PNP.Violation` and the cited constants of `PNP.CitedResults`:
 
@@ -27,9 +37,8 @@ theorem cubic_ratio (n A m : ℚ) (hn : 0 < n) (hA : A ≤ 5 * n / 12 + 1 / 2)
     (hm : 3 * n / 10 ≤ m) : A ≤ (25 / 18 + 5 / (3 * n)) * m := by
   have hn0 : n ≠ 0 := hn.ne'
   have hid : (25 / 18 + 5 / (3 * n)) * (3 * n / 10) = 5 * n / 12 + 1 / 2 := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have hpos : 0 ≤ 25 / 18 + 5 / (3 * n) := by positivity
   calc A ≤ 5 * n / 12 + 1 / 2 := hA
     _ = (25 / 18 + 5 / (3 * n)) * (3 * n / 10) := hid.symm
@@ -139,5 +148,40 @@ theorem cubic_matching_ratio_loss {V : Type*} [Fintype V] [DecidableEq V] (G : S
     have h' : (3 * Fintype.card V : ℚ) ≤ 10 * (mu G : ℚ) := by exact_mod_cast h
     linarith
   exact cubic_ratio_loss η _ _ _ hη hV hMn hmu
+
+/-- Lemma `lem:mmm-realization`, approximation step: for every fixed `η > 0`, a cubic graph
+admits a maximal matching of size at most `(25/18 + η) μ(G)`.  Graphs with
+`n ≥ 5/(3η)` vertices use the cited bound `5n/12 + 1/2` (hypothesis `halg`); the finitely many
+smaller graphs use an exact minimum maximal matching. -/
+theorem exists_approx_matching {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (h3 : ∀ v, G.degree v = 3) (η : ℚ) (hη : 0 < η)
+    (halg : ∃ M, IsMaximalMatching G M ∧
+      (M.card : ℚ) ≤ 5 * (Fintype.card V : ℚ) / 12 + 1 / 2) :
+    ∃ M, IsMaximalMatching G M ∧ (M.card : ℚ) ≤ (25 / 18 + η) * (mu G : ℚ) := by
+  by_cases hV : 5 / (3 * η) ≤ (Fintype.card V : ℚ)
+  · obtain ⟨M, hM, hMn⟩ := halg
+    exact ⟨M, hM, cubic_matching_ratio_loss G h3 η hη hV hMn⟩
+  · obtain ⟨M, hM, hMc⟩ := exists_mu G
+    refine ⟨M, hM, ?_⟩
+    have hc : (M.card : ℚ) = (mu G : ℚ) := by exact_mod_cast hMc
+    have hm0 : (0 : ℚ) ≤ (mu G : ℚ) := Nat.cast_nonneg _
+    rw [hc]
+    nlinarith [mul_nonneg hη.le hm0]
+
+/-- The numerical gap of the abstract: with the cited decimals
+`γ* ≈ 0.95397990` and `c ≈ 0.91654492`, `(1-s)/(1-c) > 25/18` for `s = γ* c`. -/
+theorem bhz_numerical_gap :
+    (25 / 18 : ℚ) < (1 - 0.95397990 * 0.91654492) / (1 - 0.91654492) := by
+  rw [lt_div_iff₀ (by norm_num)]
+  norm_num
+
+/-- The choice of `ε > 0` with `γ* + ε ≤ 0.95398` from the certified upper bound
+`γ* ≤ 0.9539799`. -/
+theorem exists_epsilon (γ : ℚ) (hγ : γ ≤ 9539799 / 10000000) :
+    ∃ ε : ℚ, 0 < ε ∧ γ + ε ≤ bhzThresholdCeiling := by
+  refine ⟨1 / 100000000, by norm_num, ?_⟩
+  have h : bhzThresholdCeiling = 47699 / 50000 := rfl
+  rw [h]
+  linarith
 
 end PNP.Realization

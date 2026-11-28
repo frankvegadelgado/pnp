@@ -81,7 +81,7 @@ theorem isMaximalMatching_iff [DecidableEq V] {M : Finset (Sym2 V)} :
     by_cases heM : e ∈ M
     · exact ⟨e, heM, Meets.refl e⟩
     · by_contra hno
-      push_neg at hno
+      simp only [not_exists, not_and] at hno
       apply hmax e he heM
       refine ⟨?_, ?_⟩
       · intro x hx
@@ -103,13 +103,14 @@ theorem exists_max_matching_in (S : Finset (Sym2 V)) (hS : ∀ e ∈ S, e ∈ G.
   classical
   obtain ⟨N, hNmem, hNmax⟩ := Finset.exists_max_image
     (S.powerset.filter (fun M => IsMatching G M)) Finset.card
-    ⟨∅, by simp [IsMatching]⟩
+    ⟨∅, Finset.mem_filter.2 ⟨Finset.empty_mem_powerset S,
+      ⟨fun e he => by simp at he, fun e he => by simp at he⟩⟩⟩
   rw [Finset.mem_filter, Finset.mem_powerset] at hNmem
   obtain ⟨hNS, hNm⟩ := hNmem
   refine ⟨N, hNS, hNm, ?_⟩
   intro d hd
   by_contra hno
-  push_neg at hno
+  simp only [not_exists, not_and] at hno
   have hdN : d ∉ N := fun h => hno d h (Meets.refl d)
   have hm : IsMatching G (insert d N) := by
     refine ⟨?_, ?_⟩
@@ -128,7 +129,7 @@ theorem exists_max_matching_in (S : Finset (Sym2 V)) (hS : ∀ e ∈ S, e ∈ G.
     rw [Finset.mem_filter, Finset.mem_powerset]
     exact ⟨Finset.insert_subset hd hNS, hm⟩
   have hle := hNmax _ hmem
-  rw [Finset.card_insert_eq_ite, if_neg hdN] at hle
+  have hcard := Finset.card_insert_of_notMem hdN
   omega
 
 /-- Every edge-dominating set yields a maximal matching that is not larger. -/
@@ -151,7 +152,7 @@ theorem exists_maximalMatching_le [Fintype V] [DecidableEq V] (D : Finset (Sym2 
     let f : Sym2 V → Sym2 V := fun n => if h : n ∈ N then Classical.choose (hs n h) else n
     have hf : ∀ n (hn : n ∈ N), f n ∈ D \ M0 ∧ Meets n (f n) := by
       intro n hn
-      have h : f n = Classical.choose (hs n hn) := dif_pos hn
+      have h : f n = Classical.choose (hs n hn) := by simp [f, hn]
       rw [h]
       exact Classical.choose_spec (hs n hn)
     refine Finset.card_le_card_of_injOn f ?_ ?_
@@ -203,7 +204,7 @@ theorem exists_maximalMatching_le [Fintype V] [DecidableEq V] (D : Finset (Sym2 
     by_cases h : ∃ f ∈ M0, Meets e f
     · obtain ⟨f, hf, hm⟩ := h
       exact ⟨f, Finset.mem_union_left _ hf, hm⟩
-    · push_neg at h
+    · simp only [not_exists, not_and] at h
       obtain ⟨n, hn, hm⟩ := hNdom e ((hR e).2 ⟨he, h⟩)
       exact ⟨n, Finset.mem_union_right _ hn, hm⟩
   · calc (M0 ∪ N).card ≤ M0.card + N.card := Finset.card_union_le _ _

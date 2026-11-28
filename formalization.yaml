@@ -48,11 +48,26 @@ related_formalizations: []
 main_result:
   name: mmm_yes_below_no_threshold
   paper_theorem: thm:mmm-main
+  implication_for_p_vs_np: "UGC + certified BHZ completeness floor c >= 229/250 + a polynomial zero-offset cubic realization mu(G_Psi) = lambda Viol(Psi) imply P = NP. Lean proves the graph semantics and the decision step; the complexity-theoretic conclusion, UGC, BHZ, the floor and the realization are outside Lean."
   statement: "Conditional implication: if the BHZ matching distribution has completeness at least 229/250 and soundness at most 0.95398 times completeness, and violated weight has a zero-offset realization with a fixed, effectively known positive rational scale as the minimum maximal matching number of a connected cubic graph, then the cubic 25/18 approximation distinguishes the BHZ promise. Under UGC these premises imply P = NP. Lean proves only the rational gap crossing and decision inequality."
-  lean_modules: [PNP.CitedResults]
+  lean_modules: [PNP.CitedResults, PNP.EdgeDomination, PNP.Violation, PNP.Realization]
+  cited_hypotheses: ["Unique Games Conjecture", "BHZ hardness theorem", "Cames van Batenburg bound 5n/12 + 1/2 for connected cubic graphs"]
+  open_conditions_not_from_references: ["certified BHZ completeness floor c >= 229/250", "violation-preserving cubic realization mu(G_Psi) = lambda Viol(Psi)"]
   cited_not_formalized: ["Cames van Batenburg cubic minimum-maximal-matching algorithm", "BHZ Unique-Games hardness distribution for MAX CSP over x-or-y and not-x", "certified BHZ completeness floor", "violation-preserving cubic realization", Unique Games Conjecture]
 
 modules:
+  - name: PNP.EdgeDomination
+    path: PNP/EdgeDomination.lean
+    status: formalized
+    notes: "Matchings, maximal matchings and edge-dominating sets of finite simple graphs; mu(G) equals the edge domination number; 3n <= 10 mu(G) on cubic graphs."
+  - name: PNP.Violation
+    path: PNP/Violation.lean
+    status: formalized
+    notes: "Weighted MAX CSP over {x or y, not x}; OPT, Viol = K - OPT as minimum violated weight; complement of the BHZ promise."
+  - name: PNP.Realization
+    path: PNP/Realization.lean
+    status: formalized
+    notes: "Ratio 25/18 + 5/(3n) from the cited bound, small graphs solved exactly, crossing for all c >= 229/250 and s <= 0.95398 c, and the decision step of the realization lemma. The cited bound is a hypothesis of references; the floor and the realization are conditions not from any reference."
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: formalized_arithmetic

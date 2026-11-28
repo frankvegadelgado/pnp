@@ -12,6 +12,8 @@ their optimum `OPT_w(Ψ)`, the minimum violated weight `Viol(Ψ) = K - OPT_w(Ψ)
 complement of the BHZ promise.
 -/
 
+set_option linter.unusedSectionVars false
+
 namespace PNP.Violation
 
 /-- The two clause types of `MAX CSP({x ∨ y, ¬x})`. -/
