@@ -1,4 +1,4 @@
-# P=NP conditional on UGC — formalization notes
+# Max-2SAT to Max-OrXor gadget — formalization notes
 
 ## Result
 
@@ -18,6 +18,17 @@ max_{a,b} score(x,y,z,a,b) = 2 + 1[x ∨ y ∨ z].
 The proof is a kernel-checked exhaustive Boolean calculation.  The companion
 lemmas `gadgetScore_le` and `exists_gadgetScore_eq` state the upper bound and
 its attainability separately.
+
+## Global ORXOR barrier
+
+For `P(x,y,z) = x OR (y XOR z)`, the accepting odd-parity inputs are `001`,
+`010`, `100`, and `111`.  Their uniform distribution has uniform one-bit
+marginals and uniform two-bit marginals, and all four inputs satisfy `P`.
+Lean checks the support implication in `PNP.Identity.oddParity_satisfies`.
+The UGC approximation-resistance criterion of [Austrin and Mossel](https://arxiv.org/abs/0802.2300) then gives the external conclusion that unrestricted Max-CSP(`P`) is hard to approximate above its random value `3/4`.
+
+Any algorithmic project above `3/4` must first state and use a narrower promise
+class on which this direct predicate-hardness result does not apply.
 
 ## Consequence for an instance construction
 
@@ -84,39 +95,19 @@ image of this particular reduction.  The repository does not yet formalize
 the list-level encoding that connects these arithmetic variables to an
 instance construction.
 
-## Conditional P=NP consequence
+## List-level score aggregation and decoder
 
-The reverse calculation requires a global ORXOR approximation, rather than an
-approximation only on this reduction image.  Let `O` be the source optimum,
-`A` the ORXOR value returned by such an algorithm, and `S` the value after
-decoding.  For distinct-variable two-clauses, `3m <= 4O`.  The following
-fully formalized arithmetic statement is
-`PNP.TwoSatDistinct.reverse_transfer_984_to_941`:
+`PNP.TwoSatDistinct.ListLevel` formalizes the aggregation layer over a list of
+five-value gadget evaluations.  Its theorem `decoder_bound` states that the
+value of arbitrary target choices is at most `2m` plus the score obtained by
+forgetting the fresh values.  Its theorem `completion_score` states that the
+canonical completion `b = u = v = false` reaches exactly this baseline plus
+the decoded source score.  `score_sandwich` packages both facts.
 
-```
-3m <= 4O
-123 (O + 2m) <= 125 A
-A <= S + 2m
------------------
-941 O <= 1000 S.
-```
-
-Thus a global `123/125 = 0.984` approximation for distinct-variable ORXOR
-would yield a `941/1000 = 0.941` approximation for the indicated MAX-2SAT
-class.  More generally, the decoded ratio is at least `(11 alpha - 8) / 3`;
-it exceeds the UGC MAX-2SAT threshold `beta_2SAT approximately 0.94016567`
-when `alpha > (8 + 3 beta_2SAT) / 11 approximately 0.98368155`.
-
-The complexity consequence is conditional on four external or unfinished
-components: the MAX-2SAT UGC-hardness theorem of [Brakensiek, Huang, and
-Zwick](https://arxiv.org/abs/2310.12911) applying to this distinct-variable
-source class; the claimed OpenAI proof of UGC in [The Unique Games
-Theorem](https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026)
-being correct; a polynomial-time list-level gadget construction and decoder;
-and a polynomial-time global `0.984` ORXOR approximation algorithm.  Under
-all four assumptions, the `0.941` approximation exceeds the cited UGC
-threshold, yielding `P = NP`.  Only the local Boolean identities and the
-displayed arithmetic are currently Lean-checked.
+This is a list-level semantic result.  It does not yet allocate target
+variable names, prove their freshness, or connect the semantic lists to the
+repository's finite-type definitions of `orOpt` and `oxOpt`; those are the
+remaining syntactic reduction obligations.
 
 ## Toolchain
 

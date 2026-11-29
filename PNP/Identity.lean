@@ -30,6 +30,16 @@ condition is required.
 
 namespace PNP.Identity
 
+/-- The Boolean predicate underlying one ORXOR clause. -/
+def orXorPredicate (x y z : Bool) : Bool := x || Bool.xor y z
+
+/-- Every odd-parity input is accepted by the ORXOR predicate.  The four
+odd-parity inputs give a balanced pairwise-independent distribution supported
+on satisfying inputs, used by the external UGC hardness criterion. -/
+theorem oddParity_satisfies (x y z : Bool)
+    (h : Bool.xor (Bool.xor x y) z = true) : orXorPredicate x y z = true := by
+  cases x <;> cases y <;> cases z <;> decide
+
 /-- Number of satisfied formulas in the two-auxiliary-variable clause gadget. -/
 def gadgetScore (x y z a b : Bool) : Nat :=
   Bool.toNat (x || Bool.xor (!y) a) +
@@ -98,15 +108,63 @@ theorem transfer_94_to_98 (m o a : Nat) (ho : o ≤ m) (ha : 47 * o ≤ 50 * a) 
     147 * (o + 2 * m) ≤ 150 * (a + 2 * m) := by
   omega
 
-/-- Arithmetic for the reverse approximation transfer.  Suppose `o` is the
-source optimum, `a` is the target value returned by a `123/125`-approximation,
-and `s` is the decoded source value.  The hypotheses respectively state the
-random-assignment bound for distinct two-clauses, the target approximation
-guarantee for `OPT_target = o + 2m`, and the decoding loss of at most `2m`.
-Then the decoded assignment is a `941/1000`-approximation for the source. -/
-theorem reverse_transfer_984_to_941 (m o a s : Nat) (ho : 3 * m ≤ 4 * o)
-    (ha : 123 * (o + 2 * m) ≤ 125 * a) (hdecode : a ≤ s + 2 * m) :
-    941 * o ≤ 1000 * s := by
-  omega
-
 end PNP.TwoSatDistinct
+
+namespace PNP.TwoSatDistinct.ListLevel
+
+/-! ### List-level score aggregation and decoding
+
+`Evaluation` packages the five Boolean values seen by one copy of the gadget.
+The source values are `x` and `y`; the remaining fields are the fresh target
+values.  This separates the list-level numerical argument from the later
+syntactic task of allocating fresh variable names. -/
+
+structure Evaluation where
+  x : Bool
+  y : Bool
+  b : Bool
+  u : Bool
+  v : Bool
+
+def sourceValue (e : Evaluation) : Nat := Bool.toNat (e.x || e.y)
+
+def targetValue (e : Evaluation) : Nat := gadgetScore e.x e.y e.b e.u e.v
+
+def sourceScore (es : List Evaluation) : Nat := (es.map sourceValue).sum
+
+def targetScore (es : List Evaluation) : Nat := (es.map targetValue).sum
+
+/-- Forget the fresh values.  This is the value-level decoder. -/
+def decode (es : List Evaluation) : List Evaluation :=
+  es.map fun e => { x := e.x, y := e.y, b := false, u := false, v := false }
+
+/-- No target assignment can beat the decoded source value by more than two
+per source clause. -/
+theorem decoder_bound (es : List Evaluation) :
+    targetScore es ≤ 2 * es.length + sourceScore (decode es) := by
+  induction es with
+  | nil => simp [targetScore, sourceScore, decode]
+  | cons e es ih =>
+    have hlocal := gadgetScore_le e.x e.y e.b e.u e.v
+    simp [targetScore, sourceScore, decode] at ih ⊢
+    omega
+
+/-- Completing every gadget by `b = u = v = false` realizes its two-clause
+baseline plus precisely the decoded source score. -/
+theorem completion_score (es : List Evaluation) :
+    targetScore (decode es) = 2 * es.length + sourceScore (decode es) := by
+  induction es with
+  | nil => simp [targetScore, sourceScore, decode]
+  | cons e es ih =>
+    have hlocal : gadgetScore e.x e.y false false false = 2 + Bool.toNat (e.x || e.y) := by
+      cases e.x <;> cases e.y <;> decide
+    simp [targetScore, sourceScore, decode] at ih ⊢
+    omega
+
+/-- The two list-level bounds used by the OPT and approximation arguments. -/
+theorem score_sandwich (es : List Evaluation) :
+    targetScore (decode es) = 2 * es.length + sourceScore (decode es) ∧
+      targetScore es ≤ 2 * es.length + sourceScore (decode es) :=
+  ⟨completion_score es, decoder_bound es⟩
+
+end PNP.TwoSatDistinct.ListLevel
