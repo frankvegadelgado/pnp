@@ -2,8 +2,8 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.cutSize_eq_degSum",
-    "PNP.Public.lagrangian_half"
+    "PNP.Public.three_mul_le_oxOpt",
+    "PNP.Public.decide_promise"
   ],
   "definition_names": [],
   "permitted_axioms": [

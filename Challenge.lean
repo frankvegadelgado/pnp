@@ -2,205 +2,302 @@ module
 
 public import Mathlib
 
-@[expose] public section
+public section
+
+/-!
+# Max-E3-SAT and Max-OrXor: counting lemmas and the decision step
+
+A literal is a pair `(v, b)` and is true under `σ` when `σ v = b`.  A clause is a triple of
+literals.  `orSat` is the clause `ℓx ∨ ℓy ∨ ℓz` and `oxSat` is the clause `ℓx ∨ (ℓy ⊕ ℓz)`.
+Instances are lists (multisets) of clauses; `orOpt` and `oxOpt` are the maximum numbers of
+satisfied clauses.
+
+The identity `Identity φ ψ` (`3 OPT_3SAT(φ) = 3 OPT_OrXor(ψ) + 2 m`) is the author's
+hypothesis; it is never proved here.  This file proves everything that follows from it.
+Standalone copy of `PNP.OrXor` (imports only Mathlib) used by the comparator.
+-/
 
 set_option linter.unusedSectionVars false
-set_option linter.unusedVariables false
 
 namespace PNP.Public
 
-variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
 
-/-- A finite set of vertices is independent when no two of its vertices are adjacent. -/
-def Indep (S : Finset V) : Prop :=
-  ∀ ⦃u⦄, u ∈ S → ∀ ⦃v⦄, v ∈ S → ¬ G.Adj u v
+abbrev Clause (V : Type*) := (V × Bool) × (V × Bool) × (V × Bool)
 
-/-- The sum of the degrees of the vertices of `S`. -/
-def degSum (S : Finset V) : ℕ := ∑ v ∈ S, G.degree v
+def litEval (l : V × Bool) (σ : V → Bool) : Bool := decide (σ l.1 = l.2)
 
-/-- The number of edges with exactly one endpoint in `S`, each edge counted once through its
-endpoint in `S`. -/
-def cutSize (S : Finset V) : ℕ :=
-  (Finset.univ.filter fun p : V × V => p.1 ∈ S ∧ p.2 ∉ S ∧ G.Adj p.1 p.2).card
+def orSat (c : Clause V) (σ : V → Bool) : Bool :=
+  litEval c.1 σ || litEval c.2.1 σ || litEval c.2.2 σ
 
-/-- A subset of an independent set is independent. -/
-theorem Indep.subset {S T : Finset V} (h : Indep G S) (hT : T ⊆ S) : Indep G T :=
-  fun ⦃_u⦄ hu ⦃_v⦄ hv => h (hT hu) (hT hv)
+def oxSat (c : Clause V) (σ : V → Bool) : Bool :=
+  litEval c.1 σ || Bool.xor (litEval c.2.1 σ) (litEval c.2.2 σ)
 
-/-- For an independent set, the cut equals the sum of the degrees. -/
-theorem cutSize_eq_degSum {S : Finset V} (hS : Indep G S) :
-    cutSize G S = degSum G S := by
-  classical
-  have key : ∀ a : V,
-      (Finset.univ.filter fun b : V => a ∈ S ∧ b ∉ S ∧ G.Adj a b).card
-        = if a ∈ S then G.degree a else 0 := by
-    intro a
-    by_cases ha : a ∈ S
-    · rw [show (if a ∈ S then G.degree a else 0) = G.degree a from by simp [ha], ← SimpleGraph.card_neighborFinset_eq_degree]
-      congr 1
-      ext b
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, SimpleGraph.mem_neighborFinset]
-      constructor
-      · rintro ⟨_, _, h⟩
-        exact h
-      · intro h
-        exact ⟨ha, fun hb => hS ha hb h, h⟩
-    · rw [show (if a ∈ S then G.degree a else 0) = 0 from by simp [ha]]
-      apply Finset.card_eq_zero.mpr
-      apply Finset.filter_eq_empty_iff.mpr
-      intro b _ h
-      exact ha h.1
-  have h2 : cutSize G S
-      = ∑ a : V, (Finset.univ.filter fun b : V => a ∈ S ∧ b ∉ S ∧ G.Adj a b).card := by
-    unfold cutSize
-    rw [Finset.card_filter, Fintype.sum_prod_type]
-    refine Finset.sum_congr rfl (fun a _ => ?_)
-    simp only [Finset.card_filter]
-  rw [h2]
-  simp_rw [key]
-  unfold degSum
-  rw [Finset.sum_ite_mem, Finset.univ_inter]
+/-- The three literals are on three distinct variables. -/
+def Distinct (c : Clause V) : Prop :=
+  c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1
 
-/-- Averaging: a `t`-subset of `S` of largest total weight carries at least the fraction
-`t / |S|` of the weight of `S`. -/
-theorem exists_top_subset (d : V → ℕ) (S : Finset V) (t : ℕ) (ht : t ≤ S.card) :
-    ∃ T ⊆ S, T.card = t ∧
-      (∀ T' : Finset V, T' ⊆ S → T'.card = t → ∑ v ∈ T', d v ≤ ∑ v ∈ T, d v) ∧
-      t * ∑ v ∈ S, d v ≤ S.card * ∑ v ∈ T, d v := by
-  classical
-  have hne : (S.powersetCard t).Nonempty := Finset.powersetCard_nonempty.mpr ht
-  obtain ⟨T, hT, hmax⟩ :=
-    Finset.exists_max_image (S.powersetCard t) (fun T => ∑ v ∈ T, d v) hne
-  rw [Finset.mem_powersetCard] at hT
-  obtain ⟨hTS, hTc⟩ := hT
-  refine ⟨T, hTS, hTc, ?_, ?_⟩
-  · intro T' hT'S hT'c
-    exact hmax T' (Finset.mem_powersetCard.mpr ⟨hT'S, hT'c⟩)
-  have hex : ∀ u ∈ T, ∀ v ∈ S \ T, d v ≤ d u := by
-    intro u hu v hv
-    by_contra hlt
-    push Not at hlt
-    rw [Finset.mem_sdiff] at hv
-    have hvT : v ∉ T.erase u := fun h => hv.2 (Finset.mem_of_mem_erase h)
-    have hmem : insert v (T.erase u) ∈ S.powersetCard t := by
-      rw [Finset.mem_powersetCard]
-      constructor
-      · intro x hx
-        rcases Finset.mem_insert.mp hx with h | h
-        · rw [h]
-          exact hv.1
-        · exact hTS (Finset.mem_of_mem_erase h)
-      · rw [Finset.card_insert_of_notMem hvT, Finset.card_erase_of_mem hu]
-        have : 1 ≤ T.card := Finset.card_pos.mpr ⟨u, hu⟩
-        omega
-    have h1 : ∑ x ∈ insert v (T.erase u), d x ≤ ∑ x ∈ T, d x := hmax _ hmem
-    rw [Finset.sum_insert hvT] at h1
-    have h2 := Finset.add_sum_erase T d hu
+def orCount (φ : List (Clause V)) (σ : V → Bool) : ℕ := φ.countP (fun c => orSat c σ)
+
+def oxCount (ψ : List (Clause V)) (σ : V → Bool) : ℕ := ψ.countP (fun c => oxSat c σ)
+
+def orOpt (φ : List (Clause V)) : ℕ := Finset.univ.sup (orCount φ)
+
+def oxOpt (ψ : List (Clause V)) : ℕ := Finset.univ.sup (oxCount ψ)
+
+/-- The hypothesis (H) of the author, in the integral form `3 OPT₃ = 3 OPT_OX + 2 m`. -/
+def Identity (φ : List (Clause V)) (ψ : List (Clause W)) : Prop :=
+  3 * orOpt φ = 3 * oxOpt ψ + 2 * φ.length
+
+def Yes (φ : List (Clause V)) : Prop := orOpt φ = φ.length
+
+def No (φ : List (Clause V)) : Prop := 0 < φ.length ∧ 48 * orOpt φ ≤ 43 * φ.length
+
+def rep3 (φ : List (Clause V)) : List (Clause V) := φ ++ φ ++ φ
+
+/-! ### Flipping one variable -/
+
+def flipVar (v : V) (σ : V → Bool) : V → Bool := Function.update σ v (!σ v)
+
+theorem flipVar_self (v : V) (σ : V → Bool) : flipVar v σ v = !σ v := by
+  simp [flipVar]
+
+theorem flipVar_ne {v w : V} (h : w ≠ v) (σ : V → Bool) : flipVar v σ w = σ w := by
+  simp [flipVar, h]
+
+theorem flipVar_flipVar (v : V) (σ : V → Bool) : flipVar v (flipVar v σ) = σ := by
+  funext w
+  by_cases h : w = v
+  · subst h
+    rw [flipVar_self, flipVar_self, Bool.not_not]
+  · rw [flipVar_ne h, flipVar_ne h]
+
+theorem litEval_flip_same (l : V × Bool) (σ : V → Bool) :
+    litEval l (flipVar l.1 σ) = !litEval l σ := by
+  unfold litEval
+  rw [flipVar_self]
+  generalize σ l.1 = b
+  generalize l.2 = p
+  revert b p
+  decide
+
+theorem litEval_flip_ne (l : V × Bool) {v : V} (h : l.1 ≠ v) (σ : V → Bool) :
+    litEval l (flipVar v σ) = litEval l σ := by
+  unfold litEval
+  rw [flipVar_ne h]
+
+/-! ### The pair (first literal, parity of the other two) -/
+
+def proj (c : Clause V) (σ : V → Bool) : Bool × Bool :=
+  (litEval c.1 σ, Bool.xor (litEval c.2.1 σ) (litEval c.2.2 σ))
+
+def fiber (c : Clause V) (p : Bool × Bool) : Finset (V → Bool) :=
+  Finset.univ.filter (fun σ => proj c σ = p)
+
+theorem proj_flip_fst (c : Clause V) (hd : Distinct c) (σ : V → Bool) :
+    proj c (flipVar c.1.1 σ) = (!(proj c σ).1, (proj c σ).2) := by
+  obtain ⟨h1, h2, h3⟩ := hd
+  unfold proj
+  rw [litEval_flip_same c.1, litEval_flip_ne c.2.1 h1.symm, litEval_flip_ne c.2.2 h2.symm]
+
+theorem proj_flip_snd (c : Clause V) (hd : Distinct c) (σ : V → Bool) :
+    proj c (flipVar c.2.1.1 σ) = ((proj c σ).1, !(proj c σ).2) := by
+  obtain ⟨h1, h2, h3⟩ := hd
+  unfold proj
+  rw [litEval_flip_ne c.1 h1, litEval_flip_same c.2.1, litEval_flip_ne c.2.2 h3.symm]
+  generalize litEval c.1 σ = a
+  generalize litEval c.2.1 σ = b
+  generalize litEval c.2.2 σ = d
+  revert a b d
+  decide
+
+theorem card_fiber_of_flip (c : Clause V) (v : V) (g : Bool × Bool → Bool × Bool)
+    (hg : ∀ σ, proj c (flipVar v σ) = g (proj c σ)) (hgg : ∀ p, g (g p) = p)
+    (p : Bool × Bool) : (fiber c p).card = (fiber c (g p)).card := by
+  apply Finset.card_nbij' (flipVar v) (flipVar v)
+  · intro σ hσ
+    simp only [fiber, Finset.coe_filter, Finset.mem_univ, true_and,
+      Set.mem_ofPred_eq] at hσ ⊢
+    rw [hg, hσ]
+  · intro σ hσ
+    simp only [fiber, Finset.coe_filter, Finset.mem_univ, true_and,
+      Set.mem_ofPred_eq] at hσ ⊢
+    rw [hg, hσ, hgg]
+  · intro σ _
+    exact flipVar_flipVar v σ
+  · intro σ _
+    exact flipVar_flipVar v σ
+
+theorem card_fiber_fst (c : Clause V) (hd : Distinct c) (p : Bool × Bool) :
+    (fiber c p).card = (fiber c (!p.1, p.2)).card :=
+  card_fiber_of_flip c c.1.1 (fun p => (!p.1, p.2)) (proj_flip_fst c hd)
+    (fun p => by obtain ⟨a, b⟩ := p; simp) p
+
+theorem card_fiber_snd (c : Clause V) (hd : Distinct c) (p : Bool × Bool) :
+    (fiber c p).card = (fiber c (p.1, !p.2)).card :=
+  card_fiber_of_flip c c.2.1.1 (fun p => (p.1, !p.2)) (proj_flip_snd c hd)
+    (fun p => by obtain ⟨a, b⟩ := p; simp) p
+
+theorem card_univ_eq (c : Clause V) (hd : Distinct c) :
+    Fintype.card (V → Bool) = 4 * (fiber c (false, false)).card := by
+  have key : Fintype.card (V → Bool) = ∑ p : Bool × Bool, (fiber c p).card := by
+    rw [← Finset.card_univ]
+    exact Finset.card_eq_sum_card_fiberwise (f := proj c) (by intro x _; simp)
+  have a1 : (fiber c (false, false)).card = (fiber c (true, false)).card :=
+    card_fiber_fst c hd (false, false)
+  have a2 : (fiber c (false, false)).card = (fiber c (false, true)).card :=
+    card_fiber_snd c hd (false, false)
+  have a3 : (fiber c (false, true)).card = (fiber c (true, true)).card :=
+    card_fiber_fst c hd (false, true)
+  rw [key]
+  simp only [Fintype.sum_prod_type, Fintype.sum_bool]
+  omega
+
+/-! ### Each clause is satisfied by at least three quarters of all assignments -/
+
+def satSet (c : Clause V) : Finset (V → Bool) :=
+  Finset.univ.filter (fun σ => oxSat c σ = true)
+
+theorem oxSat_iff (c : Clause V) (σ : V → Bool) :
+    oxSat c σ = true ↔ ¬ proj c σ = (false, false) := by
+  unfold oxSat proj
+  generalize litEval c.1 σ = a
+  generalize Bool.xor (litEval c.2.1 σ) (litEval c.2.2 σ) = x
+  revert a x
+  decide
+
+theorem three_le (c : Clause V) (hd : Distinct c) :
+    3 * Fintype.card (V → Bool) ≤ 4 * (satSet c).card := by
+  have h1 : (satSet c).card + (Finset.univ.filter (fun σ => ¬ oxSat c σ = true)).card
+      = Fintype.card (V → Bool) := by
+    rw [← Finset.card_univ]
+    first
+      | exact Finset.filter_card_add_filter_neg_card_eq_card _
+      | exact Finset.card_filter_add_card_filter_not _
+  have h2 : (Finset.univ.filter (fun σ => ¬ oxSat c σ = true)).card
+      = (fiber c (false, false)).card := by
+    congr 1
+    ext σ
+    simp [fiber, oxSat_iff]
+  have h3 := card_univ_eq c hd
+  omega
+
+theorem sum_ind (c : Clause V) :
+    ∑ σ : V → Bool, (if oxSat c σ = true then 1 else 0) = (satSet c).card := by
+  unfold satSet
+  rw [Finset.card_filter]
+
+theorem avg_aux : ∀ (ψ : List (Clause V)), (∀ c ∈ ψ, Distinct c) →
+    3 * ψ.length * Fintype.card (V → Bool) ≤ 4 * ∑ σ : V → Bool, oxCount ψ σ := by
+  intro ψ
+  induction ψ with
+  | nil => intro _; simp
+  | cons c ψ ih =>
+    intro h
+    have hc := three_le c (h c (by simp))
+    have ih' := ih (fun d hd => h d (by simp [hd]))
+    have hone : ∀ σ, oxCount (c :: ψ) σ
+        = oxCount ψ σ + (if oxSat c σ = true then 1 else 0) := by
+      intro σ
+      simp [oxCount, List.countP_cons]
+    have hsum : ∑ σ : V → Bool, oxCount (c :: ψ) σ
+        = ∑ σ : V → Bool, oxCount ψ σ + (satSet c).card := by
+      simp only [hone, Finset.sum_add_distrib, sum_ind]
+    rw [hsum, List.length_cons]
+    nlinarith [ih', hc]
+
+theorem exists_three_quarters (ψ : List (Clause V)) (h : ∀ c ∈ ψ, Distinct c) :
+    ∃ σ : V → Bool, 3 * ψ.length ≤ 4 * oxCount ψ σ := by
+  by_contra hne0
+  have hne : ∀ σ : V → Bool, 4 * oxCount ψ σ < 3 * ψ.length :=
+    fun σ => by
+      by_contra hh
+      exact hne0 ⟨σ, not_lt.mp hh⟩
+  have hlt : ∑ σ : V → Bool, 4 * oxCount ψ σ < ∑ σ : V → Bool, 3 * ψ.length :=
+    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun σ _ => hne σ)
+  rw [← Finset.mul_sum, Finset.sum_const, Finset.card_univ, smul_eq_mul] at hlt
+  have := avg_aux ψ h
+  nlinarith [this, hlt]
+
+/-- Averaging: `OPT_OX(ψ) ≥ (3/4) m_ψ`. -/
+theorem three_mul_le_oxOpt (ψ : List (Clause V)) (h : ∀ c ∈ ψ, Distinct c) :
+    3 * ψ.length ≤ 4 * oxOpt ψ := by
+  obtain ⟨σ, hσ⟩ := exists_three_quarters ψ h
+  have := Finset.le_sup (f := oxCount ψ) (Finset.mem_univ σ)
+  unfold oxOpt
+  omega
+
+theorem oxOpt_le_length (ψ : List (Clause V)) : oxOpt ψ ≤ ψ.length := by
+  unfold oxOpt
+  apply Finset.sup_le
+  intro σ _
+  unfold oxCount
+  apply List.countP_le_length
+
+/-! ### Replication -/
+
+theorem orCount_rep3 (φ : List (Clause V)) (σ : V → Bool) :
+    orCount (rep3 φ) σ = 3 * orCount φ σ := by
+  unfold orCount rep3
+  rw [List.countP_append, List.countP_append]
+  omega
+
+theorem length_rep3 (φ : List (Clause V)) : (rep3 φ).length = 3 * φ.length := by
+  unfold rep3
+  rw [List.length_append, List.length_append]
+  omega
+
+theorem dvd_length_rep3 (φ : List (Clause V)) : 3 ∣ (rep3 φ).length :=
+  ⟨φ.length, length_rep3 φ⟩
+
+theorem orOpt_rep3 (φ : List (Clause V)) : orOpt (rep3 φ) = 3 * orOpt φ := by
+  apply le_antisymm
+  · unfold orOpt
+    apply Finset.sup_le
+    intro σ _
+    rw [orCount_rep3]
+    have := Finset.le_sup (f := orCount φ) (Finset.mem_univ σ)
     omega
-  have hcard : (S \ T).card + T.card = S.card := Finset.card_sdiff_add_card_eq_card hTS
-  have hsum : ∑ v ∈ S \ T, d v + ∑ v ∈ T, d v = ∑ v ∈ S, d v := Finset.sum_sdiff hTS
-  have hbound : T.card * ∑ v ∈ S \ T, d v ≤ (S \ T).card * ∑ v ∈ T, d v := by
-    calc T.card * ∑ v ∈ S \ T, d v = ∑ _u ∈ T, ∑ v ∈ S \ T, d v := by
-          rw [Finset.sum_const, smul_eq_mul]
-      _ ≤ ∑ u ∈ T, ∑ _v ∈ S \ T, d u := by
-          apply Finset.sum_le_sum
-          intro u hu
-          apply Finset.sum_le_sum
-          intro v hv
-          exact hex u hu v hv
-      _ = (S \ T).card * ∑ u ∈ T, d u := by
-          rw [Finset.mul_sum]
-          apply Finset.sum_congr rfl
-          intro u _
-          rw [Finset.sum_const, smul_eq_mul]
-  rw [hTc] at hbound
-  rw [← hsum, ← hcard, hTc]
-  nlinarith [hbound]
+  · obtain ⟨σ, _, hσ⟩ := Finset.exists_mem_eq_sup (Finset.univ : Finset (V → Bool))
+      Finset.univ_nonempty (orCount φ)
+    have h1 := Finset.le_sup (f := orCount (rep3 φ)) (Finset.mem_univ σ)
+    have h2 := orCount_rep3 φ σ
+    unfold orOpt
+    omega
 
-/-- The rational inequality behind the rounding.  `a ≤ t ≤ b` are the sizes of the two
-Lagrangian optima `A`, `B` and of the comparison set; `cA`, `cB`, `cs`, `cp` are the cuts of
-`A`, `B`, the comparison set and the best `t`-subset of `B`. -/
-theorem core_half (a b t μ cs cA cB cp : ℚ) (hμ : 0 < μ) (hcA : 0 ≤ cA) (_hcp : 0 ≤ cp)
-    (hat : a ≤ t) (htb : t ≤ b) (ha0 : 0 ≤ a)
-    (h1 : μ * cs - t ≤ μ * cA - a) (h2 : μ * cs - t ≤ μ * cB - b)
-    (hp : t * cB ≤ b * cp) :
-    cs ≤ 2 * cA ∨ cs ≤ 2 * cp := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨hA, hP⟩ := hcon
-  have hcs : 0 < cs := by linarith
-  rcases eq_or_lt_of_le hat with hEq | hlt
-  · have h3 : μ * cs ≤ μ * cA := by linarith
-    have h4 := le_of_mul_le_mul_left h3 hμ
-    linarith
-  · have ht0 : 0 < t := lt_of_le_of_lt ha0 hlt
-    have hb0 : 0 < b := lt_of_lt_of_le ht0 htb
-    have h3 : cs * (b - a) ≤ (b - t) * cA + (t - a) * cB := by
-      have e1 := mul_le_mul_of_nonneg_left h1 (sub_nonneg.2 htb)
-      have e2 := mul_le_mul_of_nonneg_left h2 (sub_nonneg.2 hat)
-      have e3 : μ * (cs * (b - a)) ≤ μ * ((b - t) * cA + (t - a) * cB) := by
-        nlinarith [e1, e2]
-      exact le_of_mul_le_mul_left e3 hμ
-    have h4 : t * (cs * (b - a)) ≤ t * ((b - t) * cA) + (t - a) * (b * cp) := by
-      have e1 := mul_le_mul_of_nonneg_left h3 ht0.le
-      have e2 : (t - a) * (t * cB) ≤ (t - a) * (b * cp) :=
-        mul_le_mul_of_nonneg_left hp (sub_nonneg.2 hat)
-      nlinarith [e1, e2]
-    have h6 : 2 * (t * ((b - t) * cA)) ≤ (t * (b - t)) * cs := by
-      have e : 0 ≤ (t * (b - t)) * (cs - 2 * cA) :=
-        mul_nonneg (mul_nonneg ht0.le (sub_nonneg.2 htb)) (sub_nonneg.2 hA.le)
-      nlinarith [e]
-    have h7 : 2 * ((t - a) * (b * cp)) ≤ ((t - a) * b) * cs := by
-      have e : 0 ≤ ((t - a) * b) * (cs - 2 * cp) :=
-        mul_nonneg (mul_nonneg (sub_nonneg.2 hat) hb0.le) (sub_nonneg.2 hP.le)
-      nlinarith [e]
-    have hpos : 0 < t * (t - a) := mul_pos ht0 (sub_pos.2 hlt)
-    have hab : a * t ≤ a * b := mul_le_mul_of_nonneg_left htb ha0
-    have h8 : cs * (t * (t - a)) ≤ 0 := by
-      nlinarith [h4, h6, h7, mul_nonneg hcs.le (sub_nonneg.2 hab)]
-    have h9 := mul_pos hcs hpos
-    linarith
+theorem yes_rep3 {φ : List (Clause V)} (h : Yes φ) : Yes (rep3 φ) := by
+  unfold Yes at *
+  rw [orOpt_rep3, length_rep3, h]
 
-/-- Lagrangian rounding.  If `A` and `B` both maximize `μ · degSum - card` over the
-independent sets and `|A| ≤ |S*| ≤ |B|`, then some independent set of size at most `|S*|`
-has at least half the cut of `S*`: either `A`, or a `|S*|`-subset of `B`. -/
-theorem lagrangian_half (μ : ℚ) (hμ : 0 < μ) {A B Ss : Finset V}
-    (hA : Indep G A) (hB : Indep G B) (hS : Indep G Ss)
-    (hAopt : ∀ S : Finset V, Indep G S →
-      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G A : ℚ) - (A.card : ℚ))
-    (hBopt : ∀ S : Finset V, Indep G S →
-      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G B : ℚ) - (B.card : ℚ))
-    (hAt : A.card ≤ Ss.card) (htB : Ss.card ≤ B.card) :
-    ∃ S : Finset V, Indep G S ∧ S.card ≤ Ss.card ∧ cutSize G Ss ≤ 2 * cutSize G S ∧
-      (S = A ∨ (S ⊆ B ∧ S.card = Ss.card ∧
-        ∀ T' : Finset V, T' ⊆ B → T'.card = Ss.card → degSum G T' ≤ degSum G S)) := by
-  obtain ⟨T, hTB, hTc, hTmax, hT3⟩ := exists_top_subset (fun v => G.degree v) B Ss.card htB
-  have hTi : Indep G T := Indep.subset G hB hTB
-  have hT3' : Ss.card * degSum G B ≤ B.card * degSum G T := hT3
-  have hcore := core_half (A.card : ℚ) (B.card : ℚ) (Ss.card : ℚ) μ (degSum G Ss : ℚ)
-    (degSum G A : ℚ) (degSum G B : ℚ) (degSum G T : ℚ) hμ (by positivity) (by positivity)
-    (by exact_mod_cast hAt) (by exact_mod_cast htB) (by positivity)
-    (hAopt Ss hS) (hBopt Ss hS) (by exact_mod_cast hT3')
-  rcases hcore with h | h
-  · refine ⟨A, hA, hAt, ?_, Or.inl rfl⟩
-    rw [cutSize_eq_degSum G hS, cutSize_eq_degSum G hA]
-    exact_mod_cast h
-  · refine ⟨T, hTi, hTc.le, ?_, Or.inr ⟨hTB, hTc, fun T' h1 h2 => hTmax T' h1 h2⟩⟩
-    rw [cutSize_eq_degSum G hS, cutSize_eq_degSum G hTi]
-    exact_mod_cast h
+theorem no_rep3 {φ : List (Clause V)} (h : No φ) : No (rep3 φ) := by
+  obtain ⟨h0, h1⟩ := h
+  unfold No
+  rw [orOpt_rep3, length_rep3]
+  constructor <;> omega
 
-/-- Minimum-size formulation: if an independent set of size `τ` has cut at least `k`, and
-`A`, `B` are Lagrangian optima with `|A| ≤ τ ≤ |B|`, then some independent set of size at
-most `τ` has `2 · cut ≥ k`. -/
-theorem half_cover (μ : ℚ) (hμ : 0 < μ) {A B Ss : Finset V} (k : ℕ)
-    (hA : Indep G A) (hB : Indep G B) (hS : Indep G Ss)
-    (hAopt : ∀ S : Finset V, Indep G S →
-      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G A : ℚ) - (A.card : ℚ))
-    (hBopt : ∀ S : Finset V, Indep G S →
-      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G B : ℚ) - (B.card : ℚ))
-    (hAt : A.card ≤ Ss.card) (htB : Ss.card ≤ B.card) (hk : k ≤ cutSize G Ss) :
-    ∃ S : Finset V, Indep G S ∧ S.card ≤ Ss.card ∧ k ≤ 2 * cutSize G S := by
-  obtain ⟨S, hSi, hSc, hSk, _⟩ := lagrangian_half G μ hμ hA hB hS hAopt hBopt hAt htB
-  exact ⟨S, hSi, hSc, le_trans hk hSk⟩
+/-! ### The decision step -/
+
+/-- Under the identity, the test `m ≤ 3 m_ψ` separates the YES and NO cases. -/
+theorem separates (φ : List (Clause V)) (ψ : List (Clause W)) (hid : Identity φ ψ)
+    (hψ : ∀ c ∈ ψ, Distinct c) :
+    (Yes φ → φ.length ≤ 3 * ψ.length) ∧ (No φ → ¬ φ.length ≤ 3 * ψ.length) := by
+  have hlow := three_mul_le_oxOpt ψ hψ
+  have hup := oxOpt_le_length ψ
+  unfold Identity at hid
+  constructor
+  · intro hy
+    unfold Yes at hy
+    omega
+  · intro hn
+    obtain ⟨h0, h1⟩ := hn
+    omega
+
+/-- Main statement: for every `φ`, a constructed `ψ` satisfying the identity for the
+replicated instance `rep3 φ` (whose length is divisible by 3) decides the promise. -/
+theorem decide_promise (φ : List (Clause V)) (ψ : List (Clause W))
+    (hid : Identity (rep3 φ) ψ) (hψ : ∀ c ∈ ψ, Distinct c) :
+    (Yes φ → (rep3 φ).length ≤ 3 * ψ.length) ∧ (No φ → ¬ (rep3 φ).length ≤ 3 * ψ.length) :=
+  ⟨fun h => (separates (rep3 φ) ψ hid hψ).1 (yes_rep3 h),
+   fun h => (separates (rep3 φ) ψ hid hψ).2 (no_rep3 h)⟩
 
 end PNP.Public

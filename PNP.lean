@@ -1,5 +1,5 @@
 module
 
 public import PNP.CitedResults
-public import PNP.BipartiteCover
-public import PNP.Algorithm
+public import PNP.OrXor
+public import PNP.Identity

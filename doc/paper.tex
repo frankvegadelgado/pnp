@@ -2,158 +2,113 @@
 \IfFileExists{lmodern.sty}{\usepackage[T1]{fontenc}\usepackage{lmodern}}{}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage[hidelinks]{hyperref}
-\AtBeginEnvironment{thebibliography}{\footnotesize}
-\setlength{\emergencystretch}{1.5em}
-\IfFileExists{geometry.sty}{\usepackage[letterpaper,left=0.75in,right=0.75in,top=0.7in,bottom=0.8in]{geometry}}{\setlength{\textwidth}{7in}\setlength{\textheight}{9.4in}\setlength{\oddsidemargin}{-0.25in}\setlength{\evensidemargin}{-0.25in}\setlength{\topmargin}{-0.5in}}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
-\newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{remark}[theorem]{Remark}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\Mthree}{\mathrm{3SAT}}
+\newcommand{\Mtwo}{\mathrm{2SAT}}
+\newcommand{\MOX}{\mathrm{ORXOR}}
 
-\title[A 2-approximation for budgeted independent edge coverage]{A $2$-approximation for budgeted independent edge coverage in bipartite graphs}
+\title[Max-SAT to Max-OrXor gadgets]{Max-SAT to Max-OrXor clause gadgets}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
-\date{November 28, 2026}
-\subjclass[2020]{68W25, 05C85, 90C27}
-\keywords{bipartite graph; independent set; maximum cut; Lagrangian relaxation; approximation algorithm; Lean 4}
+\date{November 29, 2026}
+\subjclass[2020]{68Q17, 68Q25}
+\keywords{Max-3SAT; Max-OrXor; reduction; Lean 4}
 
 \begin{document}
-
 \begin{abstract}
-Let $G$ be a bipartite graph and let $S$ be an independent set of vertices.  Coloring the vertices of $S$ with $1$ and all other vertices with $0$ cuts exactly the edges incident to $S$, and their number is the sum of the degrees of the vertices of $S$.  For an integer $t$ we give a polynomial-time algorithm that returns an independent set $S$ with $|S|\le t$ whose cut is at least half of the maximum cut over all independent sets of size at most $t$.  Consequently, for every $k$ for which some independent set cuts at least $k$ edges, the algorithm returns an independent set $S$ with $|S|\le\mathrm{OPT}(k)$ and cut at least $k/2$, where $\mathrm{OPT}(k)$ is the minimum size of an independent set cutting at least $k$ edges.  This guarantee is bicriteria: the size bound is exact and the cut requirement is met up to the factor $1/2$.  The algorithm computes maximum-weight independent sets for the Lagrangian weights $\mu\deg(v)-1$ by minimum cuts, for the polynomially many parameters $\mu=p/q$ with $1\le p\le n$ and $1\le q\le 2m$, and rounds a pair of optima that bracket the optimal size.  Lean~4 checks the identity between the cut and the degree sum, the averaging lemma, the rounding lemma, the bracketing lemma, the tie-breaking weights, and the correctness of the enumeration of candidate sets.
+We record exact local Max-OrXor gadgets for Max-3SAT and Max-2SAT clauses.  A Lean~4 development verifies their finite truth-table identities.  The Max-2SAT gadget permits repeated variable occurrences and is kept separate from distinct-variable averaging statements.  The scope of this note is these local identities and their additive instance-level interpretations.
 \end{abstract}
-
 \maketitle
 
-\section{The problem and the result}\label{sec:problem}
+\section{The gadget}
 
-Let $G=(V,E)$ be a finite simple graph with $n=|V|$ and $m=|E|$, and let $\deg(v)$ denote the degree of $v$.  A set $S\subseteq V$ is independent if no edge has both endpoints in $S$.  For $S\subseteq V$ put $c(S)=\sum_{v\in S}\deg(v)$, and let $\operatorname{cut}(S)$ be the number of edges with exactly one endpoint in $S$.  A coloring $x\colon V\to\{0,1\}$ with $S=x^{-1}(1)$ cuts exactly the edges counted by $\operatorname{cut}(S)$; requiring $S$ to be independent forbids edges whose two endpoints both have color $1$, while edges whose two endpoints both have color $0$ are allowed.  For an integer $t\ge0$ let
+Let $x,y,z$ be the truth values of the three literals in a Max-3SAT clause, and let $a,b$ be fresh Boolean variables.  Form the three Max-OrXor formulas
+\begin{align*}
+ G_1&=x\vee(\neg y\oplus a),\\
+ G_2&=y\vee(a\oplus b),\\
+ G_3&=z\vee(\neg y\oplus b).
+\end{align*}
+Let $g(x,y,z,a,b)$ be the number of these formulas that are true.
+
+\begin{theorem}\label{thm:gadget}
+For every $x,y,z\in\{0,1\}$,
 \[
- \mathrm{OPT}_t(G)=\max\{\operatorname{cut}(S): S\subseteq V\ \hbox{independent},\ |S|\le t\}.
+ \max_{a,b\in\{0,1\}}g(x,y,z,a,b)
+ =2+\mathbf{1}[x\vee y\vee z].
 \]
-
-\begin{lemma}[Cut identity]\label{lem:cut}
-If $S$ is independent, then $\operatorname{cut}(S)=c(S)$.
-\end{lemma}
-
-\begin{proof}
-Every edge with an endpoint in $S$ has its other endpoint outside $S$, because $S$ is independent, so it has exactly one endpoint in $S$ and is counted once in $c(S)$.  Every edge counted by $\operatorname{cut}(S)$ has an endpoint in $S$.
-\end{proof}
-
-\begin{theorem}\label{thm:main}
-There is a polynomial-time algorithm that, given a bipartite graph $G$ and an integer $t\ge0$, returns an independent set $S$ with $|S|\le t$ and $\operatorname{cut}(S)\ge\mathrm{OPT}_t(G)/2$.
 \end{theorem}
 
-\begin{corollary}\label{cor:minsize}
-There is a polynomial-time algorithm that, given a bipartite graph $G$ and an integer $k\ge0$ such that some independent set cuts at least $k$ edges, returns an independent set $S$ with $|S|\le\mathrm{OPT}(k)$ and $\operatorname{cut}(S)\ge k/2$, where $\mathrm{OPT}(k)$ is the minimum size of an independent set with $\operatorname{cut}\ge k$.
-\end{corollary}
-
-\section{Lagrangian weights and the oracle}\label{sec:oracle}
-
-Let $\mathcal I$ be the family of independent sets of $G$; it contains $\emptyset$ and is closed under subsets.  For a real $\mu>0$ and $S\in\mathcal I$ put $w_\mu(S)=\mu\,c(S)-|S|$, and let $\mathcal O(\mu)$ be the set of maximizers of $w_\mu$ over $\mathcal I$.  Let $A_\mu\in\mathcal O(\mu)$ have minimum size and $B_\mu\in\mathcal O(\mu)$ have maximum size.
-
-\begin{lemma}[Oracle]\label{lem:oracle}
-Let $G$ be bipartite and $\mu=p/q$ with positive integers $p\le n$ and $q\le 2m$.  Then $A_\mu$ and $B_\mu$ can be computed in time polynomial in $n$ and $m$.
-\end{lemma}
-
 \begin{proof}
-Put $W_0(v)=p\deg(v)-q$, so that $q\,w_\mu(S)=\sum_{v\in S}W_0(v)$ and $\mathcal O(\mu)$ is the set of maximizers of $W_0(S)=\sum_{v\in S}W_0(v)$.  For $\sigma\in\{-1,+1\}$ let $W_\sigma(v)=(n+1)W_0(v)+\sigma$.  Since $W_0$ is integral and $0\le|S|\le n<n+1$, a set maximizes $\sum_{v\in S}W_{-1}(v)=(n+1)W_0(S)-|S|$ if and only if it maximizes $W_0$ and, among those, has the minimum size; it maximizes $\sum_{v\in S}W_{+1}(v)=(n+1)W_0(S)+|S|$ if and only if it maximizes $W_0$ and, among those, has the maximum size.  Hence it suffices to compute a maximum-weight independent set for the integer weights $W_\sigma$, none of which is zero.
-
-A maximizer contains no vertex of negative weight, since removing such a vertex strictly increases the weight.  Let $V^+$ be the set of vertices of positive weight and $(X,Y)$ the bipartition of $G[V^+]$.  Build the network with a source $s$, a sink $s'$, an arc $s\to x$ of capacity $W_\sigma(x)$ for $x\in X$, an arc $y\to s'$ of capacity $W_\sigma(y)$ for $y\in Y$, and an arc $x\to y$ of capacity $1+\sum_{v\in V^+}W_\sigma(v)$ for every edge $xy$.  A cut of finite capacity is determined by the set $C$ of vertices whose source or sink arc it contains, and $C$ is a vertex cover of $G[V^+]$ with capacity equal to its weight; conversely every vertex cover gives such a cut.  By the minimum-cut theorem~\cite{FordFulkerson1956} a minimum cut has the value of a maximum flow, and the complement in $V^+$ of a minimum-weight vertex cover is a maximum-weight independent set of $G[V^+]$.  All capacities are integers bounded by a polynomial in $n$ and $m$, so the augmenting-path algorithm, which raises the flow by at least $1$ in each augmentation, terminates after a polynomial number of augmentations; the minimum cut is read off the residual network.
+There are eight choices of $(x,y,z)$ and four choices of $(a,b)$.  Direct evaluation shows that every choice of $a,b$ has score at most the displayed right-hand side, and that some choice attains it.  The two statements are verified in Lean as \texttt{PNP.Identity.gadgetScore\_le} and \texttt{PNP.Identity.exists\_gadgetScore\_eq}; their combination is \texttt{PNP.Identity.gadgetOpt\_eq}.
 \end{proof}
 
-\section{Averaging and rounding}\label{sec:rounding}
+\section{Instance-level interpretation}
 
-\begin{lemma}[Averaging]\label{lem:avg}
-Let $B$ be a finite set, $d\colon B\to\mathbb Z_{\ge0}$ and $0\le\tau\le|B|$.  If $T\subseteq B$ with $|T|=\tau$ maximizes $\sum_{v\in T}d(v)$ among the $\tau$-subsets of $B$, then $\tau\sum_{v\in B}d(v)\le|B|\sum_{v\in T}d(v)$.
-\end{lemma}
-
-\begin{proof}
-If $u\in T$ and $v\in B\setminus T$ satisfied $d(v)>d(u)$, then $(T\setminus\{u\})\cup\{v\}$ would be a $\tau$-subset of larger weight; hence $d(v)\le d(u)$ for all such pairs.  Summing over $u\in T$ and $v\in B\setminus T$ gives $\tau\sum_{v\in B\setminus T}d(v)\le(|B|-\tau)\sum_{u\in T}d(u)$.  Adding $\tau\sum_{u\in T}d(u)$ to both sides gives the claim.
-\end{proof}
-
-\begin{lemma}[Rounding]\label{lem:round}
-Let $G$ be a finite simple graph, $\mu>0$, and let $A,B\in\mathcal O(\mu)$.  Let $S^*\in\mathcal I$ with $|A|\le|S^*|\le|B|$, and let $T\subseteq B$ with $|T|=|S^*|$ maximize $c(T)$.  Then $\operatorname{cut}(S^*)\le2\operatorname{cut}(A)$ or $\operatorname{cut}(S^*)\le2\operatorname{cut}(T)$.
-\end{lemma}
-
-\begin{proof}
-Write $a=|A|$, $b=|B|$, $\tau=|S^*|$, and $c^*=c(S^*)$.  All of $A$, $B$, $T$ and $S^*$ are independent, so by Lemma~\ref{lem:cut} their cuts are their values of $c$.  Since $A,B\in\mathcal O(\mu)$,
-\begin{equation}\label{eq:opt}
- \mu c^*-\tau\le\mu c(A)-a,\qquad \mu c^*-\tau\le\mu c(B)-b,
-\end{equation}
-and Lemma~\ref{lem:avg} gives
-\begin{equation}\label{eq:avg}
- \tau\,c(B)\le b\,c(T).
-\end{equation}
-If $a=\tau$, the first inequality of \eqref{eq:opt} gives $c^*\le c(A)$.  Let $a<\tau$, so $\tau>0$ and $b\ge\tau>a\ge0$, and suppose that $2c(A)<c^*$ and $2c(T)<c^*$; then $c^*>0$.  Multiplying the first inequality of \eqref{eq:opt} by $b-\tau$ and the second by $\tau-a$, adding them and dividing by $\mu$ gives
+Applying the gadget independently to each of $m$ source clauses, with two fresh variables per clause, gives a baseline of two satisfied target clauses per source clause and one additional satisfied target clause precisely for a satisfied source clause.  Subject to the standard explicit variable encoding and independence proof, the resulting equality is
 \[
- c^*(b-a)\le(b-\tau)c(A)+(\tau-a)c(B).
+ \OPT_{\MOX}(\psi)=\OPT_{\Mthree}(\varphi)+2m.
 \]
-Multiplying by $\tau$ and using \eqref{eq:avg} with $\tau-a>0$ gives
+If Max-OrXor clauses are required to use three distinct variables, the source clauses must also have three distinct variables.
+
+The equation
 \[
- \tau(b-a)c^*\le\tau(b-\tau)c(A)+(\tau-a)b\,c(T)<\tfrac12c^*\bigl(\tau(b-\tau)+(\tau-a)b\bigr),
+ 3\OPT_{\Mthree}(\varphi)=3\OPT_{\MOX}(\psi)+2m
 \]
-where the strict inequality uses $(\tau-a)b>0$.  Dividing by $c^*/2>0$ yields $2\tau(b-a)<\tau(b-\tau)+(\tau-a)b$, that is, $\tau^2-2\tau a+ab<0$.  But $\tau^2-2\tau a+ab=\tau(\tau-a)+a(b-\tau)\ge\tau(\tau-a)>0$, a contradiction.
-\end{proof}
+is incompatible with this gadget and is not used here.
 
-\section{Choice of the parameter}\label{sec:param}
+\section{Formalization scope}
 
-Let $M=\{p/q:1\le p\le n,\ 1\le q\le 2m\}$; its size is at most $2nm$.  For $S_1,S_2\in\mathcal I$ with $|S_1|<|S_2|$ and $c(S_1)<c(S_2)$ put
+The Lean development formalizes the local Boolean gadget theorem, along with general definitions and auxiliary averaging and replication lemmas for Max-OrXor.  It does not yet formalize the complete list-level reduction or its polynomial running time.
+
+\section{A Max-2SAT gadget with repeated occurrences}
+
+Let $x,y$ be the literal values in a Max-2SAT clause, and introduce a fresh variable $b$ for this clause only.  Use
+\begin{align*}
+ H_1&=x\vee(y\oplus b),\\
+ H_2&=\neg b\vee(\neg b\oplus\neg b).
+\end{align*}
+Since $H_2=\neg b$, direct Boolean evaluation gives the following result.
+
+\begin{theorem}\label{thm:two-sat-gadget}
+For every $x,y\in\{0,1\}$,
 \[
- r(S_1,S_2)=\frac{c(S_2)-c(S_1)}{|S_2|-|S_1|}>0 ,\qquad
- I_\tau(S_1,S_2)=c(S_1)+(\tau-|S_1|)\,r(S_1,S_2)=c(S_2)-(|S_2|-\tau)\,r(S_1,S_2).
+ \max_{b\in\{0,1\}}\bigl(\mathbf{1}[H_1]+\mathbf{1}[H_2]\bigr)
+ =1+\mathbf{1}[x\vee y].
 \]
-The two expressions for $I_\tau$ agree because $c(S_2)-c(S_1)=r(S_1,S_2)(|S_2|-|S_1|)$.
+\end{theorem}
 
-\begin{lemma}[Bracketing]\label{lem:bracket}
-Let $S^*\in\mathcal I$ with $\tau=|S^*|\ge1$ and $c(S^*)>0$, and assume that
-\begin{equation}\label{eq:minimal}
- c(S)<c(S^*)\quad\hbox{for every }S\in\mathcal I\hbox{ with }|S|<\tau .
-\end{equation}
-Then there are $S_1,S_2\in\mathcal I$ with $|S_1|<\tau\le|S_2|$ and $c(S_1)<c(S_2)$ such that, with $p=|S_2|-|S_1|$ and $q=c(S_2)-c(S_1)$, we have $1\le p\le n$, $1\le q\le 2m$ and $S_1,S_2\in\mathcal O(p/q)$.
-\end{lemma}
+The theorem is verified as \texttt{PNP.TwoSat.gadgetOpt\_eq}.  Using a separate $b$ for every one of $m$ clauses yields, subject to the standard list-level encoding and independence proof,
+\[
+ \OPT_{\MOX}(\psi)=\OPT_{\Mtwo}(\varphi)+m.
+\]
 
-\begin{proof}
-Let $\mathcal Q$ be the finite set of pairs $(S_1,S_2)\in\mathcal I\times\mathcal I$ with $|S_1|<\tau\le|S_2|$ and $c(S_1)<c(S_2)$.  It contains $(\emptyset,S^*)$, because $c(\emptyset)=0<c(S^*)$, and $I_\tau(\emptyset,S^*)=c(S^*)$.  Choose $(S_1,S_2)\in\mathcal Q$ that maximizes $I_\tau$ and, among the maximizers, minimizes $r$.  Write $r=r(S_1,S_2)$.  We claim that
-\begin{equation}\label{eq:below}
- c(S)-r|S|\le c(S_1)-r|S_1|\qquad\hbox{for every }S\in\mathcal I .
-\end{equation}
-Suppose that $c(S)-r|S|>c(S_1)-r|S_1|$ for some $S\in\mathcal I$.
+The repeated occurrences in $H_2$ matter.  The Lean statement uses an explicit \texttt{WellFormed} condition for the three-quarters averaging theorem: it requires distinct variables and that a clause is not tautological.  Thus $x\vee(\neg x\oplus x)$ is explicitly excluded.  The distinctness conjunct cannot be dropped: $x\vee(y\oplus y)=x$ is non-tautological but is satisfied by only one half of the assignments.
 
-If $|S|\ge\tau$, then $c(S)-c(S_1)>r(|S|-|S_1|)>0$, so $(S_1,S)\in\mathcal Q$ and $r(S_1,S)>r$.  Since $\tau-|S_1|>0$, $I_\tau(S_1,S)=c(S_1)+(\tau-|S_1|)r(S_1,S)>c(S_1)+(\tau-|S_1|)r=I_\tau(S_1,S_2)$, contradicting the choice of $(S_1,S_2)$.
+The additive identity gives a forward ratio transfer on the reduction image.  If a Max-2SAT algorithm returns at least $r\OPT_{\Mtwo}(\varphi)$ satisfied source clauses, use its assignment and set every fresh $b$ to false.  The target then has at least $r\OPT_{\Mtwo}(\varphi)+m$ satisfied clauses.  Since $\OPT_{\Mtwo}(\varphi)\le m$, its ratio on the image of this reduction is at least
+\[
+ \frac{r\OPT_{\Mtwo}(\varphi)+m}{\OPT_{\Mtwo}(\varphi)+m}\ge\frac{1+r}{2}.
+\]
+Thus a $0.94$ Max-2SAT ratio gives a $0.97$ ratio on this image subclass.  In the reverse direction, the additive identity alone supplies no constant ratio: decoding a target solution subtracts the baseline $m$, and a lower bound on the source optimum would be needed to control that loss.  A three-quarters lower bound for distinct-variable ORXOR clauses cannot be used here because the pinning clause repeats $b$.  Consequently the $0.97$ guarantee does not apply outside the reduction image.
 
-If $|S|<\tau$, then $c(S)<c(S^*)$ by \eqref{eq:minimal}.  Since $I_\tau(S_1,S_2)\ge I_\tau(\emptyset,S^*)=c(S^*)$ and $I_\tau(S_1,S_2)=c(S_2)-(|S_2|-\tau)r\le c(S_2)$, we get $c(S^*)\le c(S_2)$, so $c(S)<c(S_2)$ and $(S,S_2)\in\mathcal Q$.  Because $c(S_2)-r|S_2|=c(S_1)-r|S_1|<c(S)-r|S|$, we have $c(S_2)-c(S)<r(|S_2|-|S|)$, that is, $r(S,S_2)<r$.  Then $I_\tau(S,S_2)=c(S_2)-(|S_2|-\tau)r(S,S_2)\ge c(S_2)-(|S_2|-\tau)r=I_\tau(S_1,S_2)$.  By the maximality of $I_\tau(S_1,S_2)$ equality holds, so $(S,S_2)$ is also a maximizer of $I_\tau$ with $r(S,S_2)<r$, contradicting the choice of $r$ as minimal.  This proves \eqref{eq:below}.
+\section{A distinct-variable Max-2SAT gadget}
 
-Put $\mu=p/q=1/r$.  Then $w_\mu(S)=\mu\,(c(S)-r|S|)$ for all $S$, so \eqref{eq:below} says that $S_1\in\mathcal O(\mu)$, and $c(S_2)-r|S_2|=c(S_1)-r|S_1|$ gives $w_\mu(S_2)=w_\mu(S_1)$, so $S_2\in\mathcal O(\mu)$.  Finally $p\in[1,n]$ as a difference of sizes of subsets of $V$, and $q\in[1,2m]$ because $c(S_2)\le c(V)=2m$.
-\end{proof}
-
-\section{The algorithm}\label{sec:algorithm}
-
-\begin{proof}[Proof of Theorem~\ref{thm:main}]
-Algorithm: if $m=0$, return $\emptyset$.  For every $\mu\in M$ compute $A_\mu$ and $B_\mu$ by Lemma~\ref{lem:oracle}.  The candidate sets are $\emptyset$; $A_\mu$ whenever $|A_\mu|\le t$; and, for every $j\le\min\{t,|B_\mu|\}$, a set of $j$ vertices of $B_\mu$ of largest degrees.  All candidates are independent, since $\mathcal I$ is closed under subsets, and have size at most $t$.  Return a candidate of maximum cut, computed by Lemma~\ref{lem:cut}.  The number of candidates is at most $1+|M|(1+n)$ and each is computed in polynomial time, so the running time is polynomial.
-
-Among the independent sets $S$ with $|S|\le t$ and $\operatorname{cut}(S)=\mathrm{OPT}_t(G)$ let $S^*$ have the least size $\tau$.  Then every $S\in\mathcal I$ with $|S|<\tau$ satisfies $c(S)<c(S^*)$, since otherwise $S$ would be an optimal set of smaller size; that is, \eqref{eq:minimal} holds.  If $\tau=0$ or $c(S^*)=0$, then $\mathrm{OPT}_t(G)=0$ and every candidate qualifies.  Otherwise Lemma~\ref{lem:bracket} gives $S_1,S_2$ and $\mu=p/q\in M$ with $S_1,S_2\in\mathcal O(\mu)$ and $|S_1|<\tau\le|S_2|$.  Since $A_\mu$ has the least and $B_\mu$ the greatest size in $\mathcal O(\mu)$, $|A_\mu|\le|S_1|<\tau\le|S_2|\le|B_\mu|$.  Lemma~\ref{lem:round} with $A=A_\mu$ and $B=B_\mu$ shows that $A_\mu$ or the set of $\tau$ vertices of $B_\mu$ of largest degrees has at least half the cut of $S^*$.  Both are candidates, because $|A_\mu|<\tau\le t$ and $\tau\le\min\{t,|B_\mu|\}$.
-\end{proof}
-
-\begin{proof}[Proof of Corollary~\ref{cor:minsize}]
-For $k=0$ return $\emptyset$.  Otherwise, for $t=1,\dots,n$ run the algorithm of Theorem~\ref{thm:main} to obtain $S_t$, and return $S_t$ for the least $t$ with $2\operatorname{cut}(S_t)\ge k$.  Let $\tau=\mathrm{OPT}(k)$.  An independent set of size $\tau$ cuts at least $k$ edges, so $\mathrm{OPT}_\tau(G)\ge k$ and $\operatorname{cut}(S_\tau)\ge k/2$.  Hence the returned $t$ is at most $\tau$, and $|S_t|\le t\le\mathrm{OPT}(k)$.
-\end{proof}
-
-\begin{remark}
-Lemmas~\ref{lem:cut}, \ref{lem:avg}, \ref{lem:round} and \ref{lem:bracket} hold for every finite simple graph; bipartiteness is used only in Lemma~\ref{lem:oracle}.
-\end{remark}
-
-\section{Lean scope}
-
-The module \texttt{PNP.BipartiteCover} formalizes, for every finite simple graph, independent sets, the degree sum $c(S)$, and the cut $\operatorname{cut}(S)$ as the number of ordered pairs $(u,v)$ with $u\in S$, $v\notin S$ and $uv\in E$.  It proves Lemma~\ref{lem:cut} (\texttt{cutSize\_eq\_degSum}), Lemma~\ref{lem:avg} (\texttt{exists\_top\_subset}), the rational inequality used in the proof of Lemma~\ref{lem:round} (\texttt{core\_half}), and Lemma~\ref{lem:round} (\texttt{lagrangian\_half}), including that the second set is a $\tau$-subset of $B$ of largest degree sum.  The module \texttt{PNP.Algorithm} formalizes the value $w_\mu$, the maximizers of minimum and of maximum size, and the integer weights $(n+1)(p\deg(v)-q)\pm1$ of Lemma~\ref{lem:oracle}, and proves that maximizers of these weights are maximizers of $w_{p/q}$ of minimum, respectively maximum, size (\texttt{tiebreak}); Lemma~\ref{lem:bracket} (\texttt{bracket}); the set $M$ and the candidate sets of the algorithm; Theorem~\ref{thm:main} as the statement that, for outputs of the oracle with these properties, the candidate sets contain an independent set of size at most $t$ with at least half the cut of every independent set of size at most $t$ (\texttt{algorithm\_correct}); and the corresponding statement for Corollary~\ref{cor:minsize} (\texttt{minsize\_correct}).  The module \texttt{PNP.CitedResults} records the cited minimum-cut theorem~\cite{FordFulkerson1956}, which enters only through the computation of the oracle outputs and no Lean statement.  The reduction of Lemma~\ref{lem:oracle} to a minimum cut and the polynomial running times lie outside the Lean scope.
-
-\section*{AI Provenance}
-
-The algorithm, Lemmas~\ref{lem:avg}--\ref{lem:bracket}, the proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:minsize}, and the Lean modules \texttt{PNP.BipartiteCover}, \texttt{PNP.Algorithm} and \texttt{PNP.CitedResults} were developed with the help of Claude (Anthropic) only; no other AI system contributed to them.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
-
-\bibliographystyle{plainurl}
-\bibliography{biblio}
+There is a version that avoids repeated variables.  For a source clause $x\vee y$ whose two variables are distinct, introduce fresh variables $b,u,v$ and form
+\begin{align*}
+ K_1&=x\vee(y\oplus b),\\
+ K_2&=\neg b\vee(u\oplus v),\\
+ K_3&=\neg b\vee(u\oplus\neg v).
+\end{align*}
+If $b=0$, then $K_2$ and $K_3$ are both true.  If $b=1$, their XOR parts are complementary, so exactly one of $K_2,K_3$ is true.  It follows that
+\[
+ \max_{b,u,v}\sum_{i=1}^{3}\mathbf{1}[K_i]=2+\mathbf{1}[x\vee y].
+\]
+The finite truth table is verified by \texttt{PNP.TwoSatDistinct.gadgetOpt\_eq}.  Since every target formula has distinct variables, applying this construction independently to $m$ source clauses gives
+\[
+ \OPT_{\MOX}(\psi)=\OPT_{\Mtwo}(\varphi)+2m.
+\]
 
 \end{document}
