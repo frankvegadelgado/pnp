@@ -6,37 +6,28 @@ public section
 
 namespace PNP.Public
 
-def cubicMMMApproxRatio : ℚ := PNP.CitedResults.cubicMMMApproxRatio
+variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
 
-def bhzMatchingCompletenessFloor : ℚ := PNP.CitedResults.bhzMatchingCompletenessFloor
+def Indep (S : Finset V) : Prop := PNP.BipartiteCover.Indep G S
 
-def bhzThresholdCeiling : ℚ := PNP.CitedResults.bhzThresholdCeiling
+def degSum (S : Finset V) : ℕ := PNP.BipartiteCover.degSum G S
 
-def cubicMMMApproxSlack : ℚ := PNP.CitedResults.cubicMMMApproxSlack
+def cutSize (S : Finset V) : ℕ := PNP.BipartiteCover.cutSize G S
 
-theorem bhz_violation_gap_above_cubic_mmm :
-    cubicMMMApproxRatio * (1 - bhzMatchingCompletenessFloor) <
-      1 - bhzThresholdCeiling * bhzMatchingCompletenessFloor :=
-  PNP.CitedResults.bhz_violation_gap_above_cubic_mmm
+theorem cutSize_eq_degSum {S : Finset V} (hS : Indep G S) :
+    cutSize G S = degSum G S :=
+  PNP.BipartiteCover.cutSize_eq_degSum G hS
 
-theorem bhz_violation_gap_above_cubic_mmm_with_slack :
-    (cubicMMMApproxRatio + cubicMMMApproxSlack) *
-        (1 - bhzMatchingCompletenessFloor) <
-      1 - bhzThresholdCeiling * bhzMatchingCompletenessFloor :=
-  PNP.CitedResults.bhz_violation_gap_above_cubic_mmm_with_slack
-
-theorem mmm_yes_below_no_threshold
-    (r c s scale K A : ℚ) (hscalePos : 0 < scale) (hK : 0 < K)
-    (hgap : r * (1 - c) < 1 - s)
-    (hA : A ≤ r * scale * (1 - c) * K) :
-    A < scale * (1 - s) * K :=
-  PNP.CitedResults.mmm_yes_below_no_threshold r c s scale K A hscalePos hK hgap hA
-
-theorem bhz_mmm_yes_below_no_threshold_with_slack
-    (scale K A : ℚ) (hscalePos : 0 < scale) (hK : 0 < K)
-    (hA : A ≤ (cubicMMMApproxRatio + cubicMMMApproxSlack) * scale *
-      (1 - bhzMatchingCompletenessFloor) * K) :
-    A < scale * (1 - bhzThresholdCeiling * bhzMatchingCompletenessFloor) * K :=
-  PNP.CitedResults.bhz_mmm_yes_below_no_threshold_with_slack scale K A hscalePos hK hA
+theorem lagrangian_half (μ : ℚ) (hμ : 0 < μ) {A B Ss : Finset V}
+    (hA : Indep G A) (hB : Indep G B) (hS : Indep G Ss)
+    (hAopt : ∀ S : Finset V, Indep G S →
+      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G A : ℚ) - (A.card : ℚ))
+    (hBopt : ∀ S : Finset V, Indep G S →
+      μ * (degSum G S : ℚ) - (S.card : ℚ) ≤ μ * (degSum G B : ℚ) - (B.card : ℚ))
+    (hAt : A.card ≤ Ss.card) (htB : Ss.card ≤ B.card) :
+    ∃ S : Finset V, Indep G S ∧ S.card ≤ Ss.card ∧ cutSize G Ss ≤ 2 * cutSize G S ∧
+      (S = A ∨ (S ⊆ B ∧ S.card = Ss.card ∧
+        ∀ T' : Finset V, T' ⊆ B → T'.card = Ss.card → degSum G T' ≤ degSum G S)) :=
+  PNP.BipartiteCover.lagrangian_half G μ hμ hA hB hS hAopt hBopt hAt htB
 
 end PNP.Public

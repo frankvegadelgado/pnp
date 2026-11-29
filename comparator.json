@@ -2,10 +2,8 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.bhz_violation_gap_above_cubic_mmm",
-    "PNP.Public.bhz_violation_gap_above_cubic_mmm_with_slack",
-    "PNP.Public.mmm_yes_below_no_threshold",
-    "PNP.Public.bhz_mmm_yes_below_no_threshold_with_slack"
+    "PNP.Public.cutSize_eq_degSum",
+    "PNP.Public.lagrangian_half"
   ],
   "definition_names": [],
   "permitted_axioms": [

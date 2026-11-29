@@ -9,122 +9,149 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{corollary}[theorem]{Corollary}
-\newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{remark}[theorem]{Remark}
 
-\title[Conditional cubic edge-domination route for the BHZ violation gap]{A conditional cubic edge-domination route for the Brakensiek--Huang--Zwick violation gap}
+\title[A 2-approximation for budgeted independent edge coverage]{A $2$-approximation for budgeted independent edge coverage in bipartite graphs}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
-\date{November 26, 2026}
-\subjclass[2020]{68Q25, 68W25, 90C27}
-\keywords{minimum maximal matching; edge domination; Unique Games Conjecture; MAX CSP; Lean 4}
+\date{November 28, 2026}
+\subjclass[2020]{68W25, 05C85, 90C27}
+\keywords{bipartite graph; independent set; maximum cut; Lagrangian relaxation; approximation algorithm; Lean 4}
 
 \begin{document}
 
 \begin{abstract}
-Complementing the objective of the Brakensiek--Huang--Zwick (BHZ) hard distribution turns satisfied weight into violated weight.  Its matching distribution has numerical completeness $c\approx0.91654492$ and soundness $s=\gamma^*c\approx0.87436543$, so the resulting minimization gap is $(1-s)/(1-c)\approx1.505415>25/18$.  The polynomial algorithm of Cames van Batenburg approximates minimum maximal matching (equivalently, edge domination) on connected cubic graphs within $25/18+o(1)$.  The hypotheses are of two kinds.  Cited results, taken from the literature and not proved here: the Unique Games Conjecture, the BHZ hardness theorem, and the bound $5n/12+1/2$ of Cames van Batenburg.  Conditions that are not a result of any reference and remain to be proved: (H1) a certified interval proof of the conservative completeness bound $c\ge229/250$ for the BHZ matching distribution, a number computed from the BHZ formula, and (H2) a polynomial-time map from instances $\Psi$ of the BHZ promise to connected cubic graphs $G_\Psi$ with $\mu(G_\Psi)=\lambda\operatorname{Viol}(\Psi)$ for a fixed rational $\lambda>0$.  Assuming the cited results, (H1) and (H2) together imply $\mathrm P=\mathrm{NP}$; neither is supplied by the cited BHZ theorem.  Lean~4 checks the graph semantics of maximal matchings and edge domination, the bound $3n\le10\mu(G)$ on cubic graphs, the rational inequality showing that $c\ge229/250$ and $s\le0.95398c$ leave room above $25/18$, and the decision step of the implication.
+Let $G$ be a bipartite graph and let $S$ be an independent set of vertices.  Coloring the vertices of $S$ with $1$ and all other vertices with $0$ cuts exactly the edges incident to $S$, and their number is the sum of the degrees of the vertices of $S$.  For an integer $t$ we give a polynomial-time algorithm that returns an independent set $S$ with $|S|\le t$ whose cut is at least half of the maximum cut over all independent sets of size at most $t$.  Consequently, for every $k$ for which some independent set cuts at least $k$ edges, the algorithm returns an independent set $S$ with $|S|\le\mathrm{OPT}(k)$ and cut at least $k/2$, where $\mathrm{OPT}(k)$ is the minimum size of an independent set cutting at least $k$ edges.  This guarantee is bicriteria: the size bound is exact and the cut requirement is met up to the factor $1/2$.  The algorithm computes maximum-weight independent sets for the Lagrangian weights $\mu\deg(v)-1$ by minimum cuts, for the polynomially many parameters $\mu=p/q$ with $1\le p\le n$ and $1\le q\le 2m$, and rounds a pair of optima that bracket the optimal size.  Lean~4 checks the identity between the cut and the degree sum, the averaging lemma, the rounding lemma, the bracketing lemma, the tie-breaking weights, and the correctness of the enumeration of candidate sets.
 \end{abstract}
 
 \maketitle
 
-\section{The BHZ promise}\label{sec:bhz}
+\section{The problem and the result}\label{sec:problem}
 
-Let $\gamma^*\approx0.95397990$ be the threshold of Brakensiek, Huang, and Zwick for $\operatorname{MAX\ CSP}(\{x\lor y,x,\neg x\})$~\cite{BrakensiekHuangZwick2024}.  Their matching hard distribution $\Theta_1$ uses only the two predicate types $x\lor y$ and $\neg x$~\cite[Section~4.2]{BrakensiekHuangZwick2024}, so the same threshold applies to $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$.  Let $\Psi$ range over weighted instances of this problem of total weight $K$.  Assuming the Unique Games Conjecture, for every $\varepsilon>0$ there are $0<s<c$ with $s\le(\gamma^*+\varepsilon)c$ for which it is NP-hard to distinguish $\operatorname{OPT}_w(\Psi)\ge cK$ from $\operatorname{OPT}_w(\Psi)\le sK$.  We call this decision problem the BHZ promise.
-
-For the numerical route below, fix $\varepsilon>0$ small enough that
-$\gamma^*+\varepsilon\le0.95398$, and use the corresponding BHZ promise.
-Its soundness parameter then satisfies $s\le0.95398c$.
-
-\section{The complementary violation gap and cubic edge domination}
-\label{sec:mmm}
-
-For an instance $\Psi$ of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$ of
-total weight $K$, define its minimum violated weight by
+Let $G=(V,E)$ be a finite simple graph with $n=|V|$ and $m=|E|$, and let $\deg(v)$ denote the degree of $v$.  A set $S\subseteq V$ is independent if no edge has both endpoints in $S$.  For $S\subseteq V$ put $c(S)=\sum_{v\in S}\deg(v)$, and let $\operatorname{cut}(S)$ be the number of edges with exactly one endpoint in $S$.  A coloring $x\colon V\to\{0,1\}$ with $S=x^{-1}(1)$ cuts exactly the edges counted by $\operatorname{cut}(S)$; requiring $S$ to be independent forbids edges whose two endpoints both have color $1$, while edges whose two endpoints both have color $0$ are allowed.  For an integer $t\ge0$ let
 \[
- \operatorname{Viol}(\Psi):=K-\operatorname{OPT}_w(\Psi).
+ \mathrm{OPT}_t(G)=\max\{\operatorname{cut}(S): S\subseteq V\ \hbox{independent},\ |S|\le t\}.
 \]
-If the BHZ maximization promise has completeness $c$ and soundness $s$, its
-complement is the minimization promise
-\[
- \operatorname{Viol}(\Psi)\le(1-c)K
- \quad\hbox{versus}\quad
- \operatorname{Viol}(\Psi)\ge(1-s)K .
-\]
-Thus the relevant multiplicative gap is $(1-s)/(1-c)$, not $s/c$.
 
-The completeness of the matching distribution $\Theta_1$ in the BHZ proof is
-$c=p_1+p_2(1-b^*)/2$ with $p_1+p_2=1$ and $b^*\approx-0.1824167935$
-(\cite{BrakensiekHuangZwick2024}, Proposition~4.5); its numerical value is
-$c\approx0.91654492$.  Theorem~4.4 of BHZ certifies intervals for $b^*$ and
-$\gamma^*$ but not for the derived number $c$, so we use the explicit premise
-\begin{equation}\label{eq:bhz-completeness-floor}
- c\ge\frac{229}{250}=0.916 .
-\end{equation}
-Together with $s\le0.95398c$, exact rational arithmetic gives
-\begin{equation}\label{eq:mmm-crossing}
- \frac{25}{18}(1-c)<1-s,
-\end{equation}
-that is, $(1-s)/(1-c)\ge525643/350000>25/18$.
-
-Let $\mu(G)$ denote the minimum size of a maximal matching of $G$, equivalently
-its edge domination number.  The equality is constructive: a maximal matching
-dominates every edge, while an edge-dominating set can be reduced to a matching
-and extended to a maximal matching without increasing its cardinality.  Cames van Batenburg proved that a connected
-cubic graph on $n$ vertices has a polynomial-time constructible maximal
-matching of size at most $5n/12+1/2$.  Since
-$\mu(G)\ge3n/10$, this is a
-$(25/18+5/(3n))$ approximation~\cite{CamesVanBatenburg2022}.  Consequently,
-for every fixed $\eta>0$ there is a polynomial
-$(25/18+\eta)$-approximation on connected cubic graphs: solve the finitely
-many graphs below the corresponding constant size exactly and use the cited
-algorithm on the rest.
-
-\begin{lemma}[Violation-preserving cubic realization]\label{lem:mmm-realization}
-Assume that there are constants $c,s$ satisfying
-\eqref{eq:mmm-crossing}, and a polynomial-time map which, on every instance
-$\Psi$ in the BHZ promise, outputs a connected cubic graph $G_\Psi$.  Assume
-also that $\lambda>0$ is a fixed, effectively known rational constant such that
-\[
- \mu(G_\Psi)=\lambda\operatorname{Viol}(\Psi).
-\]
-Then the BHZ promise is decidable in polynomial time.
+\begin{lemma}[Cut identity]\label{lem:cut}
+If $S$ is independent, then $\operatorname{cut}(S)=c(S)$.
 \end{lemma}
 
 \begin{proof}
-The inequality~\eqref{eq:mmm-crossing} is strict, so choose a rational
-$\eta>0$ such that $(25/18+\eta)(1-c)<1-s$.  Run the corresponding cubic
-approximation algorithm,
-and let $M$ be the size it returns.  In the completeness case,
-\[
- M\le(25/18+\eta)\mu(G_\Psi)
- \le(25/18+\eta)\lambda(1-c)K
- <\lambda(1-s)K.
-\]
-In the soundness case every maximal matching, including the returned one, has
-size at least $\mu(G_\Psi)\ge\lambda(1-s)K$.  Comparing $M$ with the displayed
-threshold decides the promise.
+Every edge with an endpoint in $S$ has its other endpoint outside $S$, because $S$ is independent, so it has exactly one endpoint in $S$ and is counted once in $c(S)$.  Every edge counted by $\operatorname{cut}(S)$ has an endpoint in $S$.
 \end{proof}
 
-\begin{theorem}[UGC $+$ BHZ $+$ cubic violation realization
-$\Longrightarrow\mathrm P=\mathrm{NP}$]\label{thm:mmm-main}
-Assume UGC, the BHZ matching-hardness construction with
-$c\ge229/250$ and $s\le0.95398c$, and the realization of
-Lemma~\ref{lem:mmm-realization}.  Then $\mathrm P=\mathrm{NP}$.
+\begin{theorem}\label{thm:main}
+There is a polynomial-time algorithm that, given a bipartite graph $G$ and an integer $t\ge0$, returns an independent set $S$ with $|S|\le t$ and $\operatorname{cut}(S)\ge\mathrm{OPT}_t(G)/2$.
 \end{theorem}
 
+\begin{corollary}\label{cor:minsize}
+There is a polynomial-time algorithm that, given a bipartite graph $G$ and an integer $k\ge0$ such that some independent set cuts at least $k$ edges, returns an independent set $S$ with $|S|\le\mathrm{OPT}(k)$ and $\operatorname{cut}(S)\ge k/2$, where $\mathrm{OPT}(k)$ is the minimum size of an independent set with $\operatorname{cut}\ge k$.
+\end{corollary}
+
+\section{Lagrangian weights and the oracle}\label{sec:oracle}
+
+Let $\mathcal I$ be the family of independent sets of $G$; it contains $\emptyset$ and is closed under subsets.  For a real $\mu>0$ and $S\in\mathcal I$ put $w_\mu(S)=\mu\,c(S)-|S|$, and let $\mathcal O(\mu)$ be the set of maximizers of $w_\mu$ over $\mathcal I$.  Let $A_\mu\in\mathcal O(\mu)$ have minimum size and $B_\mu\in\mathcal O(\mu)$ have maximum size.
+
+\begin{lemma}[Oracle]\label{lem:oracle}
+Let $G$ be bipartite and $\mu=p/q$ with positive integers $p\le n$ and $q\le 2m$.  Then $A_\mu$ and $B_\mu$ can be computed in time polynomial in $n$ and $m$.
+\end{lemma}
+
 \begin{proof}
-The BHZ promise is
-NP-hard under UGC, while Lemma~\ref{lem:mmm-realization} puts it in $\mathrm P$, using \eqref{eq:mmm-crossing}.
+Put $W_0(v)=p\deg(v)-q$, so that $q\,w_\mu(S)=\sum_{v\in S}W_0(v)$ and $\mathcal O(\mu)$ is the set of maximizers of $W_0(S)=\sum_{v\in S}W_0(v)$.  For $\sigma\in\{-1,+1\}$ let $W_\sigma(v)=(n+1)W_0(v)+\sigma$.  Since $W_0$ is integral and $0\le|S|\le n<n+1$, a set maximizes $\sum_{v\in S}W_{-1}(v)=(n+1)W_0(S)-|S|$ if and only if it maximizes $W_0$ and, among those, has the minimum size; it maximizes $\sum_{v\in S}W_{+1}(v)=(n+1)W_0(S)+|S|$ if and only if it maximizes $W_0$ and, among those, has the maximum size.  Hence it suffices to compute a maximum-weight independent set for the integer weights $W_\sigma$, none of which is zero.
+
+A maximizer contains no vertex of negative weight, since removing such a vertex strictly increases the weight.  Let $V^+$ be the set of vertices of positive weight and $(X,Y)$ the bipartition of $G[V^+]$.  Build the network with a source $s$, a sink $s'$, an arc $s\to x$ of capacity $W_\sigma(x)$ for $x\in X$, an arc $y\to s'$ of capacity $W_\sigma(y)$ for $y\in Y$, and an arc $x\to y$ of capacity $1+\sum_{v\in V^+}W_\sigma(v)$ for every edge $xy$.  A cut of finite capacity is determined by the set $C$ of vertices whose source or sink arc it contains, and $C$ is a vertex cover of $G[V^+]$ with capacity equal to its weight; conversely every vertex cover gives such a cut.  By the minimum-cut theorem~\cite{FordFulkerson1956} a minimum cut has the value of a maximum flow, and the complement in $V^+$ of a minimum-weight vertex cover is a maximum-weight independent set of $G[V^+]$.  All capacities are integers bounded by a polynomial in $n$ and $m$, so the augmenting-path algorithm, which raises the flow by at least $1$ in each augmentation, terminates after a polynomial number of augmentations; the minimum cut is read off the residual network.
 \end{proof}
+
+\section{Averaging and rounding}\label{sec:rounding}
+
+\begin{lemma}[Averaging]\label{lem:avg}
+Let $B$ be a finite set, $d\colon B\to\mathbb Z_{\ge0}$ and $0\le\tau\le|B|$.  If $T\subseteq B$ with $|T|=\tau$ maximizes $\sum_{v\in T}d(v)$ among the $\tau$-subsets of $B$, then $\tau\sum_{v\in B}d(v)\le|B|\sum_{v\in T}d(v)$.
+\end{lemma}
+
+\begin{proof}
+If $u\in T$ and $v\in B\setminus T$ satisfied $d(v)>d(u)$, then $(T\setminus\{u\})\cup\{v\}$ would be a $\tau$-subset of larger weight; hence $d(v)\le d(u)$ for all such pairs.  Summing over $u\in T$ and $v\in B\setminus T$ gives $\tau\sum_{v\in B\setminus T}d(v)\le(|B|-\tau)\sum_{u\in T}d(u)$.  Adding $\tau\sum_{u\in T}d(u)$ to both sides gives the claim.
+\end{proof}
+
+\begin{lemma}[Rounding]\label{lem:round}
+Let $G$ be a finite simple graph, $\mu>0$, and let $A,B\in\mathcal O(\mu)$.  Let $S^*\in\mathcal I$ with $|A|\le|S^*|\le|B|$, and let $T\subseteq B$ with $|T|=|S^*|$ maximize $c(T)$.  Then $\operatorname{cut}(S^*)\le2\operatorname{cut}(A)$ or $\operatorname{cut}(S^*)\le2\operatorname{cut}(T)$.
+\end{lemma}
+
+\begin{proof}
+Write $a=|A|$, $b=|B|$, $\tau=|S^*|$, and $c^*=c(S^*)$.  All of $A$, $B$, $T$ and $S^*$ are independent, so by Lemma~\ref{lem:cut} their cuts are their values of $c$.  Since $A,B\in\mathcal O(\mu)$,
+\begin{equation}\label{eq:opt}
+ \mu c^*-\tau\le\mu c(A)-a,\qquad \mu c^*-\tau\le\mu c(B)-b,
+\end{equation}
+and Lemma~\ref{lem:avg} gives
+\begin{equation}\label{eq:avg}
+ \tau\,c(B)\le b\,c(T).
+\end{equation}
+If $a=\tau$, the first inequality of \eqref{eq:opt} gives $c^*\le c(A)$.  Let $a<\tau$, so $\tau>0$ and $b\ge\tau>a\ge0$, and suppose that $2c(A)<c^*$ and $2c(T)<c^*$; then $c^*>0$.  Multiplying the first inequality of \eqref{eq:opt} by $b-\tau$ and the second by $\tau-a$, adding them and dividing by $\mu$ gives
+\[
+ c^*(b-a)\le(b-\tau)c(A)+(\tau-a)c(B).
+\]
+Multiplying by $\tau$ and using \eqref{eq:avg} with $\tau-a>0$ gives
+\[
+ \tau(b-a)c^*\le\tau(b-\tau)c(A)+(\tau-a)b\,c(T)<\tfrac12c^*\bigl(\tau(b-\tau)+(\tau-a)b\bigr),
+\]
+where the strict inequality uses $(\tau-a)b>0$.  Dividing by $c^*/2>0$ yields $2\tau(b-a)<\tau(b-\tau)+(\tau-a)b$, that is, $\tau^2-2\tau a+ab<0$.  But $\tau^2-2\tau a+ab=\tau(\tau-a)+a(b-\tau)\ge\tau(\tau-a)>0$, a contradiction.
+\end{proof}
+
+\section{Choice of the parameter}\label{sec:param}
+
+Let $M=\{p/q:1\le p\le n,\ 1\le q\le 2m\}$; its size is at most $2nm$.  For $S_1,S_2\in\mathcal I$ with $|S_1|<|S_2|$ and $c(S_1)<c(S_2)$ put
+\[
+ r(S_1,S_2)=\frac{c(S_2)-c(S_1)}{|S_2|-|S_1|}>0 ,\qquad
+ I_\tau(S_1,S_2)=c(S_1)+(\tau-|S_1|)\,r(S_1,S_2)=c(S_2)-(|S_2|-\tau)\,r(S_1,S_2).
+\]
+The two expressions for $I_\tau$ agree because $c(S_2)-c(S_1)=r(S_1,S_2)(|S_2|-|S_1|)$.
+
+\begin{lemma}[Bracketing]\label{lem:bracket}
+Let $S^*\in\mathcal I$ with $\tau=|S^*|\ge1$ and $c(S^*)>0$, and assume that
+\begin{equation}\label{eq:minimal}
+ c(S)<c(S^*)\quad\hbox{for every }S\in\mathcal I\hbox{ with }|S|<\tau .
+\end{equation}
+Then there are $S_1,S_2\in\mathcal I$ with $|S_1|<\tau\le|S_2|$ and $c(S_1)<c(S_2)$ such that, with $p=|S_2|-|S_1|$ and $q=c(S_2)-c(S_1)$, we have $1\le p\le n$, $1\le q\le 2m$ and $S_1,S_2\in\mathcal O(p/q)$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal Q$ be the finite set of pairs $(S_1,S_2)\in\mathcal I\times\mathcal I$ with $|S_1|<\tau\le|S_2|$ and $c(S_1)<c(S_2)$.  It contains $(\emptyset,S^*)$, because $c(\emptyset)=0<c(S^*)$, and $I_\tau(\emptyset,S^*)=c(S^*)$.  Choose $(S_1,S_2)\in\mathcal Q$ that maximizes $I_\tau$ and, among the maximizers, minimizes $r$.  Write $r=r(S_1,S_2)$.  We claim that
+\begin{equation}\label{eq:below}
+ c(S)-r|S|\le c(S_1)-r|S_1|\qquad\hbox{for every }S\in\mathcal I .
+\end{equation}
+Suppose that $c(S)-r|S|>c(S_1)-r|S_1|$ for some $S\in\mathcal I$.
+
+If $|S|\ge\tau$, then $c(S)-c(S_1)>r(|S|-|S_1|)>0$, so $(S_1,S)\in\mathcal Q$ and $r(S_1,S)>r$.  Since $\tau-|S_1|>0$, $I_\tau(S_1,S)=c(S_1)+(\tau-|S_1|)r(S_1,S)>c(S_1)+(\tau-|S_1|)r=I_\tau(S_1,S_2)$, contradicting the choice of $(S_1,S_2)$.
+
+If $|S|<\tau$, then $c(S)<c(S^*)$ by \eqref{eq:minimal}.  Since $I_\tau(S_1,S_2)\ge I_\tau(\emptyset,S^*)=c(S^*)$ and $I_\tau(S_1,S_2)=c(S_2)-(|S_2|-\tau)r\le c(S_2)$, we get $c(S^*)\le c(S_2)$, so $c(S)<c(S_2)$ and $(S,S_2)\in\mathcal Q$.  Because $c(S_2)-r|S_2|=c(S_1)-r|S_1|<c(S)-r|S|$, we have $c(S_2)-c(S)<r(|S_2|-|S|)$, that is, $r(S,S_2)<r$.  Then $I_\tau(S,S_2)=c(S_2)-(|S_2|-\tau)r(S,S_2)\ge c(S_2)-(|S_2|-\tau)r=I_\tau(S_1,S_2)$.  By the maximality of $I_\tau(S_1,S_2)$ equality holds, so $(S,S_2)$ is also a maximizer of $I_\tau$ with $r(S,S_2)<r$, contradicting the choice of $r$ as minimal.  This proves \eqref{eq:below}.
+
+Put $\mu=p/q=1/r$.  Then $w_\mu(S)=\mu\,(c(S)-r|S|)$ for all $S$, so \eqref{eq:below} says that $S_1\in\mathcal O(\mu)$, and $c(S_2)-r|S_2|=c(S_1)-r|S_1|$ gives $w_\mu(S_2)=w_\mu(S_1)$, so $S_2\in\mathcal O(\mu)$.  Finally $p\in[1,n]$ as a difference of sizes of subsets of $V$, and $q\in[1,2m]$ because $c(S_2)\le c(V)=2m$.
+\end{proof}
+
+\section{The algorithm}\label{sec:algorithm}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Algorithm: if $m=0$, return $\emptyset$.  For every $\mu\in M$ compute $A_\mu$ and $B_\mu$ by Lemma~\ref{lem:oracle}.  The candidate sets are $\emptyset$; $A_\mu$ whenever $|A_\mu|\le t$; and, for every $j\le\min\{t,|B_\mu|\}$, a set of $j$ vertices of $B_\mu$ of largest degrees.  All candidates are independent, since $\mathcal I$ is closed under subsets, and have size at most $t$.  Return a candidate of maximum cut, computed by Lemma~\ref{lem:cut}.  The number of candidates is at most $1+|M|(1+n)$ and each is computed in polynomial time, so the running time is polynomial.
+
+Among the independent sets $S$ with $|S|\le t$ and $\operatorname{cut}(S)=\mathrm{OPT}_t(G)$ let $S^*$ have the least size $\tau$.  Then every $S\in\mathcal I$ with $|S|<\tau$ satisfies $c(S)<c(S^*)$, since otherwise $S$ would be an optimal set of smaller size; that is, \eqref{eq:minimal} holds.  If $\tau=0$ or $c(S^*)=0$, then $\mathrm{OPT}_t(G)=0$ and every candidate qualifies.  Otherwise Lemma~\ref{lem:bracket} gives $S_1,S_2$ and $\mu=p/q\in M$ with $S_1,S_2\in\mathcal O(\mu)$ and $|S_1|<\tau\le|S_2|$.  Since $A_\mu$ has the least and $B_\mu$ the greatest size in $\mathcal O(\mu)$, $|A_\mu|\le|S_1|<\tau\le|S_2|\le|B_\mu|$.  Lemma~\ref{lem:round} with $A=A_\mu$ and $B=B_\mu$ shows that $A_\mu$ or the set of $\tau$ vertices of $B_\mu$ of largest degrees has at least half the cut of $S^*$.  Both are candidates, because $|A_\mu|<\tau\le t$ and $\tau\le\min\{t,|B_\mu|\}$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:minsize}]
+For $k=0$ return $\emptyset$.  Otherwise, for $t=1,\dots,n$ run the algorithm of Theorem~\ref{thm:main} to obtain $S_t$, and return $S_t$ for the least $t$ with $2\operatorname{cut}(S_t)\ge k$.  Let $\tau=\mathrm{OPT}(k)$.  An independent set of size $\tau$ cuts at least $k$ edges, so $\mathrm{OPT}_\tau(G)\ge k$ and $\operatorname{cut}(S_\tau)\ge k/2$.  Hence the returned $t$ is at most $\tau$, and $|S_t|\le t\le\mathrm{OPT}(k)$.
+\end{proof}
+
+\begin{remark}
+Lemmas~\ref{lem:cut}, \ref{lem:avg}, \ref{lem:round} and \ref{lem:bracket} hold for every finite simple graph; bipartiteness is used only in Lemma~\ref{lem:oracle}.
+\end{remark}
 
 \section{Lean scope}
 
-The module \texttt{PNP.EdgeDomination} formalizes matchings, maximal matchings and edge-dominating sets of a finite simple graph, the equality of $\mu(G)$ with the edge domination number, and the bound $3n\le10\mu(G)$ for cubic graphs on $n$ vertices.  The module \texttt{PNP.Violation} formalizes weighted instances of $\operatorname{MAX\ CSP}(\{x\lor y,\neg x\})$, the optimum $\operatorname{OPT}_w(\Psi)$, the minimum violated weight $\operatorname{Viol}(\Psi)=K-\operatorname{OPT}_w(\Psi)$, and the complement of the BHZ promise.  The module \texttt{PNP.Realization} derives the factor $25/18+5/(3n)$ from the bound $5n/12+1/2$ and $3n\le10\mu(G)$; proves that for every $\eta>0$ a cubic graph has a maximal matching of size at most $(25/18+\eta)\mu(G)$, using the bound $5n/12+1/2$ for $n\ge5/(3\eta)$ and an exact minimum maximal matching for the finitely many smaller graphs; proves the numerical gap $(1-s)/(1-c)>25/18$ for the displayed decimals, the choice of $\varepsilon$, and the crossing~\eqref{eq:mmm-crossing} with the loss $1/1000$ for every $c\ge229/250$ and $s\le0.95398c$; and proves Lemma~\ref{lem:mmm-realization}: for a graph with $\mu(G)=\lambda\operatorname{Viol}(\Psi)$ and a maximal matching of size at most $(25/18+1/1000)\mu(G)$, the size of the matching decides the promise.  The module \texttt{PNP.CitedResults} defines the constants $25/18$, $1/1000$, $229/250$ and $0.95398$ and proves their arithmetic.  The Unique Games Conjecture, the BHZ hardness theorem, the interval bounds for $\gamma^*$ and $c$, the algorithm of Cames van Batenburg (its bound $5n/12+1/2$ enters as a hypothesis), the polynomial running times, the complexity-theoretic conclusion that an NP-hard promise problem in $\mathrm P$ gives $\mathrm P=\mathrm{NP}$, and the realization $\Psi\mapsto G_\Psi$ of Lemma~\ref{lem:mmm-realization} lie outside the Lean scope.
+The module \texttt{PNP.BipartiteCover} formalizes, for every finite simple graph, independent sets, the degree sum $c(S)$, and the cut $\operatorname{cut}(S)$ as the number of ordered pairs $(u,v)$ with $u\in S$, $v\notin S$ and $uv\in E$.  It proves Lemma~\ref{lem:cut} (\texttt{cutSize\_eq\_degSum}), Lemma~\ref{lem:avg} (\texttt{exists\_top\_subset}), the rational inequality used in the proof of Lemma~\ref{lem:round} (\texttt{core\_half}), and Lemma~\ref{lem:round} (\texttt{lagrangian\_half}), including that the second set is a $\tau$-subset of $B$ of largest degree sum.  The module \texttt{PNP.Algorithm} formalizes the value $w_\mu$, the maximizers of minimum and of maximum size, and the integer weights $(n+1)(p\deg(v)-q)\pm1$ of Lemma~\ref{lem:oracle}, and proves that maximizers of these weights are maximizers of $w_{p/q}$ of minimum, respectively maximum, size (\texttt{tiebreak}); Lemma~\ref{lem:bracket} (\texttt{bracket}); the set $M$ and the candidate sets of the algorithm; Theorem~\ref{thm:main} as the statement that, for outputs of the oracle with these properties, the candidate sets contain an independent set of size at most $t$ with at least half the cut of every independent set of size at most $t$ (\texttt{algorithm\_correct}); and the corresponding statement for Corollary~\ref{cor:minsize} (\texttt{minsize\_correct}).  The module \texttt{PNP.CitedResults} records the cited minimum-cut theorem~\cite{FordFulkerson1956}, which enters only through the computation of the oracle outputs and no Lean statement.  The reduction of Lemma~\ref{lem:oracle} to a minimum cut and the polynomial running times lie outside the Lean scope.
 
 \section*{AI Provenance}
 
-OpenAI Codex assisted with the arithmetic audit, source restructuring, and manuscript preparation.  Claude (Anthropic) assisted with the organization of the repository.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
+The algorithm, Lemmas~\ref{lem:avg}--\ref{lem:bracket}, the proofs of Theorem~\ref{thm:main} and Corollary~\ref{cor:minsize}, and the Lean modules \texttt{PNP.BipartiteCover}, \texttt{PNP.Algorithm} and \texttt{PNP.CitedResults} were developed with the help of Claude (Anthropic) only; no other AI system contributed to them.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
 
 \bibliographystyle{plainurl}
 \bibliography{biblio}
