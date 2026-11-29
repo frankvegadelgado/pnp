@@ -4,76 +4,182 @@
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
 \newcommand{\OPT}{\mathrm{OPT}}
-\newcommand{\Mnae}{\mathrm{NAE\hbox{-}3SAT}}
-\newcommand{\Mfive}{\mathrm{5SAT}}
+\newcommand{\val}{\mathrm{val}}
 
-\title{MAX-NAE-3SAT to Exact MAX-$k$SAT Gadget Search}
+\title[P = NP conditional on a MAX-3-XOR gadget with small baseline-to-bonus ratio]{P = NP conditional on a MAX-3-XOR gadget with small baseline-to-bonus ratio}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
 \date{November 29, 2026}
 \subjclass[2020]{68Q17, 68Q25}
-\keywords{MAX-NAE-3SAT; MAX-$k$SAT; MAX-7SAT; gadget search; Unique Games; Lean 4}
+\keywords{MAX-3-XOR; MAX CSP; MAX 2-SAT; gadget reduction; inapproximability; Lean 4}
 
 \begin{document}
 \begin{abstract}
-We study affine reductions from MAX-NAE-3SAT to exact MAX-$k$SAT. The active candidate is selector-coupled exact MAX-7SAT. We calculate its required baseline-to-bonus ratio and rule out the corresponding independent full-width local-gadget family, both by exhaustive search through ten clauses and by an all-size counting argument formalized in Lean.
+It is NP-hard to distinguish MAX-3-XOR instances of value at least $(1-\varepsilon)m$ from those of value at most $(\tfrac12+\varepsilon)m$, and $\mathrm{MAX\ CSP}(\{x\vee y,x,\bar x\})$ has a polynomial-time algorithm of ratio $\theta\approx0.95397990$.  An affine gadget reduction from MAX-3-XOR to $\mathrm{MAX\ CSP}(\{x\vee y,x,\bar x\})$ with baseline-to-bonus ratio $A/B<(\alpha-\tfrac12)/(1-\alpha)$, $\alpha=0.95397$, would give $\mathrm{P}=\mathrm{NP}$; the threshold is $\approx9.86$.  The value $1/2$ is the value of a random assignment and the approximation barrier of MAX-3-XOR, and the condition above is necessary and sufficient for the argument to separate the two cases.  A linear-programming lower bound over gadgets whose auxiliary variables use $115$ of the $256$ possible witness vectors gives $A/B\ge9.9031$, above the threshold.  Lean~4 checks the gap-separation inequality, its converse and the arithmetic of the threshold and of the lower bounds.
 \end{abstract}
 \maketitle
 
-\section{Target transfer}
+\section{Definitions and cited results}\label{sec:defs}
 
-Suppose a local exact MAX-5SAT gadget for a NAE triple has optimum score
-\[
-A+B\mathbf{1}[\operatorname{NAE}(x,y,z)]. \tag{1}
-\]
-For an instance with $m$ clauses and NAE optimum $O$, the target optimum is $Am+BO$. An $\alpha$-approximation for the target decodes to value at least
-\[
-\frac{\alpha(Am+BO)-Am}{B}.
-\]
-As $O\ge3m/4$, its ratio is at least
-\[
-\alpha-\frac{4A}{3B}(1-\alpha). \tag{2}
-\]
+An instance $\Psi$ of MAX-3-XOR has $m$ equations $x_i\oplus x_j\oplus x_k=b$ over Boolean variables, $b\in\{0,1\}$; $\val(\Psi,a)$ is the number of equations satisfied by the assignment $a$, and $\OPT(\Psi)=\max_a\val(\Psi,a)$.
 
-For exact MAX-7SAT, a uniform random assignment gives $\alpha=127/128$. The UGC-optimal ratio for MAX-NAE-3SAT is approximately $0.9089$ \cite{BHPZ}. Substituting these values into (2), a gadget would need
-\[
-\frac AB<\frac{3(127/128-0.9089)}{4(1-127/128)}=7.9956. \tag{3}
-\]
-Such a global reduction and decoder would, conditional on UGC, imply $P=NP$ by exceeding the UGC hardness threshold. This paper does not exhibit such a gadget.
+An instance $I$ of $\mathrm{MAX\ CSP}(\{x\vee y,x,\bar x\})$ is a finite list of constraints, each of the form $x\vee y$, $x$ or $\bar x$ on Boolean variables; $\val(I,c)$ is the number of constraints satisfied by $c$ and $\OPT(I)=\max_c\val(I,c)$.  A constraint repeated $w$ times has weight $w$.
 
-\section{Full-width local gadgets}
+\begin{theorem}[\cite{Hastad2001}]\label{thm:hastad}
+For every $\varepsilon>0$ it is NP-hard to decide, given an instance $\Psi$ of MAX-3-XOR with $m$ equations, whether $\OPT(\Psi)\ge(1-\varepsilon)m$ or $\OPT(\Psi)\le(\tfrac12+\varepsilon)m$.
+\end{theorem}
 
-Consider an independent gadget with source values $x,y,z$ and four fresh values, where every target clause contains exactly these seven variables once. Each clause is false on one of the $128$ assignments. For every source triple there are sixteen assignments to the fresh variables. Let $r_C$ be the minimum number of falsified clauses among completions of a constant source triple and $r_N$ the corresponding value for a NAE triple. A distinguishing gadget has $r_N<r_C$ and
-\[
-A=L-r_C,\qquad B=r_C-r_N,
-\]
-where $L$ is the number of clauses. Since there are two constant triples and six NAE triples, each with four completions,
-\[
-32r_C+96r_N\le L. \tag{4}
-\]
+\begin{lemma}[Random assignment]\label{lem:random}
+Every instance $\Psi$ of MAX-3-XOR with $m$ equations satisfies $\OPT(\Psi)\ge\tfrac12m$, and an assignment of value at least $\tfrac12m$ is computed in polynomial time.
+\end{lemma}
 
-\begin{theorem}
-Every distinguishing independent full-width MAX-7SAT gadget satisfies $A\ge31B$.
+\begin{proof}
+A uniformly random assignment satisfies each equation with probability exactly $\tfrac12$, since the equation constrains one parity.  Fixing the variables one at a time to a value that does not decrease the conditional expectation, which is computed exactly in polynomial time, gives an assignment of value at least $\tfrac12m$.
+\end{proof}
+
+\begin{remark}[The barrier $1/2$]\label{rem:barrier}
+By Lemma~\ref{lem:random} the fraction $1/2$ is attained by a polynomial-time algorithm on every instance, and by Theorem~\ref{thm:hastad} no polynomial-time algorithm attains $\tfrac12+\varepsilon$ on instances with $\OPT(\Psi)\ge(1-\varepsilon)m$, unless $\mathrm{P}=\mathrm{NP}$.  Thus $1/2$ is the exact approximation barrier of MAX-3-XOR, also called approximation resistance \cite{Hastad2001,Hastad1997}; the advantage over the random assignment is studied in \cite{HastadVenkatesh2004}.  Consequently the soundness value $\tfrac12+\varepsilon$ of Theorem~\ref{thm:hastad} cannot be replaced by a smaller constant: by Lemma~\ref{lem:random} every instance has $\OPT(\Psi)\ge\tfrac12 m$.
+\end{remark}
+
+\begin{theorem}[\cite{BHZ}]\label{thm:bhz}
+There is a polynomial-time algorithm that returns, for every instance $I$ of $\mathrm{MAX\ CSP}(\{x\vee y,x,\bar x\})$, an assignment $c$ with $\val(I,c)\ge\theta\,\OPT(I)$, where $\theta\approx0.95397990$.  In particular the ratio $\alpha=0.95397$ is attained.
+\end{theorem}
+
+\section{The gadget and the main theorem}\label{sec:main}
+
+\begin{definition}[Gadget]\label{def:gadget}
+Let $A\ge0$ and $B>0$ be integers and $n\ge0$.  A \emph{gadget} consists of two instances $\Gamma_0,\Gamma_1$ of $\mathrm{MAX\ CSP}(\{x\vee y,x,\bar x\})$ over the variables $x_1,x_2,x_3,t_1,\dots,t_n$ such that for $b\in\{0,1\}$ and every $a\in\{0,1\}^3$
+\[
+\max_{t\in\{0,1\}^n}\val\bigl(\Gamma_b,(a,t)\bigr)=A+B\cdot[\,a_1\oplus a_2\oplus a_3=b\,].
+\]
+\end{definition}
+
+Given an instance $\Psi$ of MAX-3-XOR, let $I_\Psi$ be the union, over the equations $x_i\oplus x_j\oplus x_k=b$ of $\Psi$, of a copy of $\Gamma_b$ with $(x_1,x_2,x_3)$ replaced by $(x_i,x_j,x_k)$ and with fresh variables in place of $t_1,\dots,t_n$.  It has size polynomial in $|\Psi|$.
+
+\begin{lemma}[Composition]\label{lem:comp}
+$\OPT(I_\Psi)=Am+B\,\OPT(\Psi)$, and $\val(I_\Psi,c)\le Am+B\,\val(\Psi,c|_{X})$ for every assignment $c$ of $I_\Psi$, where $c|_X$ is the restriction of $c$ to the variables of $\Psi$.
+\end{lemma}
+
+\begin{proof}
+The auxiliary variables of different copies are disjoint, so $\max_t\val(I_\Psi,(a,t))=\sum_e\bigl(A+B[a\text{ satisfies }e]\bigr)=Am+B\val(\Psi,a)$ for every assignment $a$ of the variables of $\Psi$.  Maximizing over $a$ gives the equality, and bounding $\val(I_\Psi,c)$ by the maximum over the auxiliary part gives the inequality.
+\end{proof}
+
+\begin{lemma}[Gap separation]\label{lem:gap}
+Let $0\le A$, $0<B$, $\alpha\le1$ be rationals with $A(1-\alpha)<B(\alpha-\tfrac12)$.  There is a rational $\varepsilon>0$ with $A+B(\tfrac12+\varepsilon)<\alpha\bigl(A+B(1-\varepsilon)\bigr)$.
+\end{lemma}
+
+\begin{proof}
+Put $D=B(\alpha-\tfrac12)-A(1-\alpha)>0$ and $\varepsilon=D/(2B(1+\alpha))$.  Then $B\varepsilon(1+\alpha)=D/2$, and $\alpha(A+B(1-\varepsilon))-A-B(\tfrac12+\varepsilon)=D-B\varepsilon(1+\alpha)=D/2>0$.
+\end{proof}
+
+\begin{lemma}[Converse of Lemma~\ref{lem:gap}]\label{lem:conv}
+Let $0\le\alpha$, $0<B$ be rationals with $B(\alpha-\tfrac12)\le A(1-\alpha)$.  Then $\alpha\bigl(A+B(1-\varepsilon)\bigr)\le A+B(\tfrac12+\varepsilon)$ for every $\varepsilon\ge0$.
+\end{lemma}
+
+\begin{proof}
+$\alpha(A+B(1-\varepsilon))\le\alpha(A+B)=A+\tfrac12B+\bigl(B(\alpha-\tfrac12)-A(1-\alpha)\bigr)\le A+\tfrac12B\le A+B(\tfrac12+\varepsilon)$.
+\end{proof}
+
+By Remark~\ref{rem:barrier}, $\OPT(I_\Psi)\ge(A+\tfrac12B)m$ for every instance $\Psi$ (Lemmas~\ref{lem:comp} and~\ref{lem:random}), so the soundness bound $(A+B(\tfrac12+\varepsilon))m$ of the argument below cannot be lowered, and by Lemma~\ref{lem:conv} the comparison of the two bounds succeeds for some $\varepsilon>0$ exactly when $A/B<(\alpha-\tfrac12)/(1-\alpha)$.  Hence the threshold $(\alpha-\tfrac12)/(1-\alpha)$ is the limit of the method for any gadget from MAX-3-XOR.
+
+\begin{theorem}\label{thm:main}
+If a gadget with $A/B<(\alpha-\tfrac12)/(1-\alpha)$ exists for $\alpha=0.95397$, then $\mathrm{P}=\mathrm{NP}$.
 \end{theorem}
 
 \begin{proof}
-From (4),
-\[
-A=L-r_C\ge31r_C+96r_N\ge31(r_C-r_N)=31B.
-\]
+Take $\varepsilon$ from Lemma~\ref{lem:gap}.  Given an instance $\Psi$ of MAX-3-XOR with $m$ equations, build $I_\Psi$ and run the algorithm of Theorem~\ref{thm:bhz} with ratio $\alpha$ to obtain $c$ with $V=\val(I_\Psi,c)\ge\alpha\OPT(I_\Psi)$.  If $\OPT(\Psi)\ge(1-\varepsilon)m$, Lemma~\ref{lem:comp} gives $V\ge\alpha(A+B(1-\varepsilon))m$.  If $\OPT(\Psi)\le(\tfrac12+\varepsilon)m$, Lemma~\ref{lem:comp} gives $V\le(A+B(\tfrac12+\varepsilon))m$.  By the choice of $\varepsilon$ these two bounds are separated, so comparing $V$ with $\alpha(A+B(1-\varepsilon))m$ decides the problem of Theorem~\ref{thm:hastad}, which is NP-hard.
 \end{proof}
 
-Thus this family cannot meet (3). The PowerShell search program exhaustively enumerates its score profiles through ten clauses and finds no distinguishing profile; at least 32 clauses are required. The remaining candidate shares the four selector variables across all source clauses. That selector-coupled promise requires an aggregate decoder for the sixteen selector orientations and is not covered by the independent local bound.
+\begin{proposition}\label{prop:threshold}
+For $\alpha=0.95397$ the threshold $(\alpha-\tfrac12)/(1-\alpha)$ lies between $9.8$ and $9.9$, and $A=21$, $B=1$ does not satisfy $A(1-\alpha)<B(\alpha-\tfrac12)$.
+\end{proposition}
 
-\section{Formalization}
+\begin{proof}
+$(\alpha-\tfrac12)/(1-\alpha)=45397/4603\approx9.8625$, and $21\cdot0.04603=0.96663>0.45397$.
+\end{proof}
 
-Module \texttt{PNP.NaeFive} formalizes the arithmetic theorem $31B\le A$, the threshold calculation in (3), and its strict comparison with 31. The search program is separate and reproducible. The outstanding task is an aggregate decoder for the selector-coupled promise.
+\section{Computed gadgets}\label{sec:data}
 
-\begin{thebibliography}{1}
-\bibitem{BHPZ} J. Brakensiek, N. Huang, A. Potechin, and U. Zwick,
-\emph{On the Mysteries of MAX NAE-SAT}, SIAM J. Comput., 2024.
-\end{thebibliography}
+For $n$ auxiliary variables, the minimum of $A$ (with $B=1$) over gadgets in the sense of Definition~\ref{def:gadget} is a mixed-integer linear program: the weight of each constraint $x\vee y$, $x$, $\bar x$ over the $3+n$ variables is a variable in $[0,200]$, the baseline satisfies $A\le40$, and a binary variable per assignment $(a,t)$ selects the witness $t$ that attains the required value.  It was solved exactly with HiGHS.  The two gadgets $\Gamma_0,\Gamma_1$ share $A$.
+
+\begin{center}
+\begin{tabular}{c|c|c}
+auxiliary variables $n$ & minimum $A/B$ & status\\\hline
+0 & none with $A\le40$ & infeasible\\
+1 & 26 & optimal\\
+2 & 24 & optimal\\
+3 & 21 & optimal\\
+4 & 21 & optimal\\
+5 & 21 & best found, time limit $300$\,s
+\end{tabular}
+\end{center}
+
+All values exceed the threshold of Proposition~\ref{prop:threshold}.  A gadget with $n=3$, $A=21$, $B=1$ (constraint weights; $\Gamma_0$ and $\Gamma_1$ share $A$ and $B$):
+
+\medskip\noindent
+$\Gamma_0$, variables $x,y,z,t_1,t_2,t_3$:
+\begin{align*}
+&1:\ \bar x,\ \bar y,\ \bar z; \qquad 2:\ \bar t_1,\ \bar t_2,\ \bar t_3;\\
+&2:\ x\vee t_2,\ x\vee t_3,\ y\vee t_1,\ y\vee t_3,\ z\vee t_1,\ z\vee t_2,\ t_1\vee t_2,\ t_1\vee t_3; \qquad 3:\ t_2\vee t_3.
+\end{align*}
+$\Gamma_1$, variables $x,y,z,t_2$:
+\begin{align*}
+&3:\ \bar x,\ \bar y,\ \bar z; \qquad 4:\ \bar t_2;\\
+&2:\ x\vee y,\ x\vee z,\ y\vee z; \qquad 4:\ x\vee t_2,\ y\vee t_2,\ z\vee t_2.
+\end{align*}
+
+\section{Lower bound over witness vectors}\label{sec:lower}
+
+Fix $b\in\{0,1\}$ and a gadget $\Gamma_b$ with $B=1$.  For each $a\in\{0,1\}^3$ fix a \emph{witness}, an assignment of the auxiliary variables at which the maximum in Definition~\ref{def:gadget} is attained.  The \emph{witness vector} of an auxiliary variable $t$ is $v(t)\in\{0,1\}^8$, where $v(t)_a$ is the value of $t$ in the witness for $a$.
+
+\begin{lemma}[Normal form]\label{lem:normal}
+If a gadget with baseline $A$ exists, then one exists with the same $A$ and $B$ whose auxiliary variables have pairwise different witness vectors; in particular it has at most $256$ auxiliary variables.
+\end{lemma}
+
+\begin{proof}
+If $v(t)=v(t')$, replace $t'$ by $t$ everywhere; the constraint $t\vee t'$ becomes $t$, and $\bar t'$ becomes $\bar t$.  Every witness keeps its satisfied weight, because $t$ and $t'$ agree there.  Every assignment of the new gadget extends, by $t':=t$, to an assignment of the old gadget with the same satisfied weight, so the upper bounds $A+[\,a_1\oplus a_2\oplus a_3=b\,]$ persist.  Repeat until the vectors are pairwise different.
+\end{proof}
+
+\begin{lemma}[Symmetry]\label{lem:sym}
+Let $S_3$ permute $x_1,x_2,x_3$ and permute the witness vectors accordingly.  If a gadget with baseline $A$ exists, then one exists with the same $A$ and $B$ and with constraint weights invariant under $S_3$.
+\end{lemma}
+
+\begin{proof}
+Renaming the source variables of $\Gamma_b$ by $\pi\in S_3$ gives a gadget with the same $A$ and $B$, because the parity of $a$ is invariant under permutations.  The disjoint union of the six renamed copies, with all weights divided by $6$ and the auxiliary variables disjoint, has maximum over the auxiliary variables equal to the average of the six maxima, that is $A+[\,a_1\oplus a_2\oplus a_3=b\,]$.  Its weights are $S_3$-invariant; Lemma~\ref{lem:normal} preserves this.
+\end{proof}
+
+Let $S\subseteq\{0,1\}^8$ be closed under $S_3$.  A gadget as in Lemmas~\ref{lem:normal} and~\ref{lem:sym} with auxiliary vectors in $S$ is a point $(A,w)$, $w\ge0$ the weights on the orbits of constraints over the variables $x_1,x_2,x_3$ and one auxiliary variable per vector of $S$, satisfying: (i) for each $a\in\{000,100,110,111\}$ the satisfied weight of the witness equals $A+[\,a_1\oplus a_2\oplus a_3=b\,]$; (ii) for every assignment $\sigma$ of all variables, the satisfied weight is at most $A+[\,a(\sigma)_1\oplus a(\sigma)_2\oplus a(\sigma)_3=b\,]$.
+
+\begin{lemma}[Relaxation]\label{lem:relax}
+For every finite set $R$ of assignments, the minimum of $A$ over $(A\ge0,w\ge0)$ satisfying (i) and (ii) for $\sigma\in R$ is at most the baseline of every such gadget.
+\end{lemma}
+
+\begin{proof}
+A gadget satisfies (i) and (ii) for all $\sigma$, hence for $\sigma\in R$.
+\end{proof}
+
+\begin{proposition}[Computed]\label{prop:lower}
+Let $S$ be the closure under $S_3$ of $40$ witness vectors sampled with \texttt{numpy.random.default\_rng(1)}; it has $115$ vectors.  For $b=0$ the linear program of Lemma~\ref{lem:relax} with $788$ inequality rows has optimum $9.906206$, and for $b=1$ with $836$ rows it has optimum $9.903148$.  Hence every gadget with $B=1$ whose auxiliary variables have witness vectors in $S$ has $A\ge9.903148>45397/4603$.
+\end{proposition}
+
+The rows are the assignments found by the script \texttt{experiments/xor3\_bhz\_exact\_minimum.py}, run as \texttt{python experiments/xor3\_bhz\_exact\_minimum.py --vectors 40}: $100$ random assignments for each of the four orbit representatives of $a$ and one violated assignment per iteration and representative, found by a mixed-integer program over the auxiliary values.  The optima are floating-point values of HiGHS.  The sample is random; the full console output of this run is stored in \texttt{experiments/xor3\_bhz\_exact\_minimum.txt}.  By Lemma~\ref{lem:normal}, the same program with \texttt{--vectors 0}, which uses all $256$ vectors, treats all gadgets.
+
+\section{Formalization}\label{sec:lean}
+
+Module \texttt{PNP.Gadget} proves Lemma~\ref{lem:gap} (\texttt{gap\_separation}), Lemma~\ref{lem:conv} (\texttt{gap\_necessary}), Proposition~\ref{prop:threshold} (\texttt{threshold\_value}, \texttt{gadget\_misses}) and the comparison of the bounds of Proposition~\ref{prop:lower} with the threshold (\texttt{computed\_bounds\_above\_threshold}).  Theorems~\ref{thm:hastad} and~\ref{thm:bhz}, Lemmas~\ref{lem:random}, \ref{lem:comp}, \ref{lem:normal}, \ref{lem:sym} and~\ref{lem:relax}, Theorem~\ref{thm:main} and the computations of Sections~\ref{sec:data} and~\ref{sec:lower} are not formalized.
+
+\section*{AI Provenance}
+
+Lemmas~\ref{lem:random}, \ref{lem:comp}, \ref{lem:gap} and~\ref{lem:conv}, \ref{lem:normal}, \ref{lem:sym} and~\ref{lem:relax}, Remark~\ref{rem:barrier}, Theorem~\ref{thm:main}, Propositions~\ref{prop:threshold} and~\ref{prop:lower}, the search script and the Lean module \texttt{PNP.Gadget} were developed with the help of Claude (Anthropic) only; no other AI system contributed to them.  The author directed and reviewed the mathematical development, verified the AI-assisted material, and is responsible for every claim and for the final submission.
+
+\bibliographystyle{plainurl}
+\bibliography{biblio}
 
 \end{document}

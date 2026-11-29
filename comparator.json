@@ -2,7 +2,11 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.full_width_baseline"
+    "PNP.Public.gap_separation",
+    "PNP.Public.gap_necessary",
+    "PNP.Public.threshold_value",
+    "PNP.Public.gadget_misses",
+    "PNP.Public.computed_bounds_above_threshold"
   ],
   "definition_names": [],
   "permitted_axioms": [

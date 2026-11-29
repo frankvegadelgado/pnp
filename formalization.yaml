@@ -1,7 +1,7 @@
-version: v0.5
+version: v0.6
 project:
-  name: "MAX-NAE-3SAT to exact MAX-kSAT gadget search"
-  description: "Lean 4 arithmetic bounds and exhaustive independent full-width searches for MAX-NAE-3SAT to exact MAX-kSAT gadgets."
+  name: "P = NP conditional on a MAX-3-XOR gadget with small baseline-to-bonus ratio"
+  description: "Lean 4 arithmetic and an exact gadget search for a conditional implication: an affine gadget reduction from MAX-3-XOR (Hastad gap hardness) to MAX CSP({x or y, x, not x}) with A/B < (alpha - 1/2)/(1 - alpha), alpha = 0.95397 below the BHZ ratio 0.95397990, would give P = NP. A linear program over gadgets with auxiliary witness vectors in a symmetric set of 115 of the 256 vectors gives A/B >= 9.9031. Lean checks the gap-separation inequality and the threshold arithmetic."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -14,36 +14,49 @@ classification:
 paper: paper.tex
 lean_toolchain_file: lean-toolchain
 sources:
-  - title: "MAX-NAE-3SAT to exact MAX-kSAT gadget search"
+  - title: "P = NP conditional on a MAX-3-XOR gadget with small baseline-to-bonus ratio"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
-  - title: "On the Mysteries of MAX NAE-SAT"
+  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
     type: article
     relationship: cited
-    authors: ["Joshua Brakensiek", "Neng Huang", "Aaron Potechin", "Uri Zwick"]
-    url: "https://arxiv.org/abs/2009.10677"
+    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
+    url: "https://arxiv.org/abs/2310.12911"
+  - title: "Some optimal inapproximability results"
+    type: article
+    relationship: cited
+    authors: ["Johan Hastad"]
+  - title: "On the advantage over a random assignment"
+    type: article
+    relationship: cited
+    authors: ["Johan Hastad", "Srinivasan Venkatesh"]
+automation:
+  methods:
+    - method: manual
+      notes: "The author states the gadget condition and reviews the argument."
+    - method: other
+      notes: "Claude (Anthropic) assisted with the Lean module, the search script, the manuscript and the repository files. The author reviewed the AI-assisted content."
+review:
+  status: "self-assessed"
+  notes: "The primary theorem is conditional on a gadget below the threshold; the computed gadgets do not reach it."
 main_result:
-  name: PNP.NaeFive.fullWidthSeven_baseline_bound
-  statement: "Every distinguishing independent full-width exact-MAX-7SAT gadget has baseline at least 31 times its NAE bonus."
-  lean_modules: [PNP.Nae]
-additional_results:
-  - name: PNP.NaeFive.required_seven_baseline_bound
-    statement: "The MAX-7SAT 127/128 route requires baseline-to-bonus ratio below 7.9956 to cross the 0.9089 NAE target."
-    lean_modules: [PNP.Nae]
-  - name: PNP.NaeFive.fullWidthSeven_bound_too_large
-    statement: "The independent full-width lower bound 31 is strictly greater than 7.9956."
-    lean_modules: [PNP.Nae]
+  name: PNP.Gadget.gap_separation
+  paper_theorem: thm:main
+  statement: "If 0 <= A, 0 < B, alpha <= 1 and A(1 - alpha) < B(alpha - 1/2), then there is a rational eps > 0 with A + B(1/2 + eps) < alpha(A + B(1 - eps))."
+  implication_for_p_vs_np: "A gadget with A/B < (alpha - 1/2)/(1 - alpha), alpha = 0.95397, implies P = NP. Lean proves the gap-separation inequality and the threshold arithmetic; Hastad's theorem, the BHZ algorithm, the composition lemma and the complexity-theoretic conclusion are outside Lean."
+  lean_modules: [PNP.Gadget]
+  cited_hypotheses: ["Hastad: NP-hardness of distinguishing MAX-3-XOR value >= (1 - eps)m from <= (1/2 + eps)m", "BHZ: polynomial-time algorithm of ratio 0.95397990 for MAX CSP({x or y, x, not x})"]
+  open_conditions_not_from_references: ["affine gadget from MAX-3-XOR to MAX CSP({x or y, x, not x}) with A/B < 9.8625"]
 modules:
-  - name: PNP.NaeFive
-    path: PNP/Nae.lean
-    status: formalized
-    notes: "Affine-score arithmetic and independent full-width obstructions for exact MAX-5SAT and MAX-7SAT."
-search:
-  script: tools/search_max7_fullwidth.ps1
-  scope: "Independent full-width exact seven-literal clauses over x,y,z and four local padding variables, through ten clauses."
-  result: "No distinguishing profile exists through ten clauses."
-  candidate_promise: "Selector-coupled exact MAX-7SAT with four selector variables shared globally across gadgets."
+  - name: PNP.Gadget
+    path: PNP/Gadget.lean
+    status: formalized_arithmetic
+    notes: "Gap separation, its converse, threshold value between 9.8 and 9.9, the computed A = 21, B = 1 missing the condition, and the comparison of the lower bounds 9.903148 and 9.906206 with the threshold."
 unformalized_in_lean:
-  - "An aggregate decoder for the selector-coupled MAX-7SAT promise."
-  - "A syntax-level reduction and OPT-level transfer for a candidate gadget."
+  - "Hastad's theorem and the random-assignment lemma (barrier 1/2)"
+  - "The BHZ algorithm"
+  - "The composition lemma"
+  - "The computed gadgets and the minima of A/B"
+  - "The normal-form, symmetry and relaxation lemmas and the linear-programming lower bounds"
+  - "The complexity-theoretic conclusion"
