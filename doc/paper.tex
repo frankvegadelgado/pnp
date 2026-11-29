@@ -6,11 +6,8 @@
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
-\theoremstyle{definition}
-\newtheorem{definition}[theorem]{Definition}
 \newcommand{\OPT}{\mathrm{OPT}}
 \newcommand{\val}{\mathrm{val}}
-\newcommand{\NAE}{\mathrm{NAE}}
 
 \title[P = NP conditional on the NP-hardness of MAX-XOROR instances from MAX NAE-3SAT]{P = NP conditional on the NP-hardness of MAX-XOROR instances obtained from MAX NAE-3SAT}
 \author{Frank Vega}
@@ -28,9 +25,9 @@ A MAX-XOROR clause has the form $\ell_1\vee(\ell_2\oplus\ell_3)$ for literals $\
 
 \section{Definitions and cited result}\label{sec:defs}
 
-A \emph{literal} is a Boolean variable or its negation.  An instance $\Phi$ of MAX NAE-3SAT is a list of $m$ clauses $(\ell_1,\ell_2,\ell_3)$ of literals; a clause is satisfied by an assignment $\sigma$ if its three literals do not all take the same value.  $\val(\Phi,\sigma)$ is the number of satisfied clauses and $\OPT(\Phi)=\max_\sigma\val(\Phi,\sigma)$.
+A \emph{literal} is a Boolean variable or its negation.  An instance $\Phi$ of MAX NAE-3SAT is a list of $m$ clauses $(\ell_1,\ell_2,\ell_3)$ of literals on three distinct variables; a clause is satisfied by an assignment $\sigma$ if its three literals do not all take the same value.  $\val(\Phi,\sigma)$ is the number of satisfied clauses and $\OPT(\Phi)=\max_\sigma\val(\Phi,\sigma)$.
 
-An instance $\Xi$ of MAX-XOROR is a list of clauses $(\ell_1,\ell_2,\ell_3)$ of literals; a clause is satisfied by an assignment if $\ell_1=1$ or $\ell_2\oplus\ell_3=1$.  $\val(\Xi,\tau)$ and $\OPT(\Xi)$ are defined as above, and $|\Xi|$ denotes the number of clauses.
+An instance $\Xi$ of MAX-XOROR is a list of clauses $(\ell_1,\ell_2,\ell_3)$ of literals on three distinct variables; a clause is satisfied by an assignment if $\ell_1=1$ or $\ell_2\oplus\ell_3=1$.  $\val(\Xi,\tau)$ and $\OPT(\Xi)$ are defined as above, and $|\Xi|$ denotes the number of clauses.
 
 \begin{theorem}[\cite{BHPZ}]\label{thm:alg}
 There is a polynomial-time algorithm that returns, for every instance $\Phi$ of MAX NAE-3SAT, an assignment $\sigma$ with $\val(\Phi,\sigma)\ge\rho\,\OPT(\Phi)$, where $\rho\approx0.9089$.  In particular $\rho\ge0.908$.
@@ -55,7 +52,7 @@ Suppose $x=y=z$.  Then $x\oplus y=y\oplus z=z\oplus x=0$, so the first three cla
 Suppose $x,y,z$ are not all equal.  The three values $x\oplus y$, $y\oplus z$, $z\oplus x$ add to $0$ modulo $2$ and are not all $0$, so exactly two of them equal $1$ and one equals $0$.  If $x\oplus y=0$ take $a=1$, $b=0$, $c=0$: the first clause holds because $a=1$, the second and third because their parities equal $1$, and the fourth because $a\oplus b=1$.  If $y\oplus z=0$ take $a=0$, $b=1$, $c=0$.  If $z\oplus x=0$ take $a=1$, $b=0$, $c=1$: the third clause holds because $c=1$, the first and second because their parities equal $1$, and the fourth because $a\oplus b=1$.  In each case all four clauses are satisfied.
 \end{proof}
 
-For an instance $\Phi$ with clauses $C_1,\dots,C_m$ let $\Xi(\Phi)$ be the concatenation of $\Xi_{C_1},\dots,\Xi_{C_m}$ with disjoint fresh variables for each clause, whose literals $a_i,b_i,c_i$ have arbitrary signs.  Thus every position of every clause of $\Xi(\Phi)$ holds a literal.  Let $\mathcal F$ be the set of instances $\Xi(\Phi)$.  The map $\Phi\mapsto\Xi(\Phi)$ is computable in polynomial time, and $\Phi$ is computed from $\Xi(\Phi)$ in polynomial time, because the clauses are listed in blocks of four.  Note $|\Xi(\Phi)|=4m$.
+For an instance $\Phi$ with clauses $C_1,\dots,C_m$ let $\Xi(\Phi)$ be the concatenation of $\Xi_{C_1},\dots,\Xi_{C_m}$ with disjoint fresh variables for each clause, whose literals $a_i,b_i,c_i$ have arbitrary signs.  Thus every position of every clause of $\Xi(\Phi)$ holds a literal.  If the three literals of every clause of $\Phi$ are on three distinct variables, then the three literals of each of the four clauses of $\Xi_C$ are on three distinct variables: the pairs of variables in $\Xi_C$ are $\{a,x,y\}$, $\{b,y,z\}$, $\{c,z,x\}$, $\{c,a,b\}$, and $a,b,c$ are distinct from each other and from $x,y,z$.  Let $\mathcal F$ be the set of instances $\Xi(\Phi)$.  The map $\Phi\mapsto\Xi(\Phi)$ is computable in polynomial time, and $\Phi$ is computed from $\Xi(\Phi)$ in polynomial time, because the clauses are listed in blocks of four.  Note $|\Xi(\Phi)|=4m$.
 
 \begin{lemma}[Composition]\label{lem:comp}
 For every instance $\Phi$ with $m$ clauses:
@@ -98,7 +95,7 @@ The hypothesis of Theorem~\ref{thm:main} is not established in this paper.
 
 \section{Formalization}\label{sec:lean}
 
-Module \texttt{PNP.Gadget} proves Lemma~\ref{lem:gadget} for all Boolean values (\texttt{nae\_gadget\_value}, including every choice of signs of $a,b,c$), the inequality $\frac{3+\rho}{4}\le\frac{3+\rho x}{3+x}$ (\texttt{ratio\_lower}), its consequence $0.977\le\frac{3+\rho x}{3+x}$ for $\rho\ge0.908$ (\texttt{family\_ratio}), and the comparison $n<r\,y$ used in the proof of Theorem~\ref{thm:main} (\texttt{decide\_gap}).  Theorem~\ref{thm:alg}, Lemma~\ref{lem:comp}, Proposition~\ref{prop:ratio} and Theorem~\ref{thm:main} are not formalized.
+Module \texttt{PNP.Gadget} proves Lemma~\ref{lem:gadget} for all Boolean values (\texttt{nae\_gadget\_value}, including every choice of signs of $a,b,c$), the inequality $\frac{3+\rho}{4}\le\frac{3+\rho x}{3+x}$ (\texttt{ratio\_lower}), its consequence $0.977\le\frac{3+\rho x}{3+x}$ for $\rho\ge0.908$ (\texttt{family\_ratio}), and the comparison $n<r\,y$ used in the proof of Theorem~\ref{thm:main} (\texttt{decide\_gap}), and that the four clauses of the gadget have three distinct variables each when the six literals are on six distinct variables (\texttt{gadget\_distinct}).  Theorem~\ref{thm:alg}, Lemma~\ref{lem:comp}, Proposition~\ref{prop:ratio} and Theorem~\ref{thm:main} are not formalized.
 
 \section*{AI Provenance}
 

@@ -50,4 +50,34 @@ theorem decide_gap (r y n : ℚ) (hr : 977 / 1000 ≤ r) (hy : 0 ≤ y)
     (h : n < 977 / 1000 * y) : n < r * y :=
   lt_of_lt_of_le h (mul_le_mul_of_nonneg_right hr hy)
 
+/-! ### Distinct variables
+
+A MAX-XOROR clause `ℓx ∨ (ℓy ⊕ ℓz)` is a triple of literals, and it is
+`Distinct` when its three literals are on three different variables. -/
+
+abbrev Clause (V : Type*) := (V × Bool) × (V × Bool) × (V × Bool)
+
+/-- The three literals are on three distinct variables. -/
+def Distinct {V : Type*} (c : Clause V) : Prop :=
+  c.1.1 ≠ c.2.1.1 ∧ c.1.1 ≠ c.2.2.1 ∧ c.2.1.1 ≠ c.2.2.1
+
+/-- The four clauses `a ∨ (x ⊕ y)`, `b ∨ (y ⊕ z)`, `c ∨ (z ⊕ x)`, `¬c ∨ (a ⊕ b)`. -/
+def gadgetClauses {V : Type*} (x y z a b c : V × Bool) : List (Clause V) :=
+  [(a, x, y), (b, y, z), (c, z, x), ((c.1, !c.2), a, b)]
+
+/-- If `x, y, z, a, b, c` are on six distinct variables, the four clauses are `Distinct`. -/
+theorem gadget_distinct {V : Type*} (x y z a b c : V × Bool)
+    (hxy : x.1 ≠ y.1) (hyz : y.1 ≠ z.1) (hzx : z.1 ≠ x.1)
+    (hab : a.1 ≠ b.1) (hbc : b.1 ≠ c.1) (hca : c.1 ≠ a.1)
+    (hax : a.1 ≠ x.1) (hay : a.1 ≠ y.1) (hby : b.1 ≠ y.1) (hbz : b.1 ≠ z.1)
+    (hcz : c.1 ≠ z.1) (hcx : c.1 ≠ x.1) :
+    ∀ cl ∈ gadgetClauses x y z a b c, Distinct cl := by
+  intro cl hcl
+  simp [gadgetClauses] at hcl
+  rcases hcl with rfl | rfl | rfl | rfl
+  · exact ⟨hax, hay, hxy⟩
+  · exact ⟨hby, hbz, hyz⟩
+  · exact ⟨hcz, hcx, hzx⟩
+  · exact ⟨hca, hbc.symm, hab⟩
+
 end PNP.Gadget

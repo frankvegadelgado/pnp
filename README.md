@@ -9,7 +9,7 @@ Lean 4 formalization and manuscript (`doc/paper.tex`). A MAX-XOROR clause is `â„
 | `doc/paper.tex`, `doc/biblio.bib` | The manuscript and its bibliography. |
 | `doc/formalization.md` | What Lean proves, what is cited, what is not formalized. |
 | `formalization.yaml` | Machine-readable inventory. |
-| `PNP/Gadget.lean` | The gadget value on every assignment and the ratio inequalities. |
+| `PNP/Gadget.lean` | The gadget value on every assignment, the distinct variables of its clauses and the ratio inequalities. |
 | `Challenge.lean`, `Solution.lean`, `comparator.json` | Standalone challenge and its solution, compared by `lake comparator`. |
 | `scripts/` | Lean and comparator checks. |
 
@@ -20,6 +20,7 @@ Lean 4 formalization and manuscript (`doc/paper.tex`). A MAX-XOROR clause is `â„
 | Lemma `lem:gadget` | `nae_gadget_value` |
 | Proposition `prop:ratio` (inequality) | `ratio_lower`, `family_ratio` |
 | Theorem `thm:main` (comparison) | `decide_gap` |
+| Distinct variables in the gadget clauses | `gadget_distinct` |
 
 ## Not formalized in Lean
 

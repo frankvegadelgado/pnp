@@ -44,7 +44,7 @@ modules:
   - name: PNP.Gadget
     path: PNP/Gadget.lean
     status: formalized_arithmetic
-    notes: "Gadget value on every assignment, the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x), the bound 0.977 for rho >= 0.908, and the comparison used to separate the two cases of the gap problem."
+    notes: "Gadget value on every assignment, the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x), the bound 0.977 for rho >= 0.908, distinctness of the variables in the four gadget clauses, and the comparison used to separate the two cases of the gap problem."
 unformalized_in_lean:
   - "The algorithm for MAX NAE-3SAT"
   - "The composition lemma"

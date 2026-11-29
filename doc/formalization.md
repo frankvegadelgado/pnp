@@ -19,6 +19,7 @@ Theorem `thm:main`: **if there is a polynomial-time many-one reduction from sati
 | Lemma `lem:gadget` | Gadget | `nae_gadget_value` |
 | Proposition `prop:ratio` (inequality) | Gadget | `ratio_lower`, `family_ratio` |
 | Theorem `thm:main` (comparison) | Gadget | `decide_gap` |
+| Distinct variables in the gadget clauses | Gadget | `gadget_distinct` (`Distinct`, `gadgetClauses`) |
 
 `comparator.json` lists the public versions (namespace `PNP.Public`) of these theorems; `Challenge.lean` imports only Mathlib and `Solution.lean` proves the same statements from the project module.
 
