@@ -22,6 +22,7 @@ Håstad's *Some Optimal Inapproximability Results* (JACM, 2001) establishes the 
 | Paper | Lean (`PNP.Gadget`) |
 |---|---|
 | Lemma `lem:gadget` | `nae_gadget_value` |
+| Proposition `prop:distinct` & `prop:hastad_coverage` (distinct variables) | `gadget_distinct` |
 | Proposition `prop:ratio` (inequality) | `ratio_lower`, `family_ratio` |
 | Theorem `thm:main` (comparison) | `decide_gap` |
 | Distinct variables in the gadget clauses | `gadget_distinct` |
