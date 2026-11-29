@@ -194,14 +194,14 @@ theorem sum_ind (c : Clause V) :
   unfold satSet
   rw [Finset.card_filter]
 
-theorem avg_aux : ∀ (ψ : List (Clause V)), (∀ c ∈ ψ, WellFormed c) →
+theorem avg_aux : ∀ (ψ : List (Clause V)), (∀ c ∈ ψ, Distinct c) →
     3 * ψ.length * Fintype.card (V → Bool) ≤ 4 * ∑ σ : V → Bool, oxCount ψ σ := by
   intro ψ
   induction ψ with
   | nil => intro _; simp
   | cons c ψ ih =>
     intro h
-    have hc := three_le c (h c (by simp)).1
+    have hc := three_le c (h c (by simp))
     have ih' := ih (fun d hd => h d (by simp [hd]))
     have hone : ∀ σ, oxCount (c :: ψ) σ
         = oxCount ψ σ + (if oxSat c σ = true then 1 else 0) := by
@@ -213,7 +213,7 @@ theorem avg_aux : ∀ (ψ : List (Clause V)), (∀ c ∈ ψ, WellFormed c) →
     rw [hsum, List.length_cons]
     nlinarith [ih', hc]
 
-theorem exists_three_quarters (ψ : List (Clause V)) (h : ∀ c ∈ ψ, WellFormed c) :
+theorem exists_three_quarters (ψ : List (Clause V)) (h : ∀ c ∈ ψ, Distinct c) :
     ∃ σ : V → Bool, 3 * ψ.length ≤ 4 * oxCount ψ σ := by
   by_contra hne0
   have hne : ∀ σ : V → Bool, 4 * oxCount ψ σ < 3 * ψ.length :=
@@ -227,7 +227,7 @@ theorem exists_three_quarters (ψ : List (Clause V)) (h : ∀ c ∈ ψ, WellForm
   nlinarith [this, hlt]
 
 /-- Averaging: `OPT_OX(ψ) ≥ (3/4) m_ψ`. -/
-theorem three_mul_le_oxOpt (ψ : List (Clause V)) (h : ∀ c ∈ ψ, WellFormed c) :
+theorem three_mul_le_oxOpt (ψ : List (Clause V)) (h : ∀ c ∈ ψ, Distinct c) :
     3 * ψ.length ≤ 4 * oxOpt ψ := by
   obtain ⟨σ, hσ⟩ := exists_three_quarters ψ h
   have := Finset.le_sup (f := oxCount ψ) (Finset.mem_univ σ)
@@ -286,7 +286,7 @@ theorem no_rep3 {φ : List (Clause V)} (h : No φ) : No (rep3 φ) := by
 
 /-- Under the identity, the test `m ≤ 3 m_ψ` separates the YES and NO cases. -/
 theorem separates (φ : List (Clause V)) (ψ : List (Clause W)) (hid : Identity φ ψ)
-    (hψ : ∀ c ∈ ψ, WellFormed c) :
+    (hψ : ∀ c ∈ ψ, Distinct c) :
     (Yes φ → φ.length ≤ 3 * ψ.length) ∧ (No φ → ¬ φ.length ≤ 3 * ψ.length) := by
   have hlow := three_mul_le_oxOpt ψ hψ
   have hup := oxOpt_le_length ψ
@@ -302,7 +302,7 @@ theorem separates (φ : List (Clause V)) (ψ : List (Clause W)) (hid : Identity 
 /-- Main statement: for every `φ`, a constructed `ψ` satisfying the identity for the
 replicated instance `rep3 φ` (whose length is divisible by 3) decides the promise. -/
 theorem decide_promise (φ : List (Clause V)) (ψ : List (Clause W))
-    (hid : Identity (rep3 φ) ψ) (hψ : ∀ c ∈ ψ, WellFormed c) :
+    (hid : Identity (rep3 φ) ψ) (hψ : ∀ c ∈ ψ, Distinct c) :
     (Yes φ → (rep3 φ).length ≤ 3 * ψ.length) ∧ (No φ → ¬ (rep3 φ).length ≤ 3 * ψ.length) :=
   ⟨fun h => (separates (rep3 φ) ψ hid hψ).1 (yes_rep3 h),
    fun h => (separates (rep3 φ) ψ hid hψ).2 (no_rep3 h)⟩

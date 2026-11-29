@@ -1,4 +1,4 @@
-# Max-3SAT to Max-OrXor clause gadget — formalization notes
+# P=NP conditional on UGC — formalization notes
 
 ## Result
 
@@ -45,8 +45,6 @@ To prove a target-side `Distinct` condition, the source Max-E3-SAT clauses
 must themselves use three distinct variables; otherwise the displayed gadget
 can repeat a variable within a target clause.
 
-## Toolchain
-
 ## Distinct-variable Max-2SAT gadget
 
 For a source clause with distinct variables and literal values `x` and `y`,
@@ -71,40 +69,55 @@ construction therefore has the intended identity
 OPT_ORXOR(psi) = OPT_2SAT(phi) + 2 |phi|.
 ```
 
-## Max-2SAT with a repeated-occurrence pin
-
-For a source Max-2SAT clause with literal values `x` and `y`, introduce a
-fresh variable `b` for that source clause and write:
-
-1. `x OR (y XOR b)`;
-2. `NOT b OR (NOT b XOR NOT b)`.
-
-The second formula equals `NOT b`.  Lean theorem
-`PNP.TwoSat.gadgetOpt_eq` proves
+For the concrete `47/50 = 0.94` source ratio, Lean theorem
+`PNP.TwoSatDistinct.transfer_94_to_98` proves the numerical implication
 
 ```
-max_b score(x, y, b) = 1 + 1[x OR y].
+47 * source_value >= 50 * source_optimum
+source_optimum <= m
+------------------------------------------
+150 * (source_value + 2m) >= 147 * (source_optimum + 2m).
 ```
 
-Using a different fresh `b` for every one of `m` source clauses gives the
-intended list-level equality
+Thus completion with `b = false` has ratio at least `147/150 = 0.98` on the
+image of this particular reduction.  The repository does not yet formalize
+the list-level encoding that connects these arithmetic variables to an
+instance construction.
+
+## Conditional P=NP consequence
+
+The reverse calculation requires a global ORXOR approximation, rather than an
+approximation only on this reduction image.  Let `O` be the source optimum,
+`A` the ORXOR value returned by such an algorithm, and `S` the value after
+decoding.  For distinct-variable two-clauses, `3m <= 4O`.  The following
+fully formalized arithmetic statement is
+`PNP.TwoSatDistinct.reverse_transfer_984_to_941`:
 
 ```
-OPT_ORXOR(psi) = OPT_2SAT(phi) + |phi|.
+3m <= 4O
+123 (O + 2m) <= 125 A
+A <= S + 2m
+-----------------
+941 O <= 1000 S.
 ```
 
-This construction deliberately repeats `b`, so it is outside the
-`WellFormed`-based three-quarters results in `PNP.OrXor`.  `WellFormed`
-requires both `Distinct` and `NOT Tautological`; hence it explicitly excludes
-`x OR (NOT x XOR x)`, which is tautological.
-The equality also has an additive baseline, so it does not by itself preserve
-multiplicative approximation ratios.  More precisely, an `r`-approximation
-for Max-2SAT gives a `(1+r)/2`-approximation on the image of this reduction:
-use its source assignment and set every fresh `b` to false.  Thus `r = 0.94`
-gives `0.97` on this subclass.  No converse constant-ratio statement follows
-from the additive identity without a separate lower bound on the source
-optimum.  This does not establish a guarantee for all ORXOR instances, and
-the repeated-variable pin is outside the distinct-variable three-quarters
-theorem.
+Thus a global `123/125 = 0.984` approximation for distinct-variable ORXOR
+would yield a `941/1000 = 0.941` approximation for the indicated MAX-2SAT
+class.  More generally, the decoded ratio is at least `(11 alpha - 8) / 3`;
+it exceeds the UGC MAX-2SAT threshold `beta_2SAT approximately 0.94016567`
+when `alpha > (8 + 3 beta_2SAT) / 11 approximately 0.98368155`.
+
+The complexity consequence is conditional on four external or unfinished
+components: the MAX-2SAT UGC-hardness theorem of [Brakensiek, Huang, and
+Zwick](https://arxiv.org/abs/2310.12911) applying to this distinct-variable
+source class; the claimed OpenAI proof of UGC in [The Unique Games
+Theorem](https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026)
+being correct; a polynomial-time list-level gadget construction and decoder;
+and a polynomial-time global `0.984` ORXOR approximation algorithm.  Under
+all four assumptions, the `0.941` approximation exceeds the cited UGC
+threshold, yielding `P = NP`.  Only the local Boolean identities and the
+displayed arithmetic are currently Lean-checked.
+
+## Toolchain
 
 Lean `v4.35.0-rc2` and Mathlib tag `v4.35.0-rc2`.

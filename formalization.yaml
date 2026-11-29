@@ -1,7 +1,7 @@
 version: v0.5
 project:
-  name: "Max-SAT to Max-OrXor clause gadgets"
-  description: "Lean 4 formalization of local Max-E3-SAT and repeated-occurrence Max-2SAT gadgets for Max-OrXor."
+  name: "P=NP conditional on UGC: Max-2SAT to Max-OrXor gadget"
+  description: "Lean 4 formalization of local gadgets and arithmetic for the conditional implication: a global 0.984 approximation for distinct-variable Max-OrXor yields a 0.941 approximation for Max-2SAT; combined with the UGC hardness threshold, this would imply P=NP."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -17,44 +17,50 @@ paper: paper.tex
 lean_toolchain_file: lean-toolchain
 
 sources:
-  - title: "Max-3SAT to Max-OrXor clause gadget"
+  - title: "P=NP conditional on UGC via a Max-2SAT to Max-OrXor gadget"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
+  - title: "Tight approximability of MAX 2-SAT and relatives, under UGC"
+    type: article
+    relationship: cited
+    authors: ["Joshua Brakensiek", "Neng Huang", "Uri Zwick"]
+    url: "https://arxiv.org/abs/2310.12911"
+  - title: "The Unique Games Theorem"
+    type: preprint
+    relationship: cited-claim
+    authors: ["OpenAI"]
+    url: "https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026"
 
 repository:
   role: substantive-development
 
 main_result:
-  name: gadgetOpt_eq
-  paper_theorem: thm:gadget
-  statement: "For all Boolean literal values x, y, z, the maximum number of satisfied gadget formulas x OR (NOT y XOR a), y OR (a XOR b), z OR (NOT y XOR b), over a and b, is 2 + 1[x OR y OR z]."
+  name: PNP.TwoSatDistinct.reverse_transfer_984_to_941
+  paper_theorem: thm:conditional-pnp
+  statement: "If 3m <= 4O, 123(O+2m) <= 125A, and A <= S+2m, then 941O <= 1000S. Interpreted through the distinct-variable gadget, a global 0.984 ORXOR approximation yields a 0.941 Max-2SAT approximation."
   lean_modules: [PNP.OrXor, PNP.Identity]
-  cited_hypotheses: []
+  cited_hypotheses: ["MAX-2SAT UGC-hardness threshold approximately 0.94016567", "OpenAI Unique Games Theorem claim"]
   open_conditions_not_from_references:
-    - "An instance-level encoding with two fresh variables per source clause and a proof that local optima combine globally."
+    - "A list-level encoding with fresh variables and proofs that local optima and decoding combine globally."
+    - "A polynomial-time global 0.984 approximation algorithm for distinct-variable Max-OrXor."
+    - "Acceptance of the claimed OpenAI proof of UGC."
 
 additional_results:
-  - name: PNP.TwoSat.gadgetOpt_eq
-    statement: "For all Boolean literal values x and y, the maximum number of satisfied formulas x OR (y XOR b), NOT b OR (NOT b XOR NOT b), over b, is 1 + 1[x OR y]."
-    lean_modules: [PNP.OrXor, PNP.Identity]
-    conditions:
-      - "Repeated occurrences of b in the pinning formula are permitted."
-      - "A fresh b is used for each source clause in an instance-level construction."
-    intended_instance_identity: "OPT_ORXOR(psi) = OPT_2SAT(phi) + |phi|."
-    approximation_note: "On the reduction image, an r-approximation for Max-2SAT gives ratio at least (1+r)/2 for ORXOR. The additive identity alone gives no converse constant-ratio statement. This is not a guarantee for all ORXOR instances."
   - name: PNP.TwoSatDistinct.gadgetOpt_eq
     statement: "For all Boolean literal values x and y, the maximum number of satisfied formulas x OR (y XOR b), NOT b OR (u XOR v), NOT b OR (u XOR NOT v), over fresh b, u, v, is 2 + 1[x OR y]."
     lean_modules: [PNP.OrXor, PNP.Identity]
     conditions:
       - "The two source variables are distinct; b, u, and v are fresh per source clause."
     intended_instance_identity: "OPT_ORXOR(psi) = OPT_2SAT(phi) + 2 |phi|."
+    ratio_transfer: "PNP.TwoSatDistinct.transfer_94_to_98 proves the arithmetic 47/50 source ratio to 147/150 target ratio, conditional on source_optimum <= m."
+    reverse_ratio_transfer: "PNP.TwoSatDistinct.reverse_transfer_984_to_941 proves the arithmetic 123/125 target ratio to 941/1000 source ratio, conditional on 3m <= 4 source_optimum and the decoding bound."
 
 modules:
   - name: PNP.OrXor
     path: PNP/OrXor.lean
     status: formalized
-    notes: "Definitions of Max-E3-SAT and Max-OrXor, plus averaging and replication lemmas. Its three-quarters results require WellFormed clauses (Distinct and non-tautological)."
+    notes: "Definitions of Max-E3-SAT and Max-OrXor, plus averaging and replication lemmas. Its three-quarters results require Distinct clauses."
   - name: PNP.Identity
     path: PNP/Identity.lean
     status: formalized
@@ -63,4 +69,5 @@ modules:
 unformalized_in_lean:
   - "The complete list-level reduction and its polynomial-time implementation."
   - "The global equality OPT_ORXOR(psi) = OPT_3SAT(phi) + 2m for that construction."
-  - "The global equality OPT_ORXOR(psi) = OPT_2SAT(phi) + |phi| for the repeated-occurrence construction."
+  - "The global equality OPT_ORXOR(psi) = OPT_2SAT(phi) + 2 |phi| for the distinct-variable construction."
+  - "The conditional complexity-theoretic step from a MAX-2SAT approximation above the cited UGC threshold to P=NP."

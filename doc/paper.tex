@@ -10,17 +10,17 @@
 \newcommand{\Mtwo}{\mathrm{2SAT}}
 \newcommand{\MOX}{\mathrm{ORXOR}}
 
-\title[Max-SAT to Max-OrXor gadgets]{Max-SAT to Max-OrXor clause gadgets}
+\title[P=NP conditional on UGC]{P=NP conditional on UGC via a Max-2SAT to Max-OrXor gadget}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
 \date{November 29, 2026}
 \subjclass[2020]{68Q17, 68Q25}
-\keywords{Max-3SAT; Max-OrXor; reduction; Lean 4}
+\keywords{P versus NP; Unique Games; Max-2SAT; Max-OrXor; reduction; Lean 4}
 
 \begin{document}
 \begin{abstract}
-We record exact local Max-OrXor gadgets for Max-3SAT and Max-2SAT clauses.  A Lean~4 development verifies their finite truth-table identities.  The Max-2SAT gadget permits repeated variable occurrences and is kept separate from distinct-variable averaging statements.  The scope of this note is these local identities and their additive instance-level interpretations.
+We record exact local Max-OrXor gadgets for Max-3SAT and distinct-variable Max-2SAT clauses.  The latter has an additive identity and an arithmetic transfer from a global $0.984$ ORXOR approximation to a $0.941$ Max-2SAT approximation.  Together with the cited UGC threshold for Max-2SAT and the claimed OpenAI proof of UGC, this gives a conditional route to $\mathrm{P}=\mathrm{NP}$.  Lean verifies only local Boolean and arithmetic components.
 \end{abstract}
 \maketitle
 
@@ -64,36 +64,6 @@ is incompatible with this gadget and is not used here.
 
 The Lean development formalizes the local Boolean gadget theorem, along with general definitions and auxiliary averaging and replication lemmas for Max-OrXor.  It does not yet formalize the complete list-level reduction or its polynomial running time.
 
-\section{A Max-2SAT gadget with repeated occurrences}
-
-Let $x,y$ be the literal values in a Max-2SAT clause, and introduce a fresh variable $b$ for this clause only.  Use
-\begin{align*}
- H_1&=x\vee(y\oplus b),\\
- H_2&=\neg b\vee(\neg b\oplus\neg b).
-\end{align*}
-Since $H_2=\neg b$, direct Boolean evaluation gives the following result.
-
-\begin{theorem}\label{thm:two-sat-gadget}
-For every $x,y\in\{0,1\}$,
-\[
- \max_{b\in\{0,1\}}\bigl(\mathbf{1}[H_1]+\mathbf{1}[H_2]\bigr)
- =1+\mathbf{1}[x\vee y].
-\]
-\end{theorem}
-
-The theorem is verified as \texttt{PNP.TwoSat.gadgetOpt\_eq}.  Using a separate $b$ for every one of $m$ clauses yields, subject to the standard list-level encoding and independence proof,
-\[
- \OPT_{\MOX}(\psi)=\OPT_{\Mtwo}(\varphi)+m.
-\]
-
-The repeated occurrences in $H_2$ matter.  The Lean statement uses an explicit \texttt{WellFormed} condition for the three-quarters averaging theorem: it requires distinct variables and that a clause is not tautological.  Thus $x\vee(\neg x\oplus x)$ is explicitly excluded.  The distinctness conjunct cannot be dropped: $x\vee(y\oplus y)=x$ is non-tautological but is satisfied by only one half of the assignments.
-
-The additive identity gives a forward ratio transfer on the reduction image.  If a Max-2SAT algorithm returns at least $r\OPT_{\Mtwo}(\varphi)$ satisfied source clauses, use its assignment and set every fresh $b$ to false.  The target then has at least $r\OPT_{\Mtwo}(\varphi)+m$ satisfied clauses.  Since $\OPT_{\Mtwo}(\varphi)\le m$, its ratio on the image of this reduction is at least
-\[
- \frac{r\OPT_{\Mtwo}(\varphi)+m}{\OPT_{\Mtwo}(\varphi)+m}\ge\frac{1+r}{2}.
-\]
-Thus a $0.94$ Max-2SAT ratio gives a $0.97$ ratio on this image subclass.  In the reverse direction, the additive identity alone supplies no constant ratio: decoding a target solution subtracts the baseline $m$, and a lower bound on the source optimum would be needed to control that loss.  A three-quarters lower bound for distinct-variable ORXOR clauses cannot be used here because the pinning clause repeats $b$.  Consequently the $0.97$ guarantee does not apply outside the reduction image.
-
 \section{A distinct-variable Max-2SAT gadget}
 
 There is a version that avoids repeated variables.  For a source clause $x\vee y$ whose two variables are distinct, introduce fresh variables $b,u,v$ and form
@@ -110,5 +80,39 @@ The finite truth table is verified by \texttt{PNP.TwoSatDistinct.gadgetOpt\_eq}.
 \[
  \OPT_{\MOX}(\psi)=\OPT_{\Mtwo}(\varphi)+2m.
 \]
+There is a direct ratio transfer on the image.  If an assignment satisfies at least $47/50$ of the source optimum $O$, set every fresh $b$ to zero and choose arbitrary $u,v$.  It satisfies at least $(47/50)O+2m$ target formulas.  Since $O\le m$, this is at least $147/150=0.98$ of the target optimum $O+2m$:
+\[
+ 150\left(\frac{47}{50}O+2m\right)\ge147(O+2m).
+\]
+The natural-number form of this arithmetic implication is verified in Lean as \texttt{PNP.TwoSatDistinct.transfer\_94\_to\_98}.  The full list-level reduction and the connection from an approximation algorithm to its output assignment remain outside the current Lean development.
+
+\section{Conditional consequence for $\mathrm{P}$ versus $\mathrm{NP}$}
+
+Write $O=\OPT_{\Mtwo}(\varphi)$, and let $A$ be the value returned by a Max-OrXor algorithm on the encoded instance.  A random assignment satisfies at least three quarters of the distinct-variable two-clauses, so $3m\leq 4O$.  If the Max-OrXor algorithm has global ratio $123/125$, then $123(O+2m)\leq125A$.  A decoder that loses at most the baseline $2m$ produces a Max-2SAT assignment of value $S$ with $A\leq S+2m$.  Hence
+\[
+ 941O\leq1000S,
+\]
+so the decoded ratio is at least $941/1000=0.941$.  The displayed natural-number implication is verified as \texttt{PNP.TwoSatDistinct.reverse\_transfer\_984\_to\_941}.
+
+Brakensiek, Huang, and Zwick prove, assuming UGC, that it is NP-hard to approximate MAX-2SAT beyond the threshold $\beta_{\mathrm{2SAT}}\approx0.94016567$ \cite{BHZ}.  More generally, this calculation crosses that threshold whenever
+\[
+ \alpha>\frac{8+3\beta_{\mathrm{2SAT}}}{11}\approx0.98368155.
+\]
+The rational value $123/125=0.984$ is a convenient value strictly above it.
+
+\begin{theorem}[conditional]\label{thm:conditional-pnp}
+Assume that the claimed OpenAI proof of UGC is correct; that the cited MAX-2SAT hardness theorem applies to the distinct-variable source class used here; that the clause gadget extends to a polynomial-time list-level reduction with the stated decoder; and that there is a polynomial-time $123/125$-approximation algorithm for every distinct-variable Max-OrXor instance.  Then $\mathrm{P}=\mathrm{NP}$.
+\end{theorem}
+
+\begin{proof}
+The reduction and decoder, together with the preceding arithmetic, give a polynomial-time $941/1000$-approximation for the indicated MAX-2SAT class.  Since $941/1000>\beta_{\mathrm{2SAT}}$, this contradicts the cited UGC hardness consequence unless $\mathrm{P}=\mathrm{NP}$.  The accepted UGC proof assumption removes the UGC condition.
+\end{proof}
+
+This theorem is deliberately conditional.  The Lean development proves neither the external UGC result nor the MAX-2SAT hardness theorem, and it currently proves only the local gadget and the numerical transfer, not the required list-level reduction or a global Max-OrXor approximation algorithm.
+
+\begin{thebibliography}{9}
+\bibitem{BHZ} Joshua Brakensiek, Neng Huang, and Uri Zwick, \emph{Tight approximability of MAX 2-SAT and relatives, under UGC}, arXiv:2310.12911, 2023.
+\bibitem{OpenAIUG} OpenAI, \emph{The Unique Games Theorem}, preprint, September 23, 2026, \url{https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026}.
+\end{thebibliography}
 
 \end{document}

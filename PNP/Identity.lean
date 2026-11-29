@@ -43,54 +43,19 @@ def gadgetOpt (x y z : Bool) : Nat :=
 /-- Every choice of fresh variables obtains at most the gadget optimum. -/
 theorem gadgetScore_le (x y z a b : Bool) :
     gadgetScore x y z a b ≤ 2 + Bool.toNat (x || y || z) := by
-  decide
+  cases x <;> cases y <;> cases z <;> cases a <;> cases b <;> decide
 
 /-- Fresh variables can be chosen to attain the gadget optimum. -/
 theorem exists_gadgetScore_eq (x y z : Bool) :
     ∃ a b, gadgetScore x y z a b = 2 + Bool.toNat (x || y || z) := by
-  decide
+  cases x <;> cases y <;> cases z <;> decide
 
 /-- Exact local identity for the three ORXOR formulas of one source clause. -/
 theorem gadgetOpt_eq (x y z : Bool) :
     gadgetOpt x y z = 2 + Bool.toNat (x || y || z) := by
-  decide
+  cases x <;> cases y <;> cases z <;> decide
 
 end PNP.Identity
-
-namespace PNP.TwoSat
-
-/-!
-# A local Max-2SAT to Max-OrXor gadget
-
-For a Max-2SAT clause with literal values `x` and `y`, let `b` be fresh for
-that *one* clause and use `x ∨ (y ⊕ b)` and `¬b ∨ (¬b ⊕ ¬b)`.
-The latter is simply `¬b`, so the gadget has local optimum
-`1 + 1_{x ∨ y}`.  Repeated occurrences are deliberately permitted here.
--/
-
-/-- Number of satisfied formulas in the one-fresh-variable Max-2SAT gadget. -/
-def gadgetScore (x y b : Bool) : Nat :=
-  Bool.toNat (x || Bool.xor y b) +
-    Bool.toNat ((!b) || Bool.xor (!b) (!b))
-
-/-- The optimum gadget score after choosing the fresh variable. -/
-def gadgetOpt (x y : Bool) : Nat :=
-  Finset.univ.sup (fun b : Bool => gadgetScore x y b)
-
-theorem gadgetScore_le (x y b : Bool) :
-    gadgetScore x y b ≤ 1 + Bool.toNat (x || y) := by
-  decide
-
-theorem exists_gadgetScore_eq (x y : Bool) :
-    ∃ b, gadgetScore x y b = 1 + Bool.toNat (x || y) := by
-  decide
-
-/-- Exact local identity for the two ORXOR formulas encoding one Max-2SAT clause. -/
-theorem gadgetOpt_eq (x y : Bool) :
-    gadgetOpt x y = 1 + Bool.toNat (x || y) := by
-  decide
-
-end PNP.TwoSat
 
 namespace PNP.TwoSatDistinct
 
@@ -114,15 +79,34 @@ def gadgetOpt (x y : Bool) : Nat :=
 
 theorem gadgetScore_le (x y b u v : Bool) :
     gadgetScore x y b u v ≤ 2 + Bool.toNat (x || y) := by
-  decide
+  cases x <;> cases y <;> cases b <;> cases u <;> cases v <;> decide
 
 theorem exists_gadgetScore_eq (x y : Bool) :
     ∃ b u v, gadgetScore x y b u v = 2 + Bool.toNat (x || y) := by
-  decide
+  cases x <;> cases y <;> decide
 
 /-- Exact local identity for the distinct-variable three-formula gadget. -/
 theorem gadgetOpt_eq (x y : Bool) :
     gadgetOpt x y = 2 + Bool.toNat (x || y) := by
-  decide
+  cases x <;> cases y <;> decide
+
+/-- Arithmetic behind the `0.94` to `0.98` transfer on the gadget image.
+If `a` is at least `47/50` of source optimum `o`, then completing each of
+`m` source clauses with its two unconditional target clauses has value at
+least `147/150 = 0.98` of the target optimum `o + 2m`. -/
+theorem transfer_94_to_98 (m o a : Nat) (ho : o ≤ m) (ha : 47 * o ≤ 50 * a) :
+    147 * (o + 2 * m) ≤ 150 * (a + 2 * m) := by
+  omega
+
+/-- Arithmetic for the reverse approximation transfer.  Suppose `o` is the
+source optimum, `a` is the target value returned by a `123/125`-approximation,
+and `s` is the decoded source value.  The hypotheses respectively state the
+random-assignment bound for distinct two-clauses, the target approximation
+guarantee for `OPT_target = o + 2m`, and the decoding loss of at most `2m`.
+Then the decoded assignment is a `941/1000`-approximation for the source. -/
+theorem reverse_transfer_984_to_941 (m o a s : Nat) (ho : 3 * m ≤ 4 * o)
+    (ha : 123 * (o + 2 * m) ≤ 125 * a) (hdecode : a ≤ s + 2 * m) :
+    941 * o ≤ 1000 * s := by
+  omega
 
 end PNP.TwoSatDistinct

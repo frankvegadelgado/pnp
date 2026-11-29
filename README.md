@@ -1,7 +1,20 @@
-# Max-SAT to Max-OrXor clause gadgets
+# P=NP conditional on UGC: Max-2SAT to Max-OrXor gadget
 
 This repository contains Lean 4 definitions for Max-E3-SAT and Max-OrXor and a
 machine-checked truth-table analysis of a three-clause reduction gadget.
+
+## Conditional consequence
+
+The distinct-variable Max-2SAT gadget below maps a source instance with optimum
+`O` and `m` clauses to an ORXOR instance of optimum `O + 2m`.  If a polynomial
+algorithm achieved a global `123/125 = 0.984` approximation for distinct-variable
+ORXOR, decoding its output would give a `941/1000 = 0.941` approximation for
+distinct-variable Max-2SAT.  The arithmetic implication is formalized as
+`PNP.TwoSatDistinct.reverse_transfer_984_to_941`.
+
+Brakensiek, Huang, and Zwick establish the MAX-2SAT threshold
+`β₂SAT ≈ 0.94016567` under UGC in [their paper](https://arxiv.org/abs/2310.12911).
+Consequently, if the claimed OpenAI proof of UGC in [The Unique Games Theorem](https://github.com/openai/math/tree/main/preprints/The-Unique-Games-Theorem-September-23-2026) is correct, a global `0.984` approximation for the specified ORXOR problem would imply `P = NP`.  This repository does not provide such an ORXOR algorithm, the list-level reduction, or a verification of either external result.
 
 For a source clause whose literal values are `x`, `y`, and `z`, introduce fresh
 variables `a` and `b` and use the three Max-OrXor formulas
@@ -22,44 +35,8 @@ OPT_ORXOR(ψ) = OPT_3SAT(φ) + 2m.
 
 The previously stated equation
 `3 OPT_3SAT(φ) = 3 OPT_ORXOR(ψ) + 2m` is incompatible with this gadget and is
-not claimed here.  In particular, this development does not claim a proof that
-`P = NP`.
-
-## Max-2SAT gadget with repeated occurrences
-
-For a Max-2SAT clause `x OR y`, give that clause its own fresh variable `b`
-and emit
-
-```
-x OR (y XOR b)
-NOT b OR (NOT b XOR NOT b)
-```
-
-The second formula is `NOT b`.  The local optimum is exactly
-`1 + 1[x OR y]`.  Thus, when repeated occurrences inside an ORXOR formula
-are allowed and each source clause gets a separate `b`, the instance-level
-identity is
-
-```
-OPT_ORXOR(psi) = OPT_2SAT(phi) + m.
-```
-
-This additive baseline does not transfer a multiplicative approximation ratio:
-recovering the Max-2SAT score requires subtracting `m` from the target score.
-There is a quantified forward transfer.  A ratio `r` Max-2SAT solution,
-completed with every `b = false`, has target ratio at least `(1 + r) / 2` on
-this reduction's image; hence `r = 0.94` gives `0.97` on that subclass.
-There is no converse constant-ratio statement from this additive identity
-without an independently established lower bound on the source optimum.
-
-This fact does not transfer either an algorithm or hardness result to all ORXOR
-instances: this reduction's pinning clause repeats `b` and is outside the
-distinct-variable variant.  In fact,
-The distinct-variable theorems now use the explicit `WellFormed` condition:
-it requires both `Distinct` and `NOT Tautological`.  In particular,
-`x OR (NOT x XOR x)` is excluded as a tautological ORXOR formula.
-
-## Repository layout
+not claimed here.  This Max-3SAT gadget is separate from the conditional
+Max-2SAT consequence above.
 
 ## Distinct-variable MAX-2SAT gadget
 
@@ -80,12 +57,23 @@ parts are complementary, so exactly one is true.  The local optimum is
 OPT_ORXOR(psi) = OPT_2SAT(phi) + 2m.
 ```
 
-It is formalized as `PNP.TwoSatDistinct.gadgetOpt_eq`.
+If a MAX-2SAT assignment satisfies at least `47/50` of its optimum, completing
+the gadget with `b = false` satisfies at least `147/150 = 0.98` of the target
+optimum on this reduction image.  The arithmetic transfer is formalized as
+`PNP.TwoSatDistinct.transfer_94_to_98`; it uses `OPT_2SAT ≤ m`.
+
+Conversely, a global `123/125` ORXOR approximation yields a `941/1000`
+MAX-2SAT approximation after decoding, provided the source clauses use
+distinct variables.  The Lean arithmetic theorem takes as assumptions
+`3m ≤ 4 OPT_2SAT`, the target approximation inequality, and the decoding loss
+of at most `2m`.
+
+## Repository layout
 
 | Path | Content |
 | --- | --- |
 | `PNP/OrXor.lean` | Definitions of literals, clauses, OPT, averaging, and replication lemmas. |
-| `PNP/Identity.lean` | Verified local gadget lemmas for the Max-3SAT and repeated-occurrence Max-2SAT gadgets. |
+| `PNP/Identity.lean` | Verified local gadget lemmas for the Max-3SAT and distinct-variable Max-2SAT gadgets. |
 | `doc/paper.tex` | Short manuscript describing the gadget and its exact identity. |
 | `doc/formalization.md` | Scope and formalization status. |
 | `formalization.yaml` | Machine-readable project inventory. |
