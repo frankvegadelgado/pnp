@@ -13,7 +13,7 @@ abbrev nae := PNP.Nae.nae
 abbrev decodeLiteral := PNP.Nae.decodeLiteral
 
 theorem local_value (f x y : Bool) :
-    nae x y f = decodeLiteral f x || decodeLiteral f y :=
+    nae x y f = (decodeLiteral f x || decodeLiteral f y) :=
   PNP.Nae.nae_decode f x y
 
 theorem list_value (f : Bool) (es : List Evaluation) :

@@ -24,17 +24,17 @@ def nae (x y z : Bool) : Bool := Bool.xor x y || Bool.xor y z
 def decodeLiteral (f x : Bool) : Bool := if f then !x else x
 
 /-- With a false anchor the target clause is exactly the source OR clause. -/
-theorem nae_anchor_false (x y : Bool) : nae x y false = x || y := by
+theorem nae_anchor_false (x y : Bool) : nae x y false = (x || y) := by
   cases x <;> cases y <;> decide
 
 /-- With a true anchor, the target clause is the OR of complemented literal
 values. -/
-theorem nae_anchor_true (x y : Bool) : nae x y true = (!x) || (!y) := by
+theorem nae_anchor_true (x y : Bool) : nae x y true = ((!x) || (!y)) := by
   cases x <;> cases y <;> decide
 
 /-- Uniform form of the local decoder. -/
 theorem nae_decode (f x y : Bool) :
-    nae x y f = decodeLiteral f x || decodeLiteral f y := by
+    nae x y f = (decodeLiteral f x || decodeLiteral f y) := by
   cases f <;> cases x <;> cases y <;> decide
 
 /-- The two literal values occurring in one MAX-2SAT clause. -/
@@ -54,7 +54,7 @@ def targetValue (f : Bool) (e : Evaluation) : Nat :=
 theorem targetValue_eq_sourceValue (f : Bool) (e : Evaluation) :
     targetValue f e = sourceValue f e := by
   unfold targetValue sourceValue
-  rw [nae_decode]
+  exact congrArg Bool.toNat (nae_decode f e.x e.y)
 
 /-- Scores of a list of source clauses and their encoded NAE clauses. -/
 def sourceScore (f : Bool) (es : List Evaluation) : Nat :=
@@ -70,7 +70,9 @@ theorem targetScore_eq_sourceScore (f : Bool) (es : List Evaluation) :
   induction es with
   | nil => simp [targetScore, sourceScore]
   | cons e es ih =>
-    simp [targetScore, sourceScore, targetValue_eq_sourceValue, ih]
+    change targetValue f e + targetScore f es =
+      sourceValue f e + sourceScore f es
+    rw [targetValue_eq_sourceValue, ih]
 
 /-- The source orientation chosen by the decoder. -/
 def decode (f : Bool) (es : List Evaluation) : List Evaluation :=
@@ -79,8 +81,16 @@ def decode (f : Bool) (es : List Evaluation) : List Evaluation :=
 
 /-- Rephrasing the list theorem using an explicit decoded list. -/
 theorem targetScore_eq_decodedScore (f : Bool) (es : List Evaluation) :
-    targetScore f es = (decode f es).map (fun e => Bool.toNat (e.x || e.y)) |>.sum := by
-  simp [targetScore, decode, targetValue, nae_decode]
+    targetScore f es = ((decode f es).map
+      (fun (e : Evaluation) => Bool.toNat (e.x || e.y))).sum := by
+  induction es with
+  | nil => rfl
+  | cons e es ih =>
+    change targetValue f e + targetScore f es =
+      Bool.toNat (decodeLiteral f e.x || decodeLiteral f e.y) +
+        ((decode f es).map (fun (e : Evaluation) => Bool.toNat (e.x || e.y))).sum
+    rw [targetValue_eq_sourceValue, ih]
+    rfl
 
 /-! ### Reverse gadget: MAX-NAE-3SAT to MAX-2SAT -/
 
@@ -138,7 +148,7 @@ theorem reverse_ratio_above_random (α : ℚ) (hα : 11 / 12 < α) :
 
 /-- The concrete `47/50 = 0.94` MAX-2SAT ratio transfers to `41/50 = 0.82`. -/
 theorem reverse_ratio_94 :
-    3 * (47 / 50 : ℚ) - 2 = 41 / 50 ∧ 3 / 4 < 41 / 50 := by
+    3 * (47 / 50 : ℚ) - 2 = 41 / 50 ∧ (3 / 4 : ℚ) < 41 / 50 := by
   norm_num
 
 end PNP.Nae
