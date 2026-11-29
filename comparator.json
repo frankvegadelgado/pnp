@@ -2,11 +2,10 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.gap_separation",
-    "PNP.Public.gap_necessary",
-    "PNP.Public.threshold_value",
-    "PNP.Public.gadget_misses",
-    "PNP.Public.computed_bounds_above_threshold"
+    "PNP.Public.nae_gadget_value",
+    "PNP.Public.ratio_lower",
+    "PNP.Public.family_ratio",
+    "PNP.Public.decide_gap"
   ],
   "definition_names": [],
   "permitted_axioms": [

@@ -6,28 +6,27 @@ public section
 
 namespace PNP.Public
 
-theorem gap_separation (α A B : ℚ) (hA : 0 ≤ A) (hα : α ≤ 1) (hB : 0 < B)
-    (h : A * (1 - α) < B * (α - 1 / 2)) :
-    ∃ ε : ℚ, 0 < ε ∧ A + B * (1 / 2 + ε) < α * (A + B * (1 - ε)) :=
-  PNP.Gadget.gap_separation α A B hA hα hB h
+theorem nae_gadget_value : ∀ x y z sa sb sc : Bool,
+    (∀ a b c : Bool,
+      ((a ^^ sa) || (x ^^ y)).toNat + ((b ^^ sb) || (y ^^ z)).toNat +
+        ((c ^^ sc) || (z ^^ x)).toNat +
+        ((!(c ^^ sc)) || ((a ^^ sa) ^^ (b ^^ sb))).toNat ≤ (if x = y ∧ y = z then 3 else 4)) ∧
+    ∃ a b c : Bool,
+      ((a ^^ sa) || (x ^^ y)).toNat + ((b ^^ sb) || (y ^^ z)).toNat +
+        ((c ^^ sc) || (z ^^ x)).toNat +
+        ((!(c ^^ sc)) || ((a ^^ sa) ^^ (b ^^ sb))).toNat = (if x = y ∧ y = z then 3 else 4) :=
+  PNP.Gadget.nae_gadget_value
 
-theorem gap_necessary (α A B ε : ℚ) (hα : 0 ≤ α) (hB : 0 < B) (hε : 0 ≤ ε)
-    (h : B * (α - 1 / 2) ≤ A * (1 - α)) :
-    α * (A + B * (1 - ε)) ≤ A + B * (1 / 2 + ε) :=
-  PNP.Gadget.gap_necessary α A B ε hα hB hε h
+theorem ratio_lower (ρ x : ℚ) (hρ1 : ρ ≤ 1) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    (3 + ρ) / 4 ≤ (3 + ρ * x) / (3 + x) :=
+  PNP.Gadget.ratio_lower ρ x hρ1 hx0 hx1
 
-theorem threshold_value :
-    (98 : ℚ) / 10 < (95397 / 100000 - 1 / 2) / (1 - 95397 / 100000) ∧
-    (95397 / 100000 - 1 / 2) / (1 - 95397 / 100000) < 99 / 10 :=
-  PNP.Gadget.threshold_value
+theorem family_ratio (ρ x : ℚ) (hρ0 : 908 / 1000 ≤ ρ) (hρ1 : ρ ≤ 1) (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
+    (977 : ℚ) / 1000 ≤ (3 + ρ * x) / (3 + x) :=
+  PNP.Gadget.family_ratio ρ x hρ0 hρ1 hx0 hx1
 
-theorem gadget_misses :
-    ¬ ((21 : ℚ) * (1 - 95397 / 100000) < 1 * (95397 / 100000 - 1 / 2)) :=
-  PNP.Gadget.gadget_misses
-
-theorem computed_bounds_above_threshold :
-    (95397 / 100000 - 1 / 2) / (1 - 95397 / 100000) < (9903148 : ℚ) / 1000000 ∧
-    (95397 / 100000 - 1 / 2) / (1 - 95397 / 100000) < (9906206 : ℚ) / 1000000 :=
-  PNP.Gadget.computed_bounds_above_threshold
+theorem decide_gap (r y n : ℚ) (hr : 977 / 1000 ≤ r) (hy : 0 ≤ y)
+    (h : n < 977 / 1000 * y) : n < r * y :=
+  PNP.Gadget.decide_gap r y n hr hy h
 
 end PNP.Public
