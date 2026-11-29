@@ -5,92 +5,75 @@
 
 \newtheorem{theorem}{Theorem}
 \newcommand{\OPT}{\mathrm{OPT}}
-\newcommand{\Mtwo}{\mathrm{2SAT}}
 \newcommand{\Mnae}{\mathrm{NAE\hbox{-}3SAT}}
+\newcommand{\Mfive}{\mathrm{5SAT}}
 
-\title{A MAX-2SAT to MAX-NAE-3SAT Anchor Gadget}
+\title{MAX-NAE-3SAT to Exact MAX-$k$SAT Gadget Search}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
 \date{November 29, 2026}
 \subjclass[2020]{68Q17, 68Q25}
-\keywords{Max-2SAT; Max-NAE-3SAT; reduction; approximation; Lean 4}
+\keywords{MAX-NAE-3SAT; MAX-$k$SAT; MAX-7SAT; gadget search; Unique Games; Lean 4}
 
 \begin{document}
 \begin{abstract}
-We give a shared-anchor reduction from distinct-variable MAX-2SAT to MAX-NAE-3SAT. It preserves the objective exactly: the target optimum equals the source optimum. The Lean development verifies the local Boolean identity and its list-level decoder. The consequence is an exact transfer of an approximation ratio on the reduction image, not a global approximation result for MAX-NAE-3SAT.
+We study affine reductions from MAX-NAE-3SAT to exact MAX-$k$SAT. The active candidate is selector-coupled exact MAX-7SAT. We calculate its required baseline-to-bonus ratio and rule out the corresponding independent full-width local-gadget family, both by exhaustive search through ten clauses and by an all-size counting argument formalized in Lean.
 \end{abstract}
 \maketitle
 
-\section{The shared-anchor reduction}
+\section{Target transfer}
 
-Let $C=(\ell_1\lor\ell_2)$ be a source clause. Introduce a variable $f$ that is fresh and shared by every clause in the instance, and replace $C$ by
+Suppose a local exact MAX-5SAT gadget for a NAE triple has optimum score
 \[
-R(C)=\operatorname{NAE}(\ell_1,\ell_2,f).
+A+B\mathbf{1}[\operatorname{NAE}(x,y,z)]. \tag{1}
 \]
-Here $\operatorname{NAE}$ is true unless its three inputs are all equal. If $x,y$ are the values of $\ell_1,\ell_2$, respectively, then
+For an instance with $m$ clauses and NAE optimum $O$, the target optimum is $Am+BO$. An $\alpha$-approximation for the target decodes to value at least
 \[
-\operatorname{NAE}(x,y,0)=x\lor y,
-\qquad
-\operatorname{NAE}(x,y,1)=\neg x\lor\neg y. \tag{1}
+\frac{\alpha(Am+BO)-Am}{B}.
 \]
-When $f=1$, complement every source variable. This flips the value of every source literal, including negated literals.
+As $O\ge3m/4$, its ratio is at least
+\[
+\alpha-\frac{4A}{3B}(1-\alpha). \tag{2}
+\]
 
-For a target assignment $\tau$, define $D(\tau)$ to be its restriction to source variables when $\tau(f)=0$, and its bitwise complement when $\tau(f)=1$. Equation~(1) gives, clause by clause,
+For exact MAX-7SAT, a uniform random assignment gives $\alpha=127/128$. The UGC-optimal ratio for MAX-NAE-3SAT is approximately $0.9089$ \cite{BHPZ}. Substituting these values into (2), a gadget would need
 \[
-\operatorname{NAE}(\ell_1,\ell_2,f;\tau)=(\ell_1\lor\ell_2;D(\tau)). \tag{2}
+\frac AB<\frac{3(127/128-0.9089)}{4(1-127/128)}=7.9956. \tag{3}
+\]
+Such a global reduction and decoder would, conditional on UGC, imply $P=NP$ by exceeding the UGC hardness threshold. This paper does not exhibit such a gadget.
+
+\section{Full-width local gadgets}
+
+Consider an independent gadget with source values $x,y,z$ and four fresh values, where every target clause contains exactly these seven variables once. Each clause is false on one of the $128$ assignments. For every source triple there are sixteen assignments to the fresh variables. Let $r_C$ be the minimum number of falsified clauses among completions of a constant source triple and $r_N$ the corresponding value for a NAE triple. A distinguishing gadget has $r_N<r_C$ and
+\[
+A=L-r_C,\qquad B=r_C-r_N,
+\]
+where $L$ is the number of clauses. Since there are two constant triples and six NAE triples, each with four completions,
+\[
+32r_C+96r_N\le L. \tag{4}
 \]
 
 \begin{theorem}
-For every distinct-variable MAX-2SAT instance $\phi$ and its shared-anchor encoding $R(\phi)$,
-\[
-\OPT_{\Mnae}(R(\phi))=\OPT_{\Mtwo}(\phi).
-\]
+Every distinguishing independent full-width MAX-7SAT gadget satisfies $A\ge31B$.
 \end{theorem}
 
 \begin{proof}
-Equation~(2) gives the upper bound by decoding every target assignment. For the reverse inequality, extend an optimal source assignment by setting $f=0$. Every encoded clause then has exactly its source value.
+From (4),
+\[
+A=L-r_C\ge31r_C+96r_N\ge31(r_C-r_N)=31B.
+\]
 \end{proof}
 
-Freshness of $f$ and distinct source variables ensure that each target clause uses three distinct variables.
+Thus this family cannot meet (3). The PowerShell search program exhaustively enumerates its score profiles through ten clauses and finds no distinguishing profile; at least 32 clauses are required. The remaining candidate shares the four selector variables across all source clauses. That selector-coupled promise requires an aggregate decoder for the sixteen selector orientations and is not covered by the independent local bound.
 
-\section{Approximation consequence}
+\section{Formalization}
 
-Suppose an algorithm has ratio $r$ on the image of $R$. Decode its output using $D$. By (2),
-\[
-\operatorname{val}_{\Mtwo}(D(\tau))=\operatorname{val}_{\Mnae}(\tau)
-\ge r\OPT_{\Mnae}(R(\phi))=r\OPT_{\Mtwo}(\phi).
-\]
-Thus the ratio transfers to MAX-2SAT with no arithmetic degradation. Conversely, set $f=0$ and run an $r$-approximation for MAX-2SAT to obtain the same ratio on the reduction image.
+Module \texttt{PNP.NaeFive} formalizes the arithmetic theorem $31B\le A$, the threshold calculation in (3), and its strict comparison with 31. The search program is separate and reproducible. The outstanding task is an aggregate decoder for the selector-coupled promise.
 
-This identifies a structured promise class of MAX-NAE-3SAT instances that is equivalent to MAX-2SAT for approximation. It is not a global statement about MAX-NAE-3SAT: a proposed global algorithm must also handle NAE instances that are not shared-anchor encodings.
-
-\section{Reverse direction}
-
-There is also an assignment-preserving reduction in the other direction. For a NAE clause with literal values $x,y,z$, emit the two complementary MAX-2SAT clauses for every pair:
-\[
-(x\lor y),(\neg x\lor\neg y),
-(y\lor z),(\neg y\lor\neg z),
-(z\lor x),(\neg z\lor\neg x).
-\]
-For one pair, the two clauses have score $1+\mathbf{1}[x\ne y]$. A nonconstant Boolean triple has exactly two unequal pairs, and a constant triple has none. Therefore the six-clause gadget has exact score
-\[
-3+2\mathbf{1}[\operatorname{NAE}(x,y,z)]. \tag{3}
-\]
-For an instance with $m$ clauses this gives
-\[
-\OPT_{\Mtwo}=3m+2\OPT_{\Mnae}. \tag{4}
-\]
-No auxiliary variables or decoding are needed in this direction.
-
-Since a random assignment gives $\OPT_{\Mnae}\ge3m/4$, an $\alpha$-approximation on the resulting MAX-2SAT instance yields the NAE ratio $3\alpha-2$ from this identity. This is strictly greater than $3/4$ precisely when $\alpha>11/12$. In particular, the concrete ratio $\alpha=47/50=0.94$ yields
-\[
-3\alpha-2=41/50=0.82>3/4.
-\]
-Thus a global MAX-2SAT algorithm with ratio $0.94$ produces, through this reverse gadget, a global MAX-NAE-3SAT algorithm with ratio $0.82$.
-
-\section{Lean formalization}
-
-Module \texttt{PNP.Nae} formalizes the Boolean identity in (1) as \texttt{nae\_decode}. It represents a list of clause evaluations and proves the exact aggregate equality in \texttt{targetScore\_eq\_sourceScore}; \texttt{targetScore\_eq\_decodedScore} states the equivalent result with an explicit decoded list. The reverse local and list identities are \texttt{reverseScore\_eq} and \texttt{reverseScoreList\_eq}. A syntax-level layer allocating the shared fresh variable remains future work.
+\begin{thebibliography}{1}
+\bibitem{BHPZ} J. Brakensiek, N. Huang, A. Potechin, and U. Zwick,
+\emph{On the Mysteries of MAX NAE-SAT}, SIAM J. Comput., 2024.
+\end{thebibliography}
 
 \end{document}

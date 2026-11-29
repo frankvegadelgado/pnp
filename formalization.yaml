@@ -1,7 +1,7 @@
 version: v0.5
 project:
-  name: "Max-2SAT to Max-NAE-3SAT anchor gadget"
-  description: "Lean 4 formalization of a shared-anchor, value-preserving MAX-2SAT to MAX-NAE-3SAT gadget and its list-level decoder."
+  name: "MAX-NAE-3SAT to exact MAX-kSAT gadget search"
+  description: "Lean 4 arithmetic bounds and exhaustive independent full-width searches for MAX-NAE-3SAT to exact MAX-kSAT gadgets."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -14,41 +14,36 @@ classification:
 paper: paper.tex
 lean_toolchain_file: lean-toolchain
 sources:
-  - title: "A MAX-2SAT to MAX-NAE-3SAT Anchor Gadget"
+  - title: "MAX-NAE-3SAT to exact MAX-kSAT gadget search"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
-repository:
-  role: substantive-development
+  - title: "On the Mysteries of MAX NAE-SAT"
+    type: article
+    relationship: cited
+    authors: ["Joshua Brakensiek", "Neng Huang", "Aaron Potechin", "Uri Zwick"]
+    url: "https://arxiv.org/abs/2009.10677"
 main_result:
-  name: PNP.Nae.targetScore_eq_sourceScore
-  statement: "For a list of MAX-2SAT clause evaluations and one shared anchor, the encoded MAX-NAE-3SAT score equals the globally decoded source score."
+  name: PNP.NaeFive.fullWidthSeven_baseline_bound
+  statement: "Every distinguishing independent full-width exact-MAX-7SAT gadget has baseline at least 31 times its NAE bonus."
   lean_modules: [PNP.Nae]
-  open_conditions_not_from_references:
-    - "A syntax-level encoding of literals, formulas, and assignments."
-    - "Freshness and distinctness proofs for the shared anchor."
 additional_results:
-  - name: PNP.Nae.nae_decode
-    statement: "For all Boolean x, y, f, NAE(x,y,f) equals decodeLiteral(f,x) OR decodeLiteral(f,y)."
+  - name: PNP.NaeFive.required_seven_baseline_bound
+    statement: "The MAX-7SAT 127/128 route requires baseline-to-bonus ratio below 7.9956 to cross the 0.9089 NAE target."
     lean_modules: [PNP.Nae]
-  - name: PNP.Nae.targetScore_eq_decodedScore
-    statement: "The target score equals the ordinary OR score of the explicit decoded list."
-    lean_modules: [PNP.Nae]
-  - name: PNP.Nae.reverseScoreList_eq
-    statement: "For m NAE triples, the six-clause MAX-2SAT reverse gadget has score 3m plus twice the NAE score."
-    lean_modules: [PNP.Nae]
-  - name: PNP.Nae.reverse_ratio_94
-    statement: "The rational transfer 3(47/50)-2 is 41/50, which is strictly greater than 3/4."
+  - name: PNP.NaeFive.fullWidthSeven_bound_too_large
+    statement: "The independent full-width lower bound 31 is strictly greater than 7.9956."
     lean_modules: [PNP.Nae]
 modules:
-  - name: PNP.Nae
+  - name: PNP.NaeFive
     path: PNP/Nae.lean
     status: formalized
-    notes: "Boolean local identity and exact list-level shared-anchor decoder."
-  - name: PNP.Identity
-    path: PNP/Identity.lean
-    status: formalized
-    notes: "Compatibility entry point for the local and list-level identities."
+    notes: "Affine-score arithmetic and independent full-width obstructions for exact MAX-5SAT and MAX-7SAT."
+search:
+  script: tools/search_max7_fullwidth.ps1
+  scope: "Independent full-width exact seven-literal clauses over x,y,z and four local padding variables, through ten clauses."
+  result: "No distinguishing profile exists through ten clauses."
+  candidate_promise: "Selector-coupled exact MAX-7SAT with four selector variables shared globally across gadgets."
 unformalized_in_lean:
-  - "The formula syntax and assignment-level implementation of the reduction."
-  - "The finite-type OPT equality induced by the list-level decoder."
+  - "An aggregate decoder for the selector-coupled MAX-7SAT promise."
+  - "A syntax-level reduction and OPT-level transfer for a candidate gadget."

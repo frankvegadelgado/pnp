@@ -3,8 +3,8 @@ module
 public import PNP.Nae
 
 /-!
-# MAX-2SAT and MAX-NAE-3SAT gadgets
+# MAX-NAE-3SAT to exact MAX-5SAT gadgets
 
-The formal development contains the shared-anchor reduction and its
-assignment-preserving reverse gadget in `PNP.Nae`.
+The formal development records the full-width local-gadget obstruction in
+`PNP.NaeFive`.
 -/

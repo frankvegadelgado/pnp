@@ -6,19 +6,20 @@ public import PNP
 
 namespace PNP.Public
 
-abbrev Evaluation := PNP.Nae.Evaluation
-abbrev nae := PNP.Nae.nae
-abbrev decodeLiteral := PNP.Nae.decodeLiteral
-abbrev sourceScore := PNP.Nae.sourceScore
-abbrev targetScore := PNP.Nae.targetScore
+/-- Full-width exact MAX-5SAT local gadgets have baseline at least seven
+times their NAE bonus. -/
+theorem full_width_baseline (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 8 * rConst + 24 * rNae ≤ clauses) :
+    7 * PNP.NaeFive.bonus rConst rNae ≤
+      PNP.NaeFive.baseline clauses rConst :=
+  PNP.NaeFive.fullWidth_baseline_bound clauses rConst rNae hgap hcover
 
-/-- The semantic list-level decoder preserves the objective exactly. -/
-theorem decoded_value (f : Bool) (es : List Evaluation) :
-    targetScore f es = sourceScore f es :=
-  PNP.Nae.targetScore_eq_sourceScore f es
-
-theorem reverse_value (es : List PNP.Nae.TripleEvaluation) :
-    PNP.Nae.reverseScoreList es = 3 * es.length + 2 * PNP.Nae.naeScore es :=
-  PNP.Nae.reverseScoreList_eq es
+theorem full_width_seven_baseline (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 32 * rConst + 96 * rNae ≤ clauses) :
+    31 * PNP.NaeFive.bonus rConst rNae ≤
+      PNP.NaeFive.baseline clauses rConst :=
+  PNP.NaeFive.fullWidthSeven_baseline_bound clauses rConst rNae hgap hcover
 
 end PNP.Public

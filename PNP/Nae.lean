@@ -5,150 +5,91 @@ public import Mathlib
 @[expose] public section
 
 /-!
-# A MAX-2SAT to MAX-NAE-3SAT anchor gadget
+# MAX-NAE-3SAT to exact MAX-5SAT: full-width local-gadget bounds
 
-Every source clause has two literal values `x` and `y`. A single fresh anchor
-value `f`, shared by the whole instance, gives the target clause
-`NAE(x, y, f)`. If `f = false` this is `x || y`; if `f = true`, complementing
-every source value recovers `x || y`. The list-level theorem below is the
-semantic decoding statement behind the exact OPT identity.
+The proposed route uses exact five-literal clauses.  This module formalizes
+the arithmetic of a full-width local-gadget search: a clause on
+`x,y,z,a,b` is false on exactly one of the 32 local assignments.  There are
+eight source triples, two constant and six NAE triples, with four auxiliary
+completions each.
 -/
 
-namespace PNP.Nae
+namespace PNP.NaeFive
 
-/-- `NAE(x,y,z)` is true precisely when the three Boolean values are not all
-equal. -/
+/-- The NAE predicate on a source triple. -/
 def nae (x y z : Bool) : Bool := Bool.xor x y || Bool.xor y z
 
-/-- Decode a literal value after observing the shared anchor. -/
-def decodeLiteral (f x : Bool) : Bool := if f then !x else x
+/-- A desired local affine score has baseline `a` and NAE bonus `b`. -/
+def affineScore (a b : Nat) (x y z : Bool) : Nat :=
+  a + b * Bool.toNat (nae x y z)
 
-/-- With a false anchor the target clause is exactly the source OR clause. -/
-theorem nae_anchor_false (x y : Bool) : nae x y false = (x || y) := by
-  cases x <;> cases y <;> decide
+theorem affineScore_constant (a b : Nat) :
+    affineScore a b false false false = a := by
+  simp [affineScore, nae]
 
-/-- With a true anchor, the target clause is the OR of complemented literal
-values. -/
-theorem nae_anchor_true (x y : Bool) : nae x y true = ((!x) || (!y)) := by
-  cases x <;> cases y <;> decide
+theorem affineScore_nae (a b : Nat) :
+    affineScore a b false false true = a + b := by
+  simp [affineScore, nae]
 
-/-- Uniform form of the local decoder. -/
-theorem nae_decode (f x y : Bool) :
-    nae x y f = (decodeLiteral f x || decodeLiteral f y) := by
-  cases f <;> cases x <;> cases y <;> decide
+/-- In the full-width model, `rConst` and `rNae` are the minimum numbers of
+falsified target clauses among the four auxiliary completions of a constant,
+respectively NAE, source triple. -/
+def baseline (clauses rConst : Nat) : Nat := clauses - rConst
 
-/-- The two literal values occurring in one MAX-2SAT clause. -/
-structure Evaluation where
-  x : Bool
-  y : Bool
+def bonus (rConst rNae : Nat) : Nat := rConst - rNae
 
-/-- Source-clause value after decoding the anchor orientation. -/
-def sourceValue (f : Bool) (e : Evaluation) : Nat :=
-  Bool.toNat (decodeLiteral f e.x || decodeLiteral f e.y)
+/-- Every full-width gadget that distinguishes constant from NAE triples has
+baseline at least seven times its bonus.  The covering hypothesis accounts for
+the eight full assignments extending the two constant triples and the
+twenty-four extending the six NAE triples. -/
+theorem fullWidth_baseline_bound (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 8 * rConst + 24 * rNae ≤ clauses) :
+    7 * bonus rConst rNae ≤ baseline clauses rConst := by
+  unfold bonus baseline
+  omega
 
-/-- Value of the encoded NAE clause under the original target values. -/
-def targetValue (f : Bool) (e : Evaluation) : Nat :=
-  Bool.toNat (nae e.x e.y f)
+/-- The ordinary random-assignment ratio for exact MAX-5SAT. -/
+def maxFiveRatio : ℚ := 31 / 32
 
-/-- Exact one-clause value preservation. -/
-theorem targetValue_eq_sourceValue (f : Bool) (e : Evaluation) :
-    targetValue f e = sourceValue f e := by
-  unfold targetValue sourceValue
-  exact congrArg Bool.toNat (nae_decode f e.x e.y)
+/-- The numerical target used by the gadget search: the known MAX-NAE-3SAT
+UGC threshold is approximately `0.9089`. -/
+def naeTarget : ℚ := 9089 / 10000
 
-/-- Scores of a list of source clauses and their encoded NAE clauses. -/
-def sourceScore (f : Bool) (es : List Evaluation) : Nat :=
-  (es.map (sourceValue f)).sum
+/-- A ratio `31/32` can cross the target through an affine gadget only when
+its baseline-to-bonus ratio is below the displayed rational bound. -/
+theorem required_baseline_bound :
+    3 * (maxFiveRatio - naeTarget) / (4 * (1 - maxFiveRatio)) = 14364 / 10000 := by
+  norm_num [maxFiveRatio, naeTarget]
 
-def targetScore (f : Bool) (es : List Evaluation) : Nat :=
-  (es.map (targetValue f)).sum
-
-/-- List-level decoder: a fixed target assignment and its decoded source
-assignment satisfy exactly the same number of clauses. -/
-theorem targetScore_eq_sourceScore (f : Bool) (es : List Evaluation) :
-    targetScore f es = sourceScore f es := by
-  induction es with
-  | nil => simp [targetScore, sourceScore]
-  | cons e es ih =>
-    change targetValue f e + targetScore f es =
-      sourceValue f e + sourceScore f es
-    rw [targetValue_eq_sourceValue, ih]
-
-/-- The source orientation chosen by the decoder. -/
-def decode (f : Bool) (es : List Evaluation) : List Evaluation :=
-  es.map fun e =>
-    { x := decodeLiteral f e.x, y := decodeLiteral f e.y }
-
-/-- Rephrasing the list theorem using an explicit decoded list. -/
-theorem targetScore_eq_decodedScore (f : Bool) (es : List Evaluation) :
-    targetScore f es = ((decode f es).map
-      (fun (e : Evaluation) => Bool.toNat (e.x || e.y))).sum := by
-  induction es with
-  | nil => rfl
-  | cons e es ih =>
-    change targetValue f e + targetScore f es =
-      Bool.toNat (decodeLiteral f e.x || decodeLiteral f e.y) +
-        ((decode f es).map (fun (e : Evaluation) => Bool.toNat (e.x || e.y))).sum
-    rw [targetValue_eq_sourceValue, ih]
-    rfl
-
-/-! ### Reverse gadget: MAX-NAE-3SAT to MAX-2SAT -/
-
-/-- The two complementary 2-clauses on a pair of literal values. -/
-def pairScore (x y : Bool) : Nat :=
-  Bool.toNat (x || y) + Bool.toNat ((!x) || (!y))
-
-/-- A pair has its baseline value one, plus one exactly when its endpoints
-are different. -/
-theorem pairScore_eq (x y : Bool) :
-    pairScore x y = 1 + Bool.toNat (Bool.xor x y) := by
-  cases x <;> cases y <;> decide
-
-/-- The six MAX-2SAT clauses produced from a NAE triple: two for each of its
-three pairs. -/
-def reverseScore (x y z : Bool) : Nat :=
-  pairScore x y + pairScore y z + pairScore z x
-
-/-- Exact local identity for the reverse gadget. -/
-theorem reverseScore_eq (x y z : Bool) :
-    reverseScore x y z = 3 + 2 * Bool.toNat (nae x y z) := by
-  cases x <;> cases y <;> cases z <;> decide
-
-/-- Literal values in one NAE source clause. -/
-structure TripleEvaluation where
-  x : Bool
-  y : Bool
-  z : Bool
-
-def naeValue (e : TripleEvaluation) : Nat := Bool.toNat (nae e.x e.y e.z)
-
-def reverseValue (e : TripleEvaluation) : Nat := reverseScore e.x e.y e.z
-
-def naeScore (es : List TripleEvaluation) : Nat := (es.map naeValue).sum
-
-def reverseScoreList (es : List TripleEvaluation) : Nat := (es.map reverseValue).sum
-
-/-- List-level exact score relation for the reverse reduction. -/
-theorem reverseScoreList_eq (es : List TripleEvaluation) :
-    reverseScoreList es = 3 * es.length + 2 * naeScore es := by
-  induction es with
-  | nil => simp [reverseScoreList, naeScore]
-  | cons e es ih =>
-    change reverseValue e + reverseScoreList es =
-      3 * (es.length + 1) + 2 * (naeValue e + naeScore es)
-    have hlocal : reverseValue e = 3 + 2 * naeValue e :=
-      reverseScore_eq e.x e.y e.z
-    rw [hlocal, ih]
-    omega
-
-/-- Arithmetic threshold for the reverse approximation transfer. -/
-theorem reverse_ratio_above_random (α : ℚ) (hα : 11 / 12 < α) :
-    3 / 4 < 3 * α - 2 := by
-  linarith
-
-/-- The concrete `47/50 = 0.94` MAX-2SAT ratio transfers to `41/50 = 0.82`. -/
-theorem reverse_ratio_94 :
-    3 * (47 / 50 : ℚ) - 2 = 41 / 50 ∧ (3 / 4 : ℚ) < 41 / 50 := by
+/-- In particular, the full-width lower bound seven is larger than the
+required baseline-to-bonus bound. -/
+theorem fullWidth_bound_too_large : (14364 / 10000 : ℚ) < 7 := by
   norm_num
 
-end PNP.Nae
+/-! ### Exact MAX-7SAT candidate -/
+
+/-- The random-assignment ratio for exact MAX-7SAT. -/
+def maxSevenRatio : ℚ := 127 / 128
+
+/-- For the same NAE target, a MAX-7SAT affine gadget may have baseline to
+bonus ratio below `7.9956`. -/
+theorem required_seven_baseline_bound :
+    3 * (maxSevenRatio - naeTarget) / (4 * (1 - maxSevenRatio)) = 79956 / 10000 := by
+  norm_num [maxSevenRatio, naeTarget]
+
+/-- A full-width seven-literal gadget has sixteen auxiliary completions per
+source triple. Its two constant blocks contain 32 assignments and its six NAE
+blocks contain 96 assignments. -/
+theorem fullWidthSeven_baseline_bound (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 32 * rConst + 96 * rNae ≤ clauses) :
+    31 * bonus rConst rNae ≤ baseline clauses rConst := by
+  unfold bonus baseline
+  omega
+
+/-- The independent full-width MAX-7SAT family is still too expensive. -/
+theorem fullWidthSeven_bound_too_large : (79956 / 10000 : ℚ) < 31 := by
+  norm_num
+
+end PNP.NaeFive

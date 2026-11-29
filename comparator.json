@@ -2,7 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.decoded_value"
+    "PNP.Public.full_width_baseline"
   ],
   "definition_names": [],
   "permitted_axioms": [

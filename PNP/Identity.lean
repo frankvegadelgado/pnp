@@ -4,24 +4,22 @@ public import PNP.Nae
 
 @[expose] public section
 
-/-! Compatibility entry point for the formalized reduction. -/
+/-! Compatibility entry point for the exact MAX-5SAT gadget analysis. -/
 
 namespace PNP.Identity
 
-abbrev Evaluation := PNP.Nae.Evaluation
-abbrev nae := PNP.Nae.nae
-abbrev decodeLiteral := PNP.Nae.decodeLiteral
+theorem full_width_baseline (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 8 * rConst + 24 * rNae ≤ clauses) :
+    7 * PNP.NaeFive.bonus rConst rNae ≤
+      PNP.NaeFive.baseline clauses rConst :=
+  PNP.NaeFive.fullWidth_baseline_bound clauses rConst rNae hgap hcover
 
-theorem local_value (f x y : Bool) :
-    nae x y f = (decodeLiteral f x || decodeLiteral f y) :=
-  PNP.Nae.nae_decode f x y
-
-theorem list_value (f : Bool) (es : List Evaluation) :
-    PNP.Nae.targetScore f es = PNP.Nae.sourceScore f es :=
-  PNP.Nae.targetScore_eq_sourceScore f es
-
-theorem reverse_list_value (es : List PNP.Nae.TripleEvaluation) :
-    PNP.Nae.reverseScoreList es = 3 * es.length + 2 * PNP.Nae.naeScore es :=
-  PNP.Nae.reverseScoreList_eq es
+theorem full_width_seven_baseline (clauses rConst rNae : Nat)
+    (hgap : rNae < rConst)
+    (hcover : 32 * rConst + 96 * rNae ≤ clauses) :
+    31 * PNP.NaeFive.bonus rConst rNae ≤
+      PNP.NaeFive.baseline clauses rConst :=
+  PNP.NaeFive.fullWidthSeven_baseline_bound clauses rConst rNae hgap hcover
 
 end PNP.Identity
