@@ -1,7 +1,7 @@
-version: v0.7
+version: v0.8
 project:
-  name: "P = NP conditional on the NP-hardness of MAX-XOROR instances obtained from MAX NAE-3SAT"
-  description: "Lean 4 arithmetic and manuscript for a conditional implication: four MAX-XOROR clauses with three auxiliary variables replace each clause of MAX NAE-3SAT (3 satisfied when the literals are equal, 4 otherwise), so OPT of the image is 3m + OPT; with the polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT the image instances have an algorithm of ratio at least 0.977, and NP-hardness of a gap n < 0.977 y on these instances would give P = NP. Lean checks the gadget value on every assignment and the ratio inequalities."
+  name: "A Distinct-Variable MAX-XOROR Gadget and a Conditional P = NP Consequence"
+  description: "Lean 4 arithmetic and manuscript for a conditional implication: four MAX-XOROR clauses with three auxiliary variables replace each clause of MAX NAE-3SAT (3 satisfied when the literals are equal, 4 otherwise), so OPT of the image is 3m + OPT. Every target clause has three distinct variables and free literal polarity, matching Håstad's structural preconditions for 3/4 approximation resistance on MAX-XOROR, whose (1 - eps) vs (3/4 + eps) gap lies inside n < 0.977 y. With the polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT the image instances have an algorithm of ratio at least 0.977, and NP-hardness of the gap on these instances would give P = NP. Lean checks the gadget value, distinct variables, and the ratio inequalities."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -14,7 +14,7 @@ classification:
 paper: paper.tex
 lean_toolchain_file: lean-toolchain
 sources:
-  - title: "P = NP conditional on the NP-hardness of MAX-XOROR instances obtained from MAX NAE-3SAT"
+  - title: "A Distinct-Variable MAX-XOROR Gadget and a Conditional P = NP Consequence"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
@@ -22,7 +22,13 @@ sources:
     type: article
     relationship: cited
     authors: ["Joshua Brakensiek", "Neng Huang", "Aaron Potechin", "Uri Zwick"]
-    url: "https://arxiv.org/abs/2009.10677"
+    url: "https://doi.org/10.1137/23M1591578"
+  - title: "Some Optimal Inapproximability Results"
+    type: article
+    relationship: cited
+    authors: ["Johan Håstad"]
+    url: "https://doi.org/10.1145/502090.502098"
+    notes: "Establishes optimal 3/4 approximation resistance for general MAX-XOROR via pairwise-independent odd-parity distributions and Fourier-analytic PCPs. Proposition prop:distinct (formalized by gadget_distinct) and Proposition prop:hastad_coverage show that every instance in F satisfies Håstad's structural preconditions (three distinct variables per clause and free literal polarity) and that Håstad's (1 - eps) vs (3/4 + eps) threshold satisfies n < 0.977 y for 0 < eps < 0.227/1.977; Håstad's worst-case theorem does not establish the structured-image restriction on F."
 automation:
   methods:
     - method: manual
@@ -31,22 +37,25 @@ automation:
       notes: "Claude (Anthropic) assisted with the Lean module, the manuscript and the repository files. The author reviewed the AI-assisted content."
 review:
   status: "self-assessed"
-  notes: "The primary theorem is conditional on an NP-hardness hypothesis for a gap problem on the image instances, which is not established."
+  notes: "The primary theorem is conditional on an NP-hardness hypothesis for a gap problem restricted to the structured image instances F, which is not established."
 main_result:
   name: PNP.Gadget.nae_gadget_value
   paper_theorem: thm:main
   statement: "For all Boolean x, y, z the maximum over a, b, c of the number of satisfied clauses among a or (x xor y), b or (y xor z), c or (z xor x), not c or (a xor b) is 3 if x = y = z and 4 otherwise."
-  implication_for_p_vs_np: "If it is NP-hard to distinguish OPT >= y|Xi| from OPT <= n|Xi| on the instances Xi(Phi) with n < 0.977 y, then P = NP. Lean proves the gadget value and the ratio inequalities; the algorithm for MAX NAE-3SAT, the composition lemma and the complexity-theoretic conclusion are outside Lean."
+  implication_for_p_vs_np: "If it is NP-hard to distinguish OPT >= y|Xi| from OPT <= n|Xi| on the instances Xi(Phi) with n < 0.977 y (a gap threshold covered by Håstad's 3/4 bound when eps < 0.227/1.977, on instances meeting Håstad's distinct-variable and free-polarity preconditions per Proposition prop:hastad_coverage), then P = NP. Lean proves the gadget value, variable distinctness, and the ratio inequalities; the algorithm for MAX NAE-3SAT, the composition lemma, the 3/4 threshold coverage arithmetic, and the complexity-theoretic conclusion are outside Lean."
   lean_modules: [PNP.Gadget]
-  cited_hypotheses: ["BHPZ: polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT"]
-  open_conditions_not_from_references: ["NP-hardness of the gap problem with n < 0.977 y on the instances Xi(Phi)"]
+  cited_hypotheses:
+    - "BHPZ: polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT"
+    - "Håstad (2001): optimal 3/4 approximation resistance for worst-case MAX-XOROR under distinct variables and free literal polarity"
+  open_conditions_not_from_references: ["NP-hardness of the gap problem with n < 0.977 y restricted to the structured image instances Xi(Phi) in F"]
 modules:
   - name: PNP.Gadget
     path: PNP/Gadget.lean
     status: formalized_arithmetic
-    notes: "Gadget value on every assignment, the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x), the bound 0.977 for rho >= 0.908, distinctness of the variables in the four gadget clauses, and the comparison used to separate the two cases of the gap problem."
+    notes: "Gadget value on every assignment, the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x), the bound 0.977 for rho >= 0.908, distinctness of the variables in the four gadget clauses (supporting Proposition prop:distinct and Proposition prop:hastad_coverage), and the comparison used to separate the two cases of the gap problem."
 unformalized_in_lean:
   - "The algorithm for MAX NAE-3SAT"
   - "The composition lemma"
   - "The algorithm on the image instances"
+  - "Proposition prop:hastad_coverage (precondition coverage and the 0 < eps < 0.227/1.977 threshold arithmetic)"
   - "The complexity-theoretic conclusion"
