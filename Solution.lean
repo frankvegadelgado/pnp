@@ -2,35 +2,23 @@ module
 
 public import PNP
 
-public section
+@[expose] public section
 
 namespace PNP.Public
 
-variable {V W : Type*} [Fintype V] [DecidableEq V] [Fintype W] [DecidableEq W]
+abbrev Evaluation := PNP.Nae.Evaluation
+abbrev nae := PNP.Nae.nae
+abbrev decodeLiteral := PNP.Nae.decodeLiteral
+abbrev sourceScore := PNP.Nae.sourceScore
+abbrev targetScore := PNP.Nae.targetScore
 
-abbrev Clause (V : Type*) := PNP.OrXor.Clause V
+/-- The semantic list-level decoder preserves the objective exactly. -/
+theorem decoded_value (f : Bool) (es : List Evaluation) :
+    targetScore f es = sourceScore f es :=
+  PNP.Nae.targetScore_eq_sourceScore f es
 
-def Distinct (c : Clause V) : Prop := PNP.OrXor.Distinct c
-
-def orOpt (φ : List (Clause V)) : ℕ := PNP.OrXor.orOpt φ
-
-def oxOpt (ψ : List (Clause W)) : ℕ := PNP.OrXor.oxOpt ψ
-
-def Identity (φ : List (Clause V)) (ψ : List (Clause W)) : Prop := PNP.OrXor.Identity φ ψ
-
-def Yes (φ : List (Clause V)) : Prop := PNP.OrXor.Yes φ
-
-def No (φ : List (Clause V)) : Prop := PNP.OrXor.No φ
-
-def rep3 (φ : List (Clause V)) : List (Clause V) := PNP.OrXor.rep3 φ
-
-theorem three_mul_le_oxOpt (ψ : List (Clause W)) (h : ∀ c ∈ ψ, Distinct c) :
-    3 * ψ.length ≤ 4 * oxOpt ψ :=
-  PNP.OrXor.three_mul_le_oxOpt ψ h
-
-theorem decide_promise (φ : List (Clause V)) (ψ : List (Clause W))
-    (hid : Identity (rep3 φ) ψ) (hψ : ∀ c ∈ ψ, Distinct c) :
-    (Yes φ → (rep3 φ).length ≤ 3 * ψ.length) ∧ (No φ → ¬ (rep3 φ).length ≤ 3 * ψ.length) :=
-  PNP.OrXor.decide_promise φ ψ hid hψ
+theorem reverse_value (es : List PNP.Nae.TripleEvaluation) :
+    PNP.Nae.reverseScoreList es = 3 * es.length + 2 * PNP.Nae.naeScore es :=
+  PNP.Nae.reverseScoreList_eq es
 
 end PNP.Public

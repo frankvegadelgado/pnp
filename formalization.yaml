@@ -1,71 +1,54 @@
 version: v0.5
 project:
-  name: "Max-2SAT to Max-OrXor gadget"
-  description: "Lean 4 formalization of local gadget identities, semantic list-level decoding bounds, and the odd-parity support fact behind the UGC 3/4 barrier for unrestricted ORXOR."
+  name: "Max-2SAT to Max-NAE-3SAT anchor gadget"
+  description: "Lean 4 formalization of a shared-anchor, value-preserving MAX-2SAT to MAX-NAE-3SAT gadget and its list-level decoder."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
       email: "vega.frank@gmail.com"
       affiliation: "Information Physics Institute"
   license: "Apache-2.0"
-
 classification:
   arxiv: ["cs.CC"]
   msc: ["68Q17", "68Q25"]
-
 paper: paper.tex
 lean_toolchain_file: lean-toolchain
-
 sources:
-  - title: "Max-2SAT to Max-OrXor gadget"
+  - title: "A MAX-2SAT to MAX-NAE-3SAT Anchor Gadget"
     type: manuscript
     relationship: formalizes
     authors: ["Frank Vega"]
-  - title: "Approximation resistant predicates from pairwise independence"
-    type: article
-    relationship: cited
-    authors: ["Per Austrin", "Elchanan Mossel"]
-    url: "https://arxiv.org/abs/0802.2300"
-
 repository:
   role: substantive-development
-
 main_result:
-  name: PNP.TwoSatDistinct.ListLevel.score_sandwich
-  statement: "For a list of m local gadget evaluations, canonical completion has target score 2m plus the decoded source score, and arbitrary fresh values cannot exceed that quantity."
-  lean_modules: [PNP.Identity]
+  name: PNP.Nae.targetScore_eq_sourceScore
+  statement: "For a list of MAX-2SAT clause evaluations and one shared anchor, the encoded MAX-NAE-3SAT score equals the globally decoded source score."
+  lean_modules: [PNP.Nae]
   open_conditions_not_from_references:
-    - "A syntactic fresh-variable encoding and a proof linking the semantic list-level theorem to the repository's OPT definitions."
-
+    - "A syntax-level encoding of literals, formulas, and assignments."
+    - "Freshness and distinctness proofs for the shared anchor."
 additional_results:
-  - name: PNP.TwoSatDistinct.gadgetOpt_eq
-    statement: "For all Boolean literal values x and y, the maximum number of satisfied formulas x OR (y XOR b), NOT b OR (u XOR v), NOT b OR (u XOR NOT v), over fresh b, u, v, is 2 + 1[x OR y]."
-    lean_modules: [PNP.OrXor, PNP.Identity]
-    conditions:
-      - "The two source variables are distinct; b, u, and v are fresh per source clause."
-    intended_instance_identity: "OPT_ORXOR(psi) = OPT_2SAT(phi) + 2 |phi|."
-    ratio_transfer: "PNP.TwoSatDistinct.transfer_94_to_98 proves the arithmetic 47/50 source ratio to 147/150 target ratio, conditional on source_optimum <= m."
-  - name: PNP.TwoSatDistinct.ListLevel.score_sandwich
-    statement: "For a list of m local evaluations, canonical completion has target score 2m plus the decoded source score, and arbitrary target choices have score at most this quantity."
-    lean_modules: [PNP.Identity]
-    scope: "Semantic list aggregation; fresh variable allocation and OPT-level linkage remain open."
-  - name: PNP.Identity.oddParity_satisfies
-    statement: "Every odd-parity Boolean triple satisfies x OR (y XOR z)."
-    lean_modules: [PNP.Identity]
-    external_consequence: "Together with the balanced pairwise-independent distribution on 001, 010, 100, 111, Austrin--Mossel gives the cited UGC 3/4 barrier for unrestricted Max-CSP(P)."
-
+  - name: PNP.Nae.nae_decode
+    statement: "For all Boolean x, y, f, NAE(x,y,f) equals decodeLiteral(f,x) OR decodeLiteral(f,y)."
+    lean_modules: [PNP.Nae]
+  - name: PNP.Nae.targetScore_eq_decodedScore
+    statement: "The target score equals the ordinary OR score of the explicit decoded list."
+    lean_modules: [PNP.Nae]
+  - name: PNP.Nae.reverseScoreList_eq
+    statement: "For m NAE triples, the six-clause MAX-2SAT reverse gadget has score 3m plus twice the NAE score."
+    lean_modules: [PNP.Nae]
+  - name: PNP.Nae.reverse_ratio_94
+    statement: "The rational transfer 3(47/50)-2 is 41/50, which is strictly greater than 3/4."
+    lean_modules: [PNP.Nae]
 modules:
-  - name: PNP.OrXor
-    path: PNP/OrXor.lean
+  - name: PNP.Nae
+    path: PNP/Nae.lean
     status: formalized
-    notes: "Definitions of Max-E3-SAT and Max-OrXor, plus averaging and replication lemmas. Its three-quarters results require Distinct clauses."
+    notes: "Boolean local identity and exact list-level shared-anchor decoder."
   - name: PNP.Identity
     path: PNP/Identity.lean
     status: formalized
-    notes: "Finite truth-table proofs of exact local gadget identities; no sorry."
-
+    notes: "Compatibility entry point for the local and list-level identities."
 unformalized_in_lean:
-  - "The complete list-level reduction and its polynomial-time implementation."
-  - "Syntactic fresh-variable allocation and the OPT-level linkage for the semantic list aggregation theorem."
-  - "The global equality OPT_ORXOR(psi) = OPT_3SAT(phi) + 2m for that construction."
-  - "The global equality OPT_ORXOR(psi) = OPT_2SAT(phi) + 2 |phi| for the distinct-variable construction."
+  - "The formula syntax and assignment-level implementation of the reduction."
+  - "The finite-type OPT equality induced by the list-level decoder."

@@ -4,94 +4,93 @@
 \usepackage[hidelinks]{hyperref}
 
 \newtheorem{theorem}{Theorem}
-\newtheorem{lemma}[theorem]{Lemma}
 \newcommand{\OPT}{\mathrm{OPT}}
-\newcommand{\Mthree}{\mathrm{3SAT}}
 \newcommand{\Mtwo}{\mathrm{2SAT}}
-\newcommand{\MOX}{\mathrm{ORXOR}}
+\newcommand{\Mnae}{\mathrm{NAE\hbox{-}3SAT}}
 
-\title{Max-2SAT to Max-OrXor gadgets}
+\title{A MAX-2SAT to MAX-NAE-3SAT Anchor Gadget}
 \author{Frank Vega}
 \address{Information Physics Institute, 840 W 67th St, Hialeah, FL 33012, USA}
 \email{vega.frank@gmail.com}
 \date{November 29, 2026}
 \subjclass[2020]{68Q17, 68Q25}
-\keywords{Unique Games; Max-2SAT; Max-OrXor; reduction; Lean 4}
+\keywords{Max-2SAT; Max-NAE-3SAT; reduction; approximation; Lean 4}
 
 \begin{document}
 \begin{abstract}
-We record exact local Max-OrXor gadgets for Max-3SAT and distinct-variable Max-2SAT clauses.  The Lean development verifies their finite truth-table identities, a list-level semantic decoder bound for the Max-2SAT gadget, and the odd-parity support fact underlying the UGC $3/4$ barrier for unrestricted ORXOR.  The syntactic fresh-variable encoding and OPT-level linkage remain open.
+We give a shared-anchor reduction from distinct-variable MAX-2SAT to MAX-NAE-3SAT. It preserves the objective exactly: the target optimum equals the source optimum. The Lean development verifies the local Boolean identity and its list-level decoder. The consequence is an exact transfer of an approximation ratio on the reduction image, not a global approximation result for MAX-NAE-3SAT.
 \end{abstract}
 \maketitle
 
-\section{The gadget}
+\section{The shared-anchor reduction}
 
-Let $x,y,z$ be the truth values of the three literals in a Max-3SAT clause, and let $a,b$ be fresh Boolean variables.  Form the three Max-OrXor formulas
-\begin{align*}
- G_1&=x\vee(\neg y\oplus a),\\
- G_2&=y\vee(a\oplus b),\\
- G_3&=z\vee(\neg y\oplus b).
-\end{align*}
-Let $g(x,y,z,a,b)$ be the number of these formulas that are true.
-
-\begin{theorem}\label{thm:gadget}
-For every $x,y,z\in\{0,1\}$,
+Let $C=(\ell_1\lor\ell_2)$ be a source clause. Introduce a variable $f$ that is fresh and shared by every clause in the instance, and replace $C$ by
 \[
- \max_{a,b\in\{0,1\}}g(x,y,z,a,b)
- =2+\mathbf{1}[x\vee y\vee z].
+R(C)=\operatorname{NAE}(\ell_1,\ell_2,f).
+\]
+Here $\operatorname{NAE}$ is true unless its three inputs are all equal. If $x,y$ are the values of $\ell_1,\ell_2$, respectively, then
+\[
+\operatorname{NAE}(x,y,0)=x\lor y,
+\qquad
+\operatorname{NAE}(x,y,1)=\neg x\lor\neg y. \tag{1}
+\]
+When $f=1$, complement every source variable. This flips the value of every source literal, including negated literals.
+
+For a target assignment $\tau$, define $D(\tau)$ to be its restriction to source variables when $\tau(f)=0$, and its bitwise complement when $\tau(f)=1$. Equation~(1) gives, clause by clause,
+\[
+\operatorname{NAE}(\ell_1,\ell_2,f;\tau)=(\ell_1\lor\ell_2;D(\tau)). \tag{2}
+\]
+
+\begin{theorem}
+For every distinct-variable MAX-2SAT instance $\phi$ and its shared-anchor encoding $R(\phi)$,
+\[
+\OPT_{\Mnae}(R(\phi))=\OPT_{\Mtwo}(\phi).
 \]
 \end{theorem}
 
 \begin{proof}
-There are eight choices of $(x,y,z)$ and four choices of $(a,b)$.  Direct evaluation shows that every choice of $a,b$ has score at most the displayed right-hand side, and that some choice attains it.  The two statements are verified in Lean as \texttt{PNP.Identity.gadgetScore\_le} and \texttt{PNP.Identity.exists\_gadgetScore\_eq}; their combination is \texttt{PNP.Identity.gadgetOpt\_eq}.
+Equation~(2) gives the upper bound by decoding every target assignment. For the reverse inequality, extend an optimal source assignment by setting $f=0$. Every encoded clause then has exactly its source value.
 \end{proof}
 
-\section{Instance-level interpretation}
+Freshness of $f$ and distinct source variables ensure that each target clause uses three distinct variables.
 
-Applying the gadget independently to each of $m$ source clauses, with two fresh variables per clause, gives a baseline of two satisfied target clauses per source clause and one additional satisfied target clause precisely for a satisfied source clause.  Subject to the standard explicit variable encoding and independence proof, the resulting equality is
+\section{Approximation consequence}
+
+Suppose an algorithm has ratio $r$ on the image of $R$. Decode its output using $D$. By (2),
 \[
- \OPT_{\MOX}(\psi)=\OPT_{\Mthree}(\varphi)+2m.
+\operatorname{val}_{\Mtwo}(D(\tau))=\operatorname{val}_{\Mnae}(\tau)
+\ge r\OPT_{\Mnae}(R(\phi))=r\OPT_{\Mtwo}(\phi).
 \]
-If Max-OrXor clauses are required to use three distinct variables, the source clauses must also have three distinct variables.
+Thus the ratio transfers to MAX-2SAT with no arithmetic degradation. Conversely, set $f=0$ and run an $r$-approximation for MAX-2SAT to obtain the same ratio on the reduction image.
 
-The equation
+This identifies a structured promise class of MAX-NAE-3SAT instances that is equivalent to MAX-2SAT for approximation. It is not a global statement about MAX-NAE-3SAT: a proposed global algorithm must also handle NAE instances that are not shared-anchor encodings.
+
+\section{Reverse direction}
+
+There is also an assignment-preserving reduction in the other direction. For a NAE clause with literal values $x,y,z$, emit the two complementary MAX-2SAT clauses for every pair:
 \[
- 3\OPT_{\Mthree}(\varphi)=3\OPT_{\MOX}(\psi)+2m
+(x\lor y),(\neg x\lor\neg y),
+(y\lor z),(\neg y\lor\neg z),
+(z\lor x),(\neg z\lor\neg x).
 \]
-is incompatible with this gadget and is not used here.
-
-\section{Formalization scope}
-
-The Lean development formalizes the local Boolean gadget theorem, along with general definitions and auxiliary averaging and replication lemmas for Max-OrXor.  For the Max-2SAT gadget it also formalizes a list-level semantic score bound and decoder: arbitrary fresh values can improve the score by at most two per source clause, while the canonical completion reaches exactly that baseline.  It does not yet formalize the syntactic allocation of fresh variable names, the connection to the finite-type OPT definitions, or polynomial running time.
-
-\section{The global ORXOR barrier}
-
-Let $P(x,y,z)=x\vee(y\oplus z)$.  A random assignment satisfies $P$ with probability $6/8=3/4$.  Moreover, the uniform distribution on $001,010,100,111$ is balanced pairwise independent and is supported on satisfying inputs of $P$.  Lean verifies the support implication as \texttt{PNP.Identity.oddParity\_satisfies}.  By the Austrin--Mossel approximation-resistance criterion \cite{AM}, unrestricted Max-$P$ is UGC-hard to approximate beyond $3/4$.  Any stronger approximation statement must therefore impose a narrower promise class.
-
-\section{A distinct-variable Max-2SAT gadget}
-
-There is a version that avoids repeated variables.  For a source clause $x\vee y$ whose two variables are distinct, introduce fresh variables $b,u,v$ and form
-\begin{align*}
- K_1&=x\vee(y\oplus b),\\
- K_2&=\neg b\vee(u\oplus v),\\
- K_3&=\neg b\vee(u\oplus\neg v).
-\end{align*}
-If $b=0$, then $K_2$ and $K_3$ are both true.  If $b=1$, their XOR parts are complementary, so exactly one of $K_2,K_3$ is true.  It follows that
+For one pair, the two clauses have score $1+\mathbf{1}[x\ne y]$. A nonconstant Boolean triple has exactly two unequal pairs, and a constant triple has none. Therefore the six-clause gadget has exact score
 \[
- \max_{b,u,v}\sum_{i=1}^{3}\mathbf{1}[K_i]=2+\mathbf{1}[x\vee y].
+3+2\mathbf{1}[\operatorname{NAE}(x,y,z)]. \tag{3}
 \]
-The finite truth table is verified by \texttt{PNP.TwoSatDistinct.gadgetOpt\_eq}.  Since every target formula has distinct variables, applying this construction independently to $m$ source clauses gives
+For an instance with $m$ clauses this gives
 \[
- \OPT_{\MOX}(\psi)=\OPT_{\Mtwo}(\varphi)+2m.
+\OPT_{\Mtwo}=3m+2\OPT_{\Mnae}. \tag{4}
 \]
-There is a direct ratio transfer on the image.  If an assignment satisfies at least $47/50$ of the source optimum $O$, set every fresh $b$ to zero and choose arbitrary $u,v$.  It satisfies at least $(47/50)O+2m$ target formulas.  Since $O\le m$, this is at least $147/150=0.98$ of the target optimum $O+2m$:
-\[
- 150\left(\frac{47}{50}O+2m\right)\ge147(O+2m).
-\]
-The natural-number form of this arithmetic implication is verified in Lean as \texttt{PNP.TwoSatDistinct.transfer\_94\_to\_98}.  The full list-level reduction and the connection from an approximation algorithm to its output assignment remain outside the current Lean development.
+No auxiliary variables or decoding are needed in this direction.
 
-\begin{thebibliography}{9}
-\bibitem{AM} Per Austrin and Elchanan Mossel, \emph{Approximation resistant predicates from pairwise independence}, Computational Complexity 18 (2009), 249--271.
-\end{thebibliography}
+Since a random assignment gives $\OPT_{\Mnae}\ge3m/4$, an $\alpha$-approximation on the resulting MAX-2SAT instance yields the NAE ratio $3\alpha-2$ from this identity. This is strictly greater than $3/4$ precisely when $\alpha>11/12$. In particular, the concrete ratio $\alpha=47/50=0.94$ yields
+\[
+3\alpha-2=41/50=0.82>3/4.
+\]
+Thus a global MAX-2SAT algorithm with ratio $0.94$ produces, through this reverse gadget, a global MAX-NAE-3SAT algorithm with ratio $0.82$.
+
+\section{Lean formalization}
+
+Module \texttt{PNP.Nae} formalizes the Boolean identity in (1) as \texttt{nae\_decode}. It represents a list of clause evaluations and proves the exact aggregate equality in \texttt{targetScore\_eq\_sourceScore}; \texttt{targetScore\_eq\_decodedScore} states the equivalent result with an explicit decoded list. The reverse local and list identities are \texttt{reverseScore\_eq} and \texttt{reverseScoreList\_eq}. A syntax-level layer allocating the shared fresh variable remains future work.
 
 \end{document}

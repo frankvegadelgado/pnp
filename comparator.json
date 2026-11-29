@@ -2,8 +2,7 @@
   "challenge_module": "Challenge",
   "solution_module": "Solution",
   "theorem_names": [
-    "PNP.Public.three_mul_le_oxOpt",
-    "PNP.Public.decide_promise"
+    "PNP.Public.decoded_value"
   ],
   "definition_names": [],
   "permitted_axioms": [
