@@ -67,7 +67,7 @@ modules:
   - name: PNP.Realization
     path: PNP/Realization.lean
     status: formalized
-    notes: "Ratio 25/18 + 5/(3n) from the cited bound, small graphs solved exactly, crossing for all c >= 229/250 and s <= 0.95398 c, and the decision step of the realization lemma. The cited bound is a hypothesis of references; the floor and the realization are conditions not from any reference."
+    notes: "Ratio 25/18 + 5/(3n) from the cited bound, small graphs solved exactly, crossing for all c >= 229/250 and s <= 0.95398 c, and the decision step of the realization lemma. Relaxed realization: two-sided bounds (decides_two_sided), additive offset (offset_separates) and the BHZ tolerance alpha <= lambda*K/50 (offset_tolerance_bhz). The Yannakakis-Gavril identity mu(G') = 2|V(G)| + tau(G) (SIAM J. Appl. Math. 38, 1980, Theorem 1; cited, not formalized) has offset 2|V(G)| and exceeds this tolerance. Status of (H1): the completeness c is defined in BHZ Section 4.2 from the parameters of Theorem 4.4; experiments/bhz_completeness.py evaluates it on the Theorem 4.4 box and gives min c = 0.9165447062 > 229/250 (floating point, not an interval certificate, not checked in Lean). The cited bound is a hypothesis of references; the floor and the realization are conditions not from any reference."
   - name: PNP.CitedResults
     path: PNP/CitedResults.lean
     status: formalized_arithmetic

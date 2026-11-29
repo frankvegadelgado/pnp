@@ -184,4 +184,37 @@ theorem exists_epsilon (γ : ℚ) (hγ : γ ≤ 9539799 / 10000000) :
   rw [h]
   linarith
 
+/-- Relaxed realization: only an upper bound `U` on `μ` in the completeness case and a lower
+bound `L` in the soundness case are needed, with `r U < L`. -/
+theorem decides_two_sided (r U L μ A : ℚ) (hr : 0 ≤ r) (hUL : r * U < L)
+    (hA1 : μ ≤ A) (hA2 : A ≤ r * μ) :
+    (μ ≤ U → A < L) ∧ (L ≤ μ → ¬ A < L) := by
+  constructor
+  · intro h
+    exact lt_of_le_of_lt (hA2.trans (mul_le_mul_of_nonneg_left h hr)) hUL
+  · intro h
+    exact not_lt.2 (h.trans hA1)
+
+/-- A realization with an additive offset `α`, `μ = α + λ Viol`, still separates the promise
+when `(r - 1) α < λ ((1 - s) - r (1 - c)) K`. -/
+theorem offset_separates (r c s α lam K : ℚ)
+    (h : (r - 1) * α < lam * ((1 - s) - r * (1 - c)) * K) :
+    r * (α + lam * (1 - c) * K) < α + lam * (1 - s) * K := by
+  nlinarith [h]
+
+/-- With the BHZ endpoints and the loss `1/1000`, every offset `α ≤ λK/50` is tolerated:
+the realization may carry a baseline of at most `2%` of `λK`. -/
+theorem offset_tolerance_bhz (c s α lam K : ℚ) (hlam : 0 < lam) (hK : 0 < K)
+    (hc : bhzMatchingCompletenessFloor ≤ c) (hs : s ≤ bhzThresholdCeiling * c)
+    (hα : α ≤ lam * K / 50) :
+    (cubicMMMApproxRatio + cubicMMMApproxSlack) * (α + lam * (1 - c) * K)
+      < α + lam * (1 - s) * K := by
+  have hc' : (229 / 250 : ℚ) ≤ c := hc
+  have hs' : s ≤ (47699 / 50000 : ℚ) * c := hs
+  have hP : 0 < lam * K := mul_pos hlam hK
+  have h1 : 0 ≤ lam * K * (c - 229 / 250) := mul_nonneg hP.le (by linarith)
+  have h2 : 0 ≤ lam * K * ((47699 / 50000 : ℚ) * c - s) := mul_nonneg hP.le (by linarith)
+  show ((25 / 18 : ℚ) + 1 / 1000) * (α + lam * (1 - c) * K) < α + lam * (1 - s) * K
+  nlinarith [h1, h2, hP, hα]
+
 end PNP.Realization
