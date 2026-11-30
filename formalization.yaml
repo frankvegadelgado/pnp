@@ -8,6 +8,10 @@ project:
       email: "vega.frank@gmail.com"
       affiliation: "Information Physics Institute"
   license: "Apache-2.0"
+  responsible_maintainers:
+    - name: "Frank Vega"
+      github: "frankvegadelgado"
+      email: "vega.frank@gmail.com"
 classification:
   arxiv: ["cs.CC"]
   msc: ["68Q17", "68Q25"]
@@ -38,6 +42,9 @@ automation:
 review:
   status: "self-assessed"
   notes: "The primary theorem is conditional on an NP-hardness hypothesis for a gap problem restricted to the structured image instances F, which is not established."
+repository:
+  role: substantive-development
+related_formalizations: []
 main_result:
   name: PNP.Gadget.nae_gadget_value
   paper_theorem: thm:main
