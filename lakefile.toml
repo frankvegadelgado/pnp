@@ -17,3 +17,13 @@ roots = ["Challenge"]
 [[lean_lib]]
 name = "Solution"
 roots = ["Solution"]
+
+[[lean_lib]]
+name = "MissionDefs"
+srcDir = "prove2me/mission"
+roots = ["MissionDefs.Complexity", "MissionDefs.Instances", "MissionDefs.Hypotheses"]
+
+[[lean_lib]]
+name = "MissionTheorems"
+srcDir = "prove2me/mission"
+roots = ["MissionTheorems"]

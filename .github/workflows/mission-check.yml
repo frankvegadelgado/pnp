@@ -1,0 +1,23 @@
+name: Mission compile check
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'prove2me/mission/**'
+      - 'lakefile.toml'
+      - '.github/workflows/mission-check.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Build mission files
+        run: |
+          lake exe cache get || true
+          lake build MissionDefs MissionTheorems
