@@ -3,6 +3,7 @@ name: Mission compile check
 on:
   workflow_dispatch:
   push:
+    branches: [p-versus-np]
     paths:
       - 'prove2me/mission/**'
       - 'lakefile.toml'
@@ -11,13 +12,21 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
         run: |
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
+      - name: Resolve Mathlib
+        run: lake update mathlib
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
       - name: Build mission files
-        run: |
-          lake exe cache get || true
-          lake build MissionDefs MissionTheorems
+        run: lake build PNP MissionDefs MissionTheorems
