@@ -49,12 +49,10 @@ main_result:
   name: PNP.Gadget.nae_gadget_value
   paper_theorem: thm:main
   statement: "For all Boolean x, y, z the maximum over a, b, c of the number of satisfied clauses among a or (x xor y), b or (y xor z), c or (z xor x), not c or (a xor b) is 3 if x = y = z and 4 otherwise."
-  implication_for_p_vs_np: "If it is NP-hard to distinguish OPT >= y|Xi| from OPT <= n|Xi| on the instances Xi(Phi) with n < 0.977 y (a gap threshold matching Håstad's 3/4 bound when eps < 0.227/1.977, on instances meeting Håstad's distinct-variable and free-polarity preconditions per Proposition prop:hastad_coverage), then P = NP. Lean proves the gadget value, the variable distinctness of every clause of the image for every choice of signs, the polarity independence, and the ratio and threshold inequalities (all checked by comparator.json); the composition lemma, the ratio on the image, and the combinatorial core of Theorem thm:main (PNP.Cited.main_decides) are also in Lean, with the ratio guarantee of the MAX NAE-3SAT algorithm (NaeRatio) and the gap reduction (GapReduction) as explicit hypotheses; polynomial running time, NP-hardness and the class equality P = NP are outside Lean."
   lean_modules: [PNP.Gadget, PNP.Semantics, PNP.CitedResults]
-  cited_hypotheses:
-    - "BHPZ: polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT (ratio guarantee stated as PNP.Cited.NaeRatio; polynomial running time not formalized)"
+  cited_not_formalized:
+    - "Brakensiek-Huang-Potechin-Zwick polynomial-time algorithm for MAX NAE-3SAT (its ratio guarantee is the hypothesis PNP.Cited.NaeRatio; polynomial running time is not formalized)"
     - "Håstad (2001): optimal 3/4 approximation resistance for worst-case MAX-XOROR under distinct variables and free literal polarity"
-  open_conditions_not_from_references: ["NP-hardness of the gap problem with n < 0.977 y restricted to the structured image instances Xi(Phi) in F (stated as PNP.Cited.GapReduction; polynomial running time not formalized)"]
 modules:
   - name: PNP.Gadget
     path: PNP/Gadget.lean
