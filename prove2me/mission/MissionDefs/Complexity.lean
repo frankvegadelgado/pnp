@@ -2,23 +2,11 @@ import Mathlib
 
 namespace PNPMission
 
-open Computability
-
 /-- Encoding of bit strings over the alphabet `Bool` (the identity encoding). -/
-def bitStringEncoding : FinEncoding (List Bool) where
-  Γ := Bool
-  encode := id
-  decode := some
-  decode_encode := fun _ => rfl
-  ΓFin := inferInstanceAs (Fintype Bool)
+def bitStringEncoding : List Bool → List Bool := id
 
 /-- Encoding of a single bit as a one-symbol string. -/
-def boolEncoding : FinEncoding Bool where
-  Γ := Bool
-  encode := fun b => [b]
-  decode := fun l => l.head?
-  decode_encode := fun _ => rfl
-  ΓFin := inferInstanceAs (Fintype Bool)
+def boolEncoding : Bool → List Bool := fun b => [b]
 
 /-- A function on bit strings is computable in polynomial time by a multi-stack Turing machine
 (Mathlib's `Turing.TM2ComputableInPolyTime`, with the identity encoding on bit strings). -/
