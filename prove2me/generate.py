@@ -116,6 +116,7 @@ gm = by[GOAL]['module']; gf = decls[gm][goal_unit[1]]
 gb = data[gm]
 stmt = gb[gf['declStart']['offset']:gf['valStart']['offset']].decode()
 proof = gb[gf['valStart']['offset']:gf['declEnd']['offset']].decode()
+stmt = re.sub(r'^\s*/--.*?-/\s*', '', stmt, count=1, flags=re.S)   # drop the docstring
 assert stmt.lstrip().startswith('theorem ' + GOAL_SHORT), stmt[:60]
 stmt_body = stmt.strip()[len('theorem ' + GOAL_SHORT):]
 # opens in effect at the goal in the source
