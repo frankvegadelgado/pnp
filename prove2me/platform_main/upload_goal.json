@@ -1,0 +1,7 @@
+{
+ "definition_name": "PNP_Cited_Defs",
+ "theorem_name": "PNP.Cited.main_decides",
+ "slug": "PNP_Cited_main_decides",
+ "preamble": "import Mathlib\nimport Definitions.Def_PNP_Cited_Defs\nopen PNP.Gadget PNP.Semantics\nopen PNP.Cited",
+ "formal_statement": "theorem PNP.Cited.main_decides {Form : Type*} {Sat : Form → Prop} {y n : ℚ}\n    (hgap : n < 977 / 1000 * y) (R : GapReduction Form Sat y n) {ρ : ℚ}\n    (hρ : 908 / 1000 ≤ ρ) {A : ∀ m : ℕ, (Fin m → Clause ℕ) → (ℕ → Bool)}\n    (hA : NaeRatio ρ A) (f : Form) :\n    ∃ τ : Target ℕ (R.size f) → Bool,\n      (Sat f ↔ (977 / 1000 : ℚ) * y * ((4 * R.size f : ℕ) : ℚ) ≤\n        (xiVal (R.inst f) (R.signs f) τ : ℚ)) := by sorry\n"
+}
