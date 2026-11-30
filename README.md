@@ -4,7 +4,7 @@ Lean 4 formalization and manuscript (`doc/paper.tex`). A MAX-XOROR clause is `�
 
 ## Background cited, not formalized
 
-Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / Section 6.3) establishes the optimal $3/4$ approximation-resistance threshold for general distinct-variable MAX-XOROR (`x₁ ∨ (x₂ ⊕ x₃)`, which accepts $6$ of $8$ triples and contains the odd-parity set $S = \{(0,0,1),(0,1,0),(1,0,0),(1,1,1)\}$ supporting a uniform pairwise-independent distribution $\mu$ in Håstad's folded Long Code PCP verifier). Proposition `prop:distinct` (supported at the single-gadget level by `PNP.Gadget.gadget_distinct`) proves that every instance in `F` uses three distinct variables per clause, and Proposition `prop:hastad_coverage` (proved in `doc/paper.tex`, not formalized in Lean) verifies that every instance in `F` satisfies Håstad's syntactic preconditions—three distinct variables per clause without variable-repetition degeneracies, and free literal polarity/negation—while showing quantitatively that Håstad's $(1 - \varepsilon)$ versus $(3/4 + \varepsilon)$ parameters satisfy `n < 0.977·y` for `0 < ε < 0.227 / 1.977`. Håstad's worst-case theorem does not establish the structured-image restriction of the gap hypothesis on `F`.
+Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / Section 6.3) establishes the optimal $3/4$ approximation-resistance threshold for general distinct-variable MAX-XOROR (`x₁ ∨ (x₂ ⊕ x₃)`, which accepts $6$ of $8$ triples and contains the odd-parity set $S = \{(0,0,1),(0,1,0),(1,0,0),(1,1,1)\}$ supporting a uniform pairwise-independent distribution $\mu$ in Håstad's folded Long Code PCP verifier). Proposition `prop:distinct` (`PNP.Gadget.xi_distinct`) proves that every clause of every image instance in `F` uses three distinct variables, for every choice of the signs of the source and fresh literals, and Proposition `prop:hastad_coverage` verifies that every instance in `F` satisfies Håstad's syntactic preconditions—three distinct variables per clause without variable-repetition degeneracies, and free literal polarity/negation (`PNP.Gadget.distinct_polarity_free`)—while showing quantitatively that Håstad's $(1 - \varepsilon)$ versus $(3/4 + \varepsilon)$ parameters satisfy `n < 0.977·y` for `0 < ε < 0.227 / 1.977` (`PNP.Gadget.hastad_threshold_iff`, `PNP.Gadget.hastad_gap_decides`). All of these are checked by `comparator.json`.
 
 ## Repository layout
 
@@ -13,22 +13,40 @@ Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / S
 | `doc/paper.tex`, `doc/biblio.bib` | The manuscript and its bibliography. |
 | `doc/formalization.md` | What Lean proves, what `comparator.json` checks, what is cited, and what is not formalized. |
 | `formalization.yaml` | Machine-readable inventory. |
-| `PNP/Gadget.lean` | The gadget value on every assignment, the distinct variables of its clauses, and the ratio inequalities. |
-| `Challenge.lean`, `Solution.lean`, `comparator.json` | Standalone challenge and its solution for the four core valuation and inequality theorems, compared by `lake comparator`. |
+| `PNP/Gadget.lean` | The gadget value on every assignment, the distinct variables and free polarity of the clauses of `Ξ(Φ)`, and the ratio and threshold inequalities. |
+| `PNP/Semantics.lean` | Instances, values and optima of MAX NAE-3SAT and of `Ξ(Φ)`; Lemma `lem:comp` and Proposition `prop:ratio`. |
+| `PNP/CitedResults.lean` | The cited approximation guarantee, the gap-reduction hypothesis, and the combinatorial core of Theorem `thm:main`. |
+| `Challenge.lean`, `Solution.lean`, `comparator.json` | Standalone challenge and its solution for the gadget value, distinct-variable, polarity, inequality, composition, ratio and conditional-core theorems, compared by `lake comparator`. |
 | `scripts/` | Lean and comparator checks. |
 
 ## Lean theorems and Comparator scope
 
-| Paper | Lean (`PNP.Gadget`) | Checked by `comparator.json` |
+| Paper | Lean (`PNP.Gadget`, `PNP.Semantics`, `PNP.Cited`) | Checked by `comparator.json` |
 |---|---|---|
 | Lemma `lem:gadget` | `nae_gadget_value` | Yes (`PNP.Public.nae_gadget_value`) |
-| Proposition `prop:distinct` (single gadget) | `gadget_distinct` | No (proved in `PNP.Gadget`, excluded from `comparator.json`) |
+| Proposition `prop:distinct` (single gadget) | `gadget_distinct` | Yes (`PNP.Public.gadget_distinct`) |
+| Proposition `prop:distinct` (every clause of `Ξ(Φ)`, all signs) | `xi_distinct`, `xiBlock_length` | Yes (`PNP.Public.image_distinct`, `PNP.Public.image_block_length`) |
+| Proposition `prop:hastad_coverage` (free polarity) | `distinct_polarity_free` | Yes (`PNP.Public.polarity_free`) |
+| Proposition `prop:hastad_coverage` (threshold) | `ratio_three_quarters`, `hastad_threshold_iff`, `hastad_gap_decides`, `floor_three_quarters` | Yes (`PNP.Public.ratio_three_quarters`, `PNP.Public.hastad_threshold_iff`, `PNP.Public.hastad_gap_decides`, `PNP.Public.floor_three_quarters`) |
+| Lemma `lem:comp` (1), (2), (3) | `xiVal_le`, `exists_extension`, `opt_identity` | Yes (`PNP.Public.comp_upper`, `PNP.Public.comp_extend`, `PNP.Public.comp_opt`) |
+| Proposition `prop:ratio` (ratio on `Ξ(Φ)`) | `ratio_on_image` | Yes (`PNP.Public.ratio_on_image`) |
 | Proposition `prop:ratio` (inequality) | `ratio_lower`, `family_ratio` | Yes (`PNP.Public.ratio_lower`, `PNP.Public.family_ratio`) |
 | Theorem `thm:main` (comparison) | `decide_gap` | Yes (`PNP.Public.decide_gap`) |
+| Theorem `thm:main` (combinatorial core) | `main_decides` | Yes (`PNP.Public.main_decides`) |
+
+## Cited results and hypotheses in Lean
+
+`PNP/CitedResults.lean` states the cited and open ingredients of Theorem `thm:main` as explicit hypotheses; no axioms are used.
+
+- `NaeRatio ρ A` (Theorem `thm:alg`, Brakensiek–Huang–Potechin–Zwick): the assignment `A m Φ` of every MAX NAE-3SAT instance `Φ` on distinct variables has value at least `ρ·OPT(Φ)`. That `A` runs in polynomial time and that `ρ ≈ 0.9089` are the cited content and are not formalized.
+- `GapReduction Form Sat y n` (the MAX-XOROR Gap-Hardness Hypothesis on `F`, not established): instances `Ξ(Φ_f)` with `OPT ≥ y·|Ξ|` for satisfiable `f` and `OPT ≤ n·|Ξ|` otherwise. That the map is a polynomial-time many-one reduction is not formalized.
+- Håstad's worst-case $3/4$ hardness theorem is cited and not stated in Lean; the arithmetic comparing its parameters with `0.977` is proved in `PNP.Gadget`.
+
+`PNP.Cited.main_decides` (`PNP.Public.main_decides`) is the combinatorial core of Theorem `thm:main`: from `n < 0.977·y`, `NaeRatio ρ A` with `ρ ≥ 0.908`, and a `GapReduction`, every `f` has an assignment `τ` of `Ξ(Φ_f)` such that `f` is satisfiable exactly when `τ` has value at least `0.977·y·|Ξ|`.
 
 ## Not formalized in Lean
 
-The algorithm of Brakensiek–Huang–Potechin–Zwick (`Theorem thm:alg`), Håstad's worst-case $3/4$ hardness theorem, the composition lemma (`Lemma lem:comp`), the algorithm on the image instances (`Proposition prop:ratio`), Håstad precondition and threshold comparison (`Proposition prop:hastad_coverage`), and the complexity-theoretic conclusion (`Theorem thm:main`).
+Polynomial running time, NP-hardness and the class equality `P = NP` (the final step of `Theorem thm:main`); the algorithm of Brakensiek–Huang–Potechin–Zwick and its polynomial running time (`Theorem thm:alg`); Håstad's worst-case $3/4$ hardness theorem; and the identification of Håstad's syntactic preconditions with the distinct-variable and free-polarity properties proved in Lean (`Proposition prop:hastad_coverage`).
 
 ## Toolchain
 

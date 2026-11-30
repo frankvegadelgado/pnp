@@ -1,7 +1,7 @@
 version: v0.8
 project:
   name: "A Distinct-Variable MAX-XOROR Gadget and a Conditional P = NP Consequence"
-  description: "Lean 4 arithmetic and manuscript for a conditional implication: four MAX-XOROR clauses with three auxiliary variables replace each clause of MAX NAE-3SAT (3 satisfied when the literals are equal, 4 otherwise), so OPT of the image is 3m + OPT. Every target clause has three distinct variables and free literal polarity, matching Håstad's syntactic preconditions for 3/4 approximation resistance on MAX-XOROR, whose (1 - eps) vs (3/4 + eps) parameters satisfy n < 0.977 y. With the polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT the image instances have an algorithm of ratio at least 0.977, and NP-hardness of the gap on these instances would give P = NP. Lean checks the gadget value, distinct variables, and the ratio inequalities; comparator.json checks the four public valuation and inequality theorems."
+  description: "Lean 4 arithmetic and manuscript for a conditional implication: four MAX-XOROR clauses with three auxiliary variables replace each clause of MAX NAE-3SAT (3 satisfied when the literals are equal, 4 otherwise), so OPT of the image is 3m + OPT. Every target clause has three distinct variables and free literal polarity, matching Håstad's syntactic preconditions for 3/4 approximation resistance on MAX-XOROR, whose (1 - eps) vs (3/4 + eps) parameters satisfy n < 0.977 y. With the polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT the image instances have an algorithm of ratio at least 0.977, and NP-hardness of the gap on these instances would give P = NP. Lean checks the gadget value, the distinct variables of every clause of the image for every choice of signs, the independence of this property from the signs, and the ratio and threshold inequalities; Lean also defines the values and optima of MAX NAE-3SAT instances and of the image, and proves the composition lemma and the ratio on the image; the cited ratio guarantee and the gap-reduction hypothesis are explicit hypotheses in PNP/CitedResults.lean, and comparator.json checks the seventeen corresponding public theorems."
   authors:
     - name: "Frank Vega"
       orcid: "0000-0001-8210-4126"
@@ -32,7 +32,7 @@ sources:
     relationship: cited
     authors: ["Johan Håstad"]
     url: "https://doi.org/10.1145/502090.502098"
-    notes: "Establishes optimal 3/4 approximation resistance for general distinct-variable MAX-XOROR via pairwise-independent odd-parity distributions in folded Long Code PCPs (Theorem 6.14). Proposition prop:distinct (supported at the single-gadget level by PNP.Gadget.gadget_distinct, which is proved in PNP/Gadget.lean though not in comparator.json) and Proposition prop:hastad_coverage (proved in paper.tex, not formalized in Lean) show that every instance in F satisfies Håstad's syntactic preconditions and that Håstad's (1 - eps) vs (3/4 + eps) parameters satisfy n < 0.977 y for 0 < eps < 0.227/1.977; Håstad's worst-case theorem does not establish the structured-image restriction on F."
+    notes: "Establishes optimal 3/4 approximation resistance for general distinct-variable MAX-XOROR via pairwise-independent odd-parity distributions in folded Long Code PCPs (Theorem 6.14). Proposition prop:distinct (PNP.Gadget.gadget_distinct and PNP.Gadget.xi_distinct) and Proposition prop:hastad_coverage (PNP.Gadget.distinct_polarity_free, ratio_three_quarters, hastad_threshold_iff, hastad_gap_decides, all in comparator.json) show that every instance in F satisfies Håstad's syntactic preconditions and that Håstad's (1 - eps) vs (3/4 + eps) parameters satisfy n < 0.977 y for 0 < eps < 0.227/1.977."
 automation:
   methods:
     - method: manual
@@ -49,20 +49,27 @@ main_result:
   name: PNP.Gadget.nae_gadget_value
   paper_theorem: thm:main
   statement: "For all Boolean x, y, z the maximum over a, b, c of the number of satisfied clauses among a or (x xor y), b or (y xor z), c or (z xor x), not c or (a xor b) is 3 if x = y = z and 4 otherwise."
-  implication_for_p_vs_np: "If it is NP-hard to distinguish OPT >= y|Xi| from OPT <= n|Xi| on the instances Xi(Phi) with n < 0.977 y (a gap threshold matching Håstad's 3/4 bound when eps < 0.227/1.977, on instances meeting Håstad's distinct-variable and free-polarity preconditions per Proposition prop:hastad_coverage), then P = NP. Lean proves the gadget value, single-gadget variable distinctness, and the ratio inequalities (with the four valuation and inequality theorems checked by comparator.json); the algorithm for MAX NAE-3SAT, the composition lemma, Proposition prop:hastad_coverage, and the complexity-theoretic conclusion are outside Lean."
-  lean_modules: [PNP.Gadget]
+  implication_for_p_vs_np: "If it is NP-hard to distinguish OPT >= y|Xi| from OPT <= n|Xi| on the instances Xi(Phi) with n < 0.977 y (a gap threshold matching Håstad's 3/4 bound when eps < 0.227/1.977, on instances meeting Håstad's distinct-variable and free-polarity preconditions per Proposition prop:hastad_coverage), then P = NP. Lean proves the gadget value, the variable distinctness of every clause of the image for every choice of signs, the polarity independence, and the ratio and threshold inequalities (all checked by comparator.json); the composition lemma, the ratio on the image, and the combinatorial core of Theorem thm:main (PNP.Cited.main_decides) are also in Lean, with the ratio guarantee of the MAX NAE-3SAT algorithm (NaeRatio) and the gap reduction (GapReduction) as explicit hypotheses; polynomial running time, NP-hardness and the class equality P = NP are outside Lean."
+  lean_modules: [PNP.Gadget, PNP.Semantics, PNP.CitedResults]
   cited_hypotheses:
-    - "BHPZ: polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT"
+    - "BHPZ: polynomial-time algorithm of ratio about 0.9089 for MAX NAE-3SAT (ratio guarantee stated as PNP.Cited.NaeRatio; polynomial running time not formalized)"
     - "Håstad (2001): optimal 3/4 approximation resistance for worst-case MAX-XOROR under distinct variables and free literal polarity"
-  open_conditions_not_from_references: ["NP-hardness of the gap problem with n < 0.977 y restricted to the structured image instances Xi(Phi) in F"]
+  open_conditions_not_from_references: ["NP-hardness of the gap problem with n < 0.977 y restricted to the structured image instances Xi(Phi) in F (stated as PNP.Cited.GapReduction; polynomial running time not formalized)"]
 modules:
   - name: PNP.Gadget
     path: PNP/Gadget.lean
     status: formalized_arithmetic
-    notes: "Gadget value on every assignment (nae_gadget_value), the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x) (ratio_lower), the bound 0.977 for rho >= 0.908 (family_ratio), distinctness of the variables in the four gadget clauses (gadget_distinct for Proposition prop:distinct, proved in Lean but not in comparator.json), and the comparison used to separate the two cases of the gap problem (decide_gap)."
+    notes: "Gadget value on every assignment (nae_gadget_value), the inequality (3 + rho)/4 <= (3 + rho x)/(3 + x) (ratio_lower), the bound 0.977 for rho >= 0.908 (family_ratio), distinctness of the variables in the four gadget clauses (gadget_distinct) and in every clause of the image for every choice of signs (xi_distinct, xiBlock_length for Proposition prop:distinct), the independence of Distinct from the signs (distinct_polarity_free), the threshold comparisons ratio_three_quarters, hastad_threshold_iff, hastad_gap_decides and floor_three_quarters (Proposition prop:hastad_coverage), and the comparison used to separate the two cases of the gap problem (decide_gap)."
+  - name: PNP.Semantics
+    path: PNP/Semantics.lean
+    status: formalized
+    notes: "Literal values, the value of a MAX NAE-3SAT instance (naeVal) and of the image (xiVal, through xiBlock), optima (NaeOpt, XiOpt); Lemma lem:comp as xiVal_le, exists_extension and opt_identity; Proposition prop:ratio as ratio_on_image."
+  - name: PNP.CitedResults
+    path: PNP/CitedResults.lean
+    status: axiomatized_as_hypotheses
+    notes: "The ratio guarantee of the algorithm of Brakensiek, Huang, Potechin and Zwick for MAX NAE-3SAT (NaeRatio), the gap-reduction hypothesis on the image family (GapReduction), and the combinatorial core of Theorem thm:main (main_decides). Polynomial running time and NP-hardness are not modelled."
 unformalized_in_lean:
-  - "The algorithm for MAX NAE-3SAT"
-  - "The composition lemma (Lemma lem:comp)"
-  - "The algorithm on the image instances (Proposition prop:ratio)"
-  - "Proposition prop:hastad_coverage (precondition comparison and the 0 < eps < 0.227/1.977 threshold arithmetic)"
-  - "The complexity-theoretic conclusion (Theorem thm:main)"
+  - "The algorithm for MAX NAE-3SAT and its polynomial running time (only its ratio guarantee is a hypothesis, PNP.Cited.NaeRatio)"
+  - "Håstad's worst-case 3/4 hardness theorem"
+  - "The identification of Håstad's syntactic preconditions with the properties proved in Lean (Proposition prop:hastad_coverage)"
+  - "The complexity-theoretic conclusion of Theorem thm:main: polynomial running time, NP-hardness and the class equality P = NP"

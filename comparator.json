@@ -5,7 +5,20 @@
     "PNP.Public.nae_gadget_value",
     "PNP.Public.ratio_lower",
     "PNP.Public.family_ratio",
-    "PNP.Public.decide_gap"
+    "PNP.Public.decide_gap",
+    "PNP.Public.gadget_distinct",
+    "PNP.Public.image_distinct",
+    "PNP.Public.image_block_length",
+    "PNP.Public.polarity_free",
+    "PNP.Public.ratio_three_quarters",
+    "PNP.Public.hastad_threshold_iff",
+    "PNP.Public.hastad_gap_decides",
+    "PNP.Public.floor_three_quarters",
+    "PNP.Public.comp_upper",
+    "PNP.Public.comp_extend",
+    "PNP.Public.comp_opt",
+    "PNP.Public.ratio_on_image",
+    "PNP.Public.main_decides"
   ],
   "definition_names": [],
   "permitted_axioms": [

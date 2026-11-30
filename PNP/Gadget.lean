@@ -80,4 +80,99 @@ theorem gadget_distinct {V : Type*} (x y z a b c : V × Bool)
   · exact ⟨hcz, hcx, hzx⟩
   · exact ⟨hca, hbc.symm, hab⟩
 
+/-! ### The image `Ξ(Φ)`: distinct variables and free polarity
+
+The variables of `Ξ(Φ)` are those of `Φ` together with three fresh variables `(i, 0), (i, 1), (i, 2)`
+for every clause `i` of `Φ`. The fresh literals carry arbitrary signs `sg i j`, and the literals of
+`Φ` carry arbitrary signs. `xi_distinct` is Proposition `prop:distinct`: if every clause of `Φ` is on
+three distinct variables, so is every clause of `Ξ(Φ)`, for every choice of signs.
+`distinct_polarity_free` says that being `Distinct` does not depend on the signs. -/
+
+/-- Variables of `Ξ(Φ)`: those of `Φ` and three fresh variables per clause of `Φ`. -/
+abbrev Target (V : Type*) (m : ℕ) := V ⊕ (Fin m × Fin 3)
+
+/-- A literal of `Φ` seen as a literal of `Ξ(Φ)`. -/
+def liftLit {V : Type*} {m : ℕ} (l : V × Bool) : Target V m × Bool := (Sum.inl l.1, l.2)
+
+/-- The fresh literal `j` of block `i`, of sign `s`. -/
+def freshLit {V : Type*} (m : ℕ) (i : Fin m) (j : Fin 3) (s : Bool) : Target V m × Bool :=
+  (Sum.inr (i, j), s)
+
+/-- The four clauses of `Ξ(Φ)` that replace clause `i` of `Φ`, with fresh signs `sg i`. -/
+def xiBlock {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool) (i : Fin m) :
+    List (Clause (Target V m)) :=
+  gadgetClauses (liftLit (Φ i).1) (liftLit (Φ i).2.1) (liftLit (Φ i).2.2)
+    (freshLit m i 0 (sg i 0)) (freshLit m i 1 (sg i 1)) (freshLit m i 2 (sg i 2))
+
+/-- Every block of `Ξ(Φ)` has four clauses. -/
+theorem xiBlock_length {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool)
+    (i : Fin m) : (xiBlock Φ sg i).length = 4 := rfl
+
+theorem lift_ne_lift {V : Type*} {m : ℕ} (l l' : V × Bool) (hne : l.1 ≠ l'.1) :
+    (liftLit (m := m) l).1 ≠ (liftLit (m := m) l').1 := by
+  intro h
+  have h1 : (Sum.inl l.1 : Target V m) = Sum.inl l'.1 := h
+  exact hne (Sum.inl.inj h1)
+
+theorem fresh_ne_fresh {V : Type*} {m : ℕ} (i : Fin m) {j k : Fin 3} (hjk : j ≠ k)
+    (s t : Bool) :
+    (freshLit (V := V) m i j s).1 ≠ (freshLit (V := V) m i k t).1 := by
+  intro h
+  have h1 : (Sum.inr (i, j) : Target V m) = Sum.inr (i, k) := h
+  exact hjk (congrArg Prod.snd (Sum.inr.inj h1))
+
+theorem fresh_ne_lift {V : Type*} {m : ℕ} (i : Fin m) (j : Fin 3) (s : Bool) (l : V × Bool) :
+    (freshLit (V := V) m i j s).1 ≠ (liftLit (m := m) l).1 := by
+  intro h
+  have h1 : (Sum.inr (i, j) : Target V m) = Sum.inl l.1 := h
+  cases h1
+
+/-- Proposition `prop:distinct`: if every clause of `Φ` is on three distinct variables, every clause
+of `Ξ(Φ)` is, whatever the signs of the source literals and of the fresh literals. -/
+theorem xi_distinct {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool)
+    (hΦ : ∀ i, Distinct (Φ i)) :
+    ∀ i, ∀ cl ∈ xiBlock Φ sg i, Distinct cl := by
+  intro i
+  have hd := hΦ i
+  unfold Distinct at hd
+  obtain ⟨hxy, hxz, hyz⟩ := hd
+  have h01 : (0 : Fin 3) ≠ 1 := by decide
+  have h02 : (0 : Fin 3) ≠ 2 := by decide
+  have h12 : (1 : Fin 3) ≠ 2 := by decide
+  unfold xiBlock
+  exact gadget_distinct _ _ _ _ _ _
+    (lift_ne_lift (Φ i).1 (Φ i).2.1 hxy) (lift_ne_lift (Φ i).2.1 (Φ i).2.2 hyz)
+    (lift_ne_lift (Φ i).2.2 (Φ i).1 hxz.symm)
+    (fresh_ne_fresh i h01 _ _) (fresh_ne_fresh i h12 _ _) (fresh_ne_fresh i h02.symm _ _)
+    (fresh_ne_lift i 0 _ _) (fresh_ne_lift i 0 _ _) (fresh_ne_lift i 1 _ _)
+    (fresh_ne_lift i 1 _ _) (fresh_ne_lift i 2 _ _) (fresh_ne_lift i 2 _ _)
+
+/-- Being on three distinct variables does not depend on the signs of the literals. -/
+theorem distinct_polarity_free {V : Type*} (x y z : V) (s₁ s₂ s₃ t₁ t₂ t₃ : Bool) :
+    Distinct ((x, s₁), (y, s₂), (z, s₃)) ↔ Distinct ((x, t₁), (y, t₂), (z, t₃)) := Iff.rfl
+
+/-! ### Comparison with Håstad's `(1 - ε)` versus `(3/4 + ε)` parameters -/
+
+/-- `n ≤ (3/4) y` with `y > 0` gives `n < 0.977 y`. -/
+theorem ratio_three_quarters (n y : ℚ) (hy : 0 < y) (h : n ≤ 3 / 4 * y) :
+    n < 977 / 1000 * y := by
+  linarith
+
+/-- `3/4 + ε < 0.977 (1 - ε)` exactly when `ε < 0.227 / 1.977`. -/
+theorem hastad_threshold_iff (ε : ℚ) :
+    3 / 4 + ε < 977 / 1000 * (1 - ε) ↔ ε < 227 / 1977 := by
+  constructor <;> intro h <;> linarith
+
+/-- For `0 < ε < 0.227 / 1.977`, an algorithm of ratio `r ≥ 0.977` separates completeness
+`1 - ε` from soundness `3/4 + ε`. -/
+theorem hastad_gap_decides (ε r : ℚ) (_hε0 : 0 < ε) (hε : ε < 227 / 1977)
+    (hr : 977 / 1000 ≤ r) : 3 / 4 + ε < r * (1 - ε) := by
+  have hy : 0 ≤ 1 - ε := by linarith
+  exact decide_gap r (1 - ε) (3 / 4 + ε) hr hy ((hastad_threshold_iff ε).2 hε)
+
+/-- The baseline value `3m` of `Ξ(Φ)` is `3/4` of its `4m` clauses. -/
+theorem floor_three_quarters (m : ℕ) : ((3 * m : ℕ) : ℚ) = 3 / 4 * ((4 * m : ℕ) : ℚ) := by
+  push_cast
+  ring
+
 end PNP.Gadget
