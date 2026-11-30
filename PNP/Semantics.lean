@@ -124,15 +124,15 @@ theorem exists_extension {V : Type*} {m : ℕ} (Φ : Fin m → Clause V)
     have e0 : τ (Sum.inr (i, 0)) =
         A (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
           (sg i 0) (sg i 1) (sg i 2) := by
-      first | rfl | simp [τ, F]
+      rfl
     have e1 : τ (Sum.inr (i, 1)) =
         B (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
           (sg i 0) (sg i 1) (sg i 2) := by
-      first | rfl | simp [τ, F]
+      rfl
     have e2 : τ (Sum.inr (i, 2)) =
         C (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
           (sg i 0) (sg i 1) (sg i 2) := by
-      first | rfl | simp [τ, F]
+      rfl
     rw [xiBlockVal_eq, hr, e0, e1, e2]
     unfold naeClause
     split_ifs at hg ⊢ <;> omega
