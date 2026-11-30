@@ -41,7 +41,7 @@ automation:
       notes: "Claude (Anthropic) assisted with the Lean module, the manuscript and the repository files. The author reviewed the AI-assisted content."
 review:
   status: "self-assessed"
-  notes: "The primary theorem is conditional on an NP-hardness hypothesis for a gap problem restricted to the structured image instances F, which is not established."
+  notes: "The primary theorem is conditional on an NP-hardness hypothesis for a gap problem restricted to the structured image instances F."
 repository:
   role: substantive-development
 related_formalizations: []

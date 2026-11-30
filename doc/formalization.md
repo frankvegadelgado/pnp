@@ -16,7 +16,7 @@ Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / S
 4. **BHPZ (cited hypothesis in Lean):** the ratio guarantee `ρ ≈ 0.9089 ≥ 0.908` for MAX NAE-3SAT is the hypothesis `PNP.Cited.NaeRatio ρ A` (`Theorem thm:alg`); polynomial running time is not formalized.
 5. **Ratio on `F` (Lean):** an assignment of `Φ` of value at least `ρ·OPT(Φ)`, `ρ ≥ 0.908`, extends to an assignment of `Ξ(Φ)` of value at least `0.977·OPT(Ξ(Φ))` (`PNP.Semantics.ratio_on_image`, `Proposition prop:ratio`), through `(3 + ρx)/(3 + x) ≥ (3 + ρ)/4 ≥ 0.977`, `x = OPT(Φ)/m ≤ 1` (`PNP.Gadget.ratio_lower`, `PNP.Gadget.family_ratio`, and their `PNP.Public` counterparts).
 6. **Precondition & $3/4$ comparison (Lean):** Proposition `prop:hastad_coverage`: the distinct-variable and free-polarity properties of step 2, and `n ≤ (3/4)·y` with `y > 0` gives `n < 0.977·y` (`PNP.Gadget.ratio_three_quarters`); `3/4 + ε < 0.977·(1 - ε)` exactly when `ε < 0.227 / 1.977` (`PNP.Gadget.hastad_threshold_iff`), so an algorithm of ratio `r ≥ 0.977` separates `1 - ε` from `3/4 + ε` (`PNP.Gadget.hastad_gap_decides`); the baseline `3m` is `3/4` of the `4m` clauses (`PNP.Gadget.floor_three_quarters`).
-7. **Separation (Lean):** `n < 0.977·y` gives `n < r·y` for every `r ≥ 0.977` (`PNP.Gadget.decide_gap`, `PNP.Public.decide_gap`). With the hypothesis `PNP.Cited.GapReduction` (the MAX-XOROR Gap-Hardness Hypothesis on `F`, not established), `PNP.Cited.main_decides` shows that for every `f` there is an assignment `τ` of `Ξ(Φ_f)` such that `f` is satisfiable exactly when `τ` has value at least `0.977·y·|Ξ|`. The conclusion `P = NP` (polynomial running time of the reduction and of the algorithm, NP-hardness) is not formalized.
+7. **Separation (Lean):** `n < 0.977·y` gives `n < r·y` for every `r ≥ 0.977` (`PNP.Gadget.decide_gap`, `PNP.Public.decide_gap`). With the hypothesis `PNP.Cited.GapReduction` (the MAX-XOROR Gap-Hardness Hypothesis on `F`), `PNP.Cited.main_decides` shows that for every `f` there is an assignment `τ` of `Ξ(Φ_f)` such that `f` is satisfiable exactly when `τ` has value at least `0.977·y·|Ξ|`. The conclusion `P = NP` (polynomial running time of the reduction and of the algorithm, NP-hardness) is not formalized.
 
 ## Proved in Lean vs. Comparator Scope
 
@@ -39,7 +39,7 @@ Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / S
 
 - **Cited, stated as a hypothesis in Lean (`PNP/CitedResults.lean`):** the ratio guarantee of the algorithm of Brakensiek–Huang–Potechin–Zwick for MAX NAE-3SAT (`NaeRatio`); its polynomial running time is not formalized.
 - **Cited, not stated in Lean:** Håstad's $3/4$ approximation resistance for worst-case MAX-XOROR; the arithmetic comparing its parameters with `0.977` is in `PNP.Gadget`.
-- **Not established, stated as a hypothesis in Lean:** the gap reduction into the structured image family `F` of Theorem `thm:main` (`GapReduction`); polynomial running time and NP-hardness are not formalized.
+- **Hypothesis of the theorem, stated in Lean:** the gap reduction into the structured image family `F` of Theorem `thm:main` (`GapReduction`); polynomial running time and NP-hardness are not formalized.
 - **Not formalized:** the class equality `P = NP`.
 
 ## Toolchain

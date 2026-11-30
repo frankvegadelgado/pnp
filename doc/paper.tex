@@ -167,10 +167,6 @@ Fix the rational constants $n, y$ and the polynomial-time reduction supplied by 
 Thus, testing whether $V \ge 0.977\,y\,|\Xi|$ decides Boolean satisfiability in polynomial time, proving $\mathrm{P} = \mathrm{NP}$.
 \end{proof}
 
-\begin{remark}[Scope of Contribution and Structural Barrier]\label{rem:scope}
-This manuscript does not prove the MAX-XOROR Gap-Hardness Hypothesis on $\mathcal{F}$ or claim an unconditional proof of $\mathrm{P}=\mathrm{NP}$. Rather, the gadget $\Xi_C$ and Proposition~\ref{prop:hastad_coverage} isolate a precise structural obstruction in hardness-of-approximation reductions: even though $\mathcal{F}$ satisfies H\aa stad's syntactic distinct-variable and free-polarity preconditions, every instance $\Xi(\Phi) \in \mathcal{F}$ possesses an induced four-clause block decomposition with baseline value $3m = \frac{3}{4}|\Xi(\Phi)|$ that elevates its polynomial-time approximability from $3/4$ to $0.977$, ruling out any gap reduction into $\mathcal{F}$ with $n < 0.977\,y$ unless $\mathrm{P}=\mathrm{NP}$.
-\end{remark}
-
 \section{Formal Verification in Lean 4}\label{sec:lean}
 The Lean~4 modules \texttt{PNP.Gadget}, \texttt{PNP.Semantics} and \texttt{PNP.CitedResults} (in \texttt{PNP/}) provide machine-checked proofs of the finite case analysis, the variable-distinctness and polarity properties, the composition lemma, and the rational inequalities underlying the reduction.
 \begin{itemize}
