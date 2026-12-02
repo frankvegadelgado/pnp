@@ -526,36 +526,25 @@ theorem vrun (n : ℕ) : ∀ (X L O : List Bool) (v : Var), X.length ≤ n →
         exact ⟨v', L', le_trans hL (Nat.le_succ _), iter_step (P2_true (b :: L0) [] X O [] v)
           (iter_trans hK (iter_step (Bt_cons L0 [] (skipLit X).2 O [] (o', (skipLit X).1) b) hR))⟩
 
-/-- The machine computes `occValues` in polynomial time. -/
-theorem computable : PolyTimeComputable occValues := by
-  refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
-            time := 5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15, outputsFun := ?_ }⟩
-  intro inp
-  have e1 := split_run [] [] [] inp [] (none, false)
-  have h1 := e1.choose_spec
-  have h2 := P1_run (split inp []).2 [] [] (split inp []).1 [] e1.choose
+/-- The run of the machine on `inp`, with a step count bounded by `5n² + 20n + 15`. -/
+theorem run_all (inp : List Bool) :
+    ∃ N : ℕ, N ≤ 5 * inp.length ^ 2 + 20 * inp.length + 15 ∧
+      advance^[N] (some (cfg (some .P0) (none, false) inp [] [] [] [])) =
+        some (cfg none (none, false) [] [] [] [] (occValues inp)) := by
+  obtain ⟨v1, h1⟩ := split_run [] [] [] inp [] (none, false)
+  have h2 := P1_run (split inp []).2 [] [] (split inp []).1 [] v1
   simp only [List.append_nil] at h2
-  have e3 := vrun (split inp []).1.reverse.length (split inp []).1.reverse
-    (split inp []).2 [] (none, e1.choose.2) le_rfl
-  have e3a := e3.choose_spec
-  have e3b := e3a.choose_spec
-  have hL := e3b.1
-  have h3 := e3b.2
+  obtain ⟨v3, L', hL, h3⟩ := vrun (split inp []).1.reverse.length (split inp []).1.reverse
+    (split inp []).2 [] (none, v1.2) le_rfl
   simp only [List.append_nil] at h3
-  have h4 := F1_run [] [] (occValues inp).reverse [] e3a.choose e3.choose
-  have h5 := F2_run [] [] [] (occValues inp).reverse [] (none, e3.choose.2)
+  have h4 := F1_run [] [] (occValues inp).reverse [] L' v3
+  have h5 := F2_run [] [] [] (occValues inp).reverse [] (none, v3.2)
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-  have h6 : advance^[0 + 1]
-      (some (cfg (some .Fz) (none, e3.choose.2) [] [] [] [] (occValues inp))) =
+  have h6 : advance^[0 + 1] (some (cfg (some .Fz) (none, v3.2) [] [] [] [] (occValues inp))) =
       some (cfg none (none, false) [] [] [] [] (occValues inp)) :=
-    iter_step (Fz_step [] [] [] [] (occValues inp) (none, e3.choose.2)) rfl
+    iter_step (Fz_step [] [] [] [] (occValues inp) (none, v3.2)) rfl
   have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
-  have hi : initList machine inp = cfg (some .P0) (none, false) inp [] [] [] [] := by
-    apply cfg_eq; funext k; cases k <;> rfl
-  have ho : haltList machine (occValues inp) =
-      cfg none (none, false) [] [] [] [] (occValues inp) := by
-    apply cfg_eq; funext k; cases k <;> rfl
-  have hb : 0 + 1 + ((occValues inp).length + 1 + (e3a.choose.length + 1 +
+  have hb : 0 + 1 + ((occValues inp).length + 1 + (L'.length + 1 +
       (vSteps (split inp []).1.reverse (split inp []).2 +
         ((split inp []).1.length + 1 + splitSteps inp)))) ≤
       5 * inp.length ^ 2 + 20 * inp.length + 15 := by
@@ -570,7 +559,7 @@ theorem computable : PolyTimeComputable occValues := by
       (split inp []).2 le_rfl
     rw [List.length_reverse] at hp
     have hO : (occValues inp).length ≤ inp.length := le_trans hp hl1
-    have hlin : 0 + 1 + ((occValues inp).length + 1 + (e3a.choose.length + 1 +
+    have hlin : 0 + 1 + ((occValues inp).length + 1 + (L'.length + 1 +
         (vSteps (split inp []).1.reverse (split inp []).2 +
           ((split inp []).1.length + 1 + splitSteps inp)))) ≤ 20 * inp.length + 15 := by
       omega
@@ -579,14 +568,25 @@ theorem computable : PolyTimeComputable occValues := by
       rw [← Nat.add_assoc] at h
       exact h
     exact hlin.trans hsq
-  refine ⟨⟨0 + 1 + ((occValues inp).length + 1 + (e3a.choose.length + 1 +
-      (vSteps (split inp []).1.reverse (split inp []).2 +
-        ((split inp []).1.length + 1 + splitSteps inp)))), ?_⟩, ?_⟩
+  exact ⟨_, hb, hall⟩
+
+/-- The machine computes `occValues` in polynomial time. -/
+theorem computable : PolyTimeComputable occValues := by
+  refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
+            time := 5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15, outputsFun := ?_ }⟩
+  intro inp
+  have e := run_all inp
+  have hi : initList machine inp = cfg (some .P0) (none, false) inp [] [] [] [] := by
+    apply cfg_eq; funext k; cases k <;> rfl
+  have ho : haltList machine (occValues inp) =
+      cfg none (none, false) [] [] [] [] (occValues inp) := by
+    apply cfg_eq; funext k; cases k <;> rfl
+  refine ⟨⟨e.choose, ?_⟩, ?_⟩
   · change advance^[_] (some (initList machine (inp.map id))) =
       some (haltList machine ((occValues inp).map id))
     rw [List.map_id, List.map_id, hi, ho]
-    exact hall
-  · refine le_trans hb (le_of_eq ?_)
+    exact e.choose_spec.2
+  · refine le_trans e.choose_spec.1 (le_of_eq ?_)
     simp [bitStringEncoding]
 
 end PNPMission.Link.OccValue
