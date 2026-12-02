@@ -736,6 +736,208 @@ private theorem inP_preimage (D : Set (List Bool)) (f : List Bool → List Bool)
   exact ⟨g ∘ f, fun x => hg (f x),
     Turing.TM2ComputableInPolyTime.comp_of_polytime mf mg⟩
 
+namespace PNPMission.ImageTest
+
+/-! ### The encoded image test from the approximation algorithm
+
+On an encoded image `Ξ(Φ)` the test recovers the encoding of `Φ`, runs the approximation algorithm
+of `bhpz_algorithm` on it, and compares the number of clauses of `Φ` satisfied by the returned
+assignment with a fixed multiple of `m`. The extended assignment of `Ξ(Φ)` then has value
+`v = 3m + val(Φ, σ)`, which lies between `0.977·OPT(Ξ(Φ))` and `OPT(Ξ(Φ))`.
+
+`encodedImage_assembly` proves `encoded_image_threshold` from `bhpz_algorithm` and three
+polynomial-time constructions, stated as the explicit premises `ExtractSpec`, `PairingClosed` and
+`NaeThresholdTest`. -/
+
+open PNP.Gadget PNP.Semantics
+
+/-- `E` maps the encoding of `Ξ(Φ)` to the encoding of `Φ`. -/
+def ExtractSpec (E : List Bool → List Bool) : Prop :=
+  ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (sg : Fin m → Fin 3 → Bool),
+    E (instanceBits (xiList Φ sg)) = instanceBits (List.ofFn Φ)
+
+/-- A polynomial-time function can be computed alongside a copy of its input. -/
+def PairingClosed : Prop :=
+  ∀ f : List Bool → List Bool, PolyTimeComputable f →
+    PolyTimeComputable (fun x => pairBits x (f x))
+
+/-- For every rational `c`, comparing the number of satisfied clauses of an encoded MAX NAE-3SAT
+instance under an encoded assignment with `c·m` is decidable in polynomial time. -/
+def NaeThresholdTest : Prop :=
+  ∀ c : ℚ, ∃ D : Set (List Bool), InP D ∧
+    ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (bits : List Bool),
+      pairBits (instanceBits (List.ofFn Φ)) bits ∈ D ↔
+        c * (m : ℚ) ≤ (naeVal Φ (bitsToAssignment bits) : ℚ)
+
+theorem naeVal_le {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (σ : V → Bool) :
+    naeVal Φ σ ≤ m := by
+  have h : naeVal Φ σ ≤ ∑ _i : Fin m, 1 := by
+    unfold naeVal
+    apply Finset.sum_le_sum
+    intro i _
+    unfold naeClause
+    split_ifs <;> omega
+  simpa using h
+
+theorem nae_gadget_value : ∀ x y z sa sb sc : Bool,
+    (∀ a b c : Bool,
+      ((a ^^ sa) || (x ^^ y)).toNat + ((b ^^ sb) || (y ^^ z)).toNat +
+        ((c ^^ sc) || (z ^^ x)).toNat +
+        ((!(c ^^ sc)) || ((a ^^ sa) ^^ (b ^^ sb))).toNat ≤ (if x = y ∧ y = z then 3 else 4)) ∧
+    ∃ a b c : Bool,
+      ((a ^^ sa) || (x ^^ y)).toNat + ((b ^^ sb) || (y ^^ z)).toNat +
+        ((c ^^ sc) || (z ^^ x)).toNat +
+        ((!(c ^^ sc)) || ((a ^^ sa) ^^ (b ^^ sb))).toNat = (if x = y ∧ y = z then 3 else 4) := by
+  decide
+
+private theorem xor_not_aux : ∀ a b : Bool, (a ^^ !b) = !(a ^^ b) := by decide
+
+theorem xiBlockVal_eq {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool)
+    (τ : Target V m → Bool) (i : Fin m) :
+    xiBlockVal Φ sg τ i =
+      ((τ (Sum.inr (i, 0)) ^^ sg i 0) ||
+          (litVal (restrict τ) (Φ i).1 ^^ litVal (restrict τ) (Φ i).2.1)).toNat +
+        ((τ (Sum.inr (i, 1)) ^^ sg i 1) ||
+          (litVal (restrict τ) (Φ i).2.1 ^^ litVal (restrict τ) (Φ i).2.2)).toNat +
+        ((τ (Sum.inr (i, 2)) ^^ sg i 2) ||
+          (litVal (restrict τ) (Φ i).2.2 ^^ litVal (restrict τ) (Φ i).1)).toNat +
+        ((!(τ (Sum.inr (i, 2)) ^^ sg i 2)) ||
+          ((τ (Sum.inr (i, 0)) ^^ sg i 0) ^^ (τ (Sum.inr (i, 1)) ^^ sg i 1))).toNat := by
+  unfold xiBlockVal xiBlock gadgetClauses
+  simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, xorOrClause, litVal,
+    liftLit, freshLit, restrict, xor_not_aux, Nat.add_zero, Nat.add_assoc]
+
+theorem xiVal_le {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool)
+    (τ : Target V m → Bool) : xiVal Φ sg τ ≤ 3 * m + naeVal Φ (restrict τ) := by
+  have h : ∀ i, xiBlockVal Φ sg τ i ≤ 3 + naeClause (restrict τ) (Φ i) := by
+    intro i
+    have hg := (nae_gadget_value (litVal (restrict τ) (Φ i).1)
+      (litVal (restrict τ) (Φ i).2.1) (litVal (restrict τ) (Φ i).2.2)
+      (sg i 0) (sg i 1) (sg i 2)).1 (τ (Sum.inr (i, 0))) (τ (Sum.inr (i, 1)))
+      (τ (Sum.inr (i, 2)))
+    rw [xiBlockVal_eq]
+    unfold naeClause
+    split_ifs at hg ⊢ <;> omega
+  calc xiVal Φ sg τ = ∑ i : Fin m, xiBlockVal Φ sg τ i := rfl
+    _ ≤ ∑ i : Fin m, (3 + naeClause (restrict τ) (Φ i)) :=
+        Finset.sum_le_sum (fun i _ => h i)
+    _ = 3 * m + naeVal Φ (restrict τ) := by
+        rw [Finset.sum_add_distrib]
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, naeVal]
+        ring
+
+theorem exists_extension {V : Type*} {m : ℕ} (Φ : Fin m → Clause V)
+    (sg : Fin m → Fin 3 → Bool) (σ : V → Bool) :
+    ∃ τ : Target V m → Bool, restrict τ = σ ∧ xiVal Φ sg τ = 3 * m + naeVal Φ σ := by
+  have key := fun x y z sa sb sc : Bool => (nae_gadget_value x y z sa sb sc).2
+  choose A B C hABC using key
+  let F : Fin m → Fin 3 → Bool := fun i =>
+    ![A (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2) (sg i 0) (sg i 1) (sg i 2),
+      B (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2) (sg i 0) (sg i 1) (sg i 2),
+      C (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2) (sg i 0) (sg i 1) (sg i 2)]
+  let τ : Target V m → Bool := Sum.elim σ (fun p => F p.1 p.2)
+  have hr : restrict τ = σ := rfl
+  have h : ∀ i, xiBlockVal Φ sg τ i = 3 + naeClause σ (Φ i) := by
+    intro i
+    have hg := hABC (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
+      (sg i 0) (sg i 1) (sg i 2)
+    have e0 : τ (Sum.inr (i, 0)) =
+        A (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
+          (sg i 0) (sg i 1) (sg i 2) := by
+      rfl
+    have e1 : τ (Sum.inr (i, 1)) =
+        B (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
+          (sg i 0) (sg i 1) (sg i 2) := by
+      rfl
+    have e2 : τ (Sum.inr (i, 2)) =
+        C (litVal σ (Φ i).1) (litVal σ (Φ i).2.1) (litVal σ (Φ i).2.2)
+          (sg i 0) (sg i 1) (sg i 2) := by
+      rfl
+    rw [xiBlockVal_eq, hr, e0, e1, e2]
+    unfold naeClause
+    split_ifs at hg ⊢ <;> omega
+  refine ⟨τ, hr, ?_⟩
+  calc xiVal Φ sg τ = ∑ i : Fin m, xiBlockVal Φ sg τ i := rfl
+    _ = ∑ i : Fin m, (3 + naeClause σ (Φ i)) := Finset.sum_congr rfl (fun i _ => h i)
+    _ = 3 * m + naeVal Φ σ := by
+        rw [Finset.sum_add_distrib]
+        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul, naeVal]
+        ring
+
+theorem opt_identity {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) (sg : Fin m → Fin 3 → Bool)
+    {o : ℕ} (ho : NaeOpt Φ o) : XiOpt Φ sg (3 * m + o) := by
+  refine ⟨?_, ?_⟩
+  · obtain ⟨σ, hσ⟩ := ho.1
+    obtain ⟨τ, -, hτ⟩ := exists_extension Φ sg σ
+    exact ⟨τ, by rw [hτ, hσ]⟩
+  · rintro _ ⟨τ, rfl⟩
+    have h1 := xiVal_le Φ sg τ
+    have h2 : naeVal Φ (restrict τ) ≤ o := ho.2 ⟨restrict τ, rfl⟩
+    omega
+
+theorem exists_naeOpt {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) : ∃ o, NaeOpt Φ o := by
+  have hne : (Set.range (naeVal Φ)).Nonempty := ⟨naeVal Φ (fun _ => false), ⟨_, rfl⟩⟩
+  have hb : BddAbove (Set.range (naeVal Φ)) := by
+    refine ⟨m, ?_⟩
+    rintro _ ⟨σ, rfl⟩
+    exact naeVal_le Φ σ
+  exact ⟨sSup (Set.range (naeVal Φ)), Nat.sSup_mem hne hb, fun b hb' => le_csSup hb hb'⟩
+
+/-- `encoded_image_threshold` from `bhpz_algorithm` and the three polynomial-time constructions. -/
+theorem encodedImage_assembly
+    (bhpz : ∃ (ρ : ℚ) (A : List Bool → List Bool), 908 / 1000 ≤ ρ ∧ PolyTimeComputable A ∧
+      ∀ (m : ℕ) (Φ : Fin m → Clause ℕ), (∀ i, Distinct (Φ i)) →
+        ∀ o : ℕ, NaeOpt Φ o →
+          ρ * (o : ℚ) ≤ (naeVal Φ (bitsToAssignment (A (instanceBits (List.ofFn Φ)))) : ℚ))
+    {E : List Bool → List Bool} (hEc : PolyTimeComputable E) (hE : ExtractSpec E)
+    (pair : PairingClosed) (test : NaeThresholdTest)
+    (preimage : ∀ (D : Set (List Bool)) (f : List Bool → List Bool),
+      InP D → PolyTimeComputable f → InP (f ⁻¹' D)) :
+    ∀ y : ℚ, 0 < y → y ≤ 1 →
+      ∃ D : Set (List Bool), InP D ∧
+        ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (sg : Fin m → Fin 3 → Bool),
+          0 < m → (∀ i, Distinct (Φ i)) →
+          ∃ (O v : ℕ), XiOpt Φ sg O ∧
+            (977 / 1000 : ℚ) * (O : ℚ) ≤ (v : ℚ) ∧ v ≤ O ∧
+            (instanceBits (xiList Φ sg) ∈ D ↔
+              (977 / 1000 : ℚ) * y * ((4 * m : ℕ) : ℚ) ≤ (v : ℚ)) := by
+  intro y _ _
+  obtain ⟨ρ, A, hρ, hA, hguar⟩ := bhpz
+  obtain ⟨Dev, hDev, hspec⟩ := test (3908 / 1000 * y - 3)
+  obtain ⟨mE⟩ := hEc
+  obtain ⟨mP⟩ := pair A hA
+  let F : List Bool → List Bool := (fun z => pairBits z (A z)) ∘ E
+  have hF : PolyTimeComputable F := Turing.TM2ComputableInPolyTime.comp_of_polytime mE mP
+  refine ⟨F ⁻¹' Dev, preimage Dev F hDev hF, ?_⟩
+  intro m Φ sg _ hd
+  obtain ⟨o, ho⟩ := exists_naeOpt Φ
+  have hO := opt_identity Φ sg ho
+  have hσ := hguar m Φ hd o ho
+  have hvo : naeVal Φ (bitsToAssignment (A (instanceBits (List.ofFn Φ)))) ≤ o :=
+    ho.2 ⟨_, rfl⟩
+  have hom : o ≤ m := by
+    obtain ⟨σ0, hσ0⟩ := ho.1
+    rw [← hσ0]
+    exact naeVal_le Φ σ0
+  have homq : (o : ℚ) ≤ (m : ℚ) := by exact_mod_cast hom
+  have h908 : (908 / 1000 : ℚ) * (o : ℚ) ≤ ρ * (o : ℚ) :=
+    mul_le_mul_of_nonneg_right hρ (Nat.cast_nonneg o)
+  refine ⟨3 * m + o, 3 * m + naeVal Φ (bitsToAssignment (A (instanceBits (List.ofFn Φ)))),
+    hO, ?_, by omega, ?_⟩
+  · push_cast
+    linarith
+  · have hFx : F (instanceBits (xiList Φ sg)) =
+        pairBits (instanceBits (List.ofFn Φ)) (A (instanceBits (List.ofFn Φ))) := by
+      show pairBits (E (instanceBits (xiList Φ sg))) (A (E (instanceBits (xiList Φ sg)))) = _
+      rw [hE]
+    have e1 : (3908 / 1000 * y - 3) * (m : ℚ) = 977 / 1000 * y * (4 * (m : ℚ)) - 3 * (m : ℚ) := by
+      ring
+    rw [Set.mem_preimage, hFx, hspec]
+    push_cast
+    constructor <;> intro h <;> linarith [e1]
+
+end PNPMission.ImageTest
+
 /-- The gap reduction and its bit-string test decide each Cook–Levin output. -/
 theorem PNPMission.gapHardness_assembly
     (score : ∀ y : ℚ, 0 < y → y ≤ 1 →

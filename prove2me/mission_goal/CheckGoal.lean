@@ -9,5 +9,6 @@ example : PNPMission.GapHardness → PNPMission.PEqNP := solution
 #print axioms PNPMission.FormulaRepair.computable
 #print axioms PNPMission.FormulaRepair.repair_spec
 #print axioms PNPMission.FormulaRepair.cookLevin_wellFormed
+#print axioms PNPMission.ImageTest.encodedImage_assembly
 -- The local platform theorem interfaces intentionally expose their outstanding dependencies here.
 #print axioms solution
