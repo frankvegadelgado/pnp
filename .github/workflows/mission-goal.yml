@@ -1,0 +1,32 @@
+name: Mission goal check
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [p-versus-np]
+    paths:
+      - 'prove2me/mission_goal/**'
+      - '.github/workflows/mission-goal.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        shell: bash
+        working-directory: prove2me/mission_goal
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Install toolchain
+        run: elan toolchain install "$(cat lean-toolchain)"
+      - name: Fetch Mathlib cache
+        run: lake exe cache get
+      - name: Build mission goal solution
+        run: lake build Solutions.Sol_PNPMission_p_eq_np_of_gap_hardness
+      - name: Check goal type and axioms
+        run: lake env lean CheckGoal.lean
