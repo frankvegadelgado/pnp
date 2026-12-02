@@ -52,8 +52,14 @@ Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`
 
 | Theorem | File | Status |
 | --- | --- | --- |
-| `PNPMission.sat_in_np` | `Thm_PNPMission_sat_in_np.lean` | to be proved in Lean |
+| `PNPMission.sat_in_np` | `Thm_PNPMission_sat_in_np.lean` | proved from the parts below |
 | `PNPMission.cook_levin_hardness` | `Thm_PNPMission_cook_levin_hardness.lean` | cited: Cook 1971, Levin 1973 |
+
+`PNPMission.sat_in_np` (`SatAssembly.lean`): the verifier reads `pairBits x w`, where `w` gives one value per literal occurrence of `x`. Its first stage (`SatStage1.lean`, proved in Lean with its running time) runs the formula automaton (`SatDfa.lean`) on `x`, checks that every clause has a literal made true by its value, and writes one record (variable, value) per occurrence, or a fixed inconsistent pair of records when a check fails. The checker then accepts when records with the same variable have the same value. The open part is:
+
+| Theorem | File | Status |
+| --- | --- | --- |
+| `PNPMission.consistency_checker` | `Thm_PNPMission_consistency_checker.lean` | to be proved in Lean |
 
 ## Local verification
 
