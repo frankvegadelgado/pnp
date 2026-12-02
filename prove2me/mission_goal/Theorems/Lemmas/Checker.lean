@@ -396,7 +396,7 @@ theorem read_run (b : Bool) (rest C T R : List Bool) : ∀ (ds D : List Bool) (v
     ∃ n, n ≤ 2 * ds.length + 2 ∧
       advance^[n] (some (cfg (some .A) v (encName ds ++ b :: rest) C D T R)) =
         some (cfg (some .MV) (some b, v.2.1, b, v.2.2.2) rest C ((encName ds).reverse ++ D) T R)
-  | [], D, v => ⟨_, by simp, iter_step (A_false (b :: rest) C D T R v)
+  | [], D, v => ⟨0 + 1 + 1, by simp, iter_step (A_false (b :: rest) C D T R v)
       (iter_step (AV_cons rest C (false :: D) T R (some false, v.2) b) rfl)⟩
   | d :: ds, D, v => by
     obtain ⟨n, hn, h⟩ := read_run b rest C T R ds (d :: true :: D) (some d, v.2)
@@ -413,7 +413,7 @@ theorem skip_run (b : Bool) (rest C D R : List Bool) : ∀ (c : List Bool) (d : 
     ∃ n, n ≤ 2 * c.length + 3 ∧
       advance^[n] (some (cfg (some .SR) v (d :: (encName c ++ b :: rest)) C D T R)) =
         some (cfg (some .MV) (some b, v.2) rest C D ((d :: (encName c ++ [b])).reverse ++ T) R)
-  | [], d, T, v => ⟨_, by simp, iter_step (SR_cons (false :: b :: rest) C D T R v d)
+  | [], d, T, v => ⟨0 + 1 + 1 + 1, by simp, iter_step (SR_cons (false :: b :: rest) C D T R v d)
       (iter_step (SR2_false (b :: rest) C D (d :: T) R (some d, v.2))
         (iter_step (SRv_cons rest C D (false :: d :: T) R (some false, v.2) b) rfl))⟩
   | d' :: c, d, T, v => by
@@ -444,7 +444,7 @@ theorem cmp_run (b0 b : Bool) (rest R : List Bool) : ∀ (a c D T : List Bool) (
   | [], [], D, T, o, s, e, bad => by
     rw [show (bad || ((e && eqF [] []) && (b != b0))) = (bad || (e && (b != b0))) by
       cases bad <;> cases e <;> rfl]
-    exact ⟨_, by simp, _, _, _,
+    exact ⟨0 + 1 + 1 + 1, by simp, _, _, _,
       iter_step (L1_cons (b :: rest) [false] D T R (o, s, b0, e, bad) false)
         (iter_step (L2_ff (b :: rest) [] D (false :: T) R (some false) (b0, e, bad))
           (iter_step (L5_cons rest [] (false :: D) (false :: T) R (some false, false, b0, e, bad) b)
@@ -505,7 +505,7 @@ theorem scan_run (ds0 : List Bool) (b0 : Bool) (R : List Bool) :
             ((encRaw rs).reverse ++ T) R)
   | [], T, o, s, bad => by
     rw [show (bad || List.any [] (pr ds0 b0)) = bad by cases bad <;> rfl]
-    exact ⟨_, by simp [encRaw], _, _, _, iter_step (L1_nil (encName ds0) [] T R (o, s, b0, true, bad))
+    exact ⟨0 + 1, by simp [encRaw], _, _, _, iter_step (L1_nil (encName ds0) [] T R (o, s, b0, true, bad))
       rfl⟩
   | r :: rs, T, o, s, bad => by
     obtain ⟨n1, hn1, o1, s1, e1, h1⟩ := cmp_run b0 r.2 (encRaw rs) R ds0 r.1 [] T o s true bad
@@ -532,7 +532,7 @@ theorem outer_run : ∀ (rs : List (List Bool × Bool)) (o : Option Bool) (s b0 
         some (cfg none initV [] [] [] [] [!(bad || badF rs)])
   | [], o, s, b0, e, bad => by
     rw [show (bad || badF []) = bad by cases bad <;> rfl]
-    exact ⟨_, by simp [encRaw], iter_step (A_nil [] [] [] [] (o, s, b0, e, bad))
+    exact ⟨0 + 1 + 1, by simp [encRaw], iter_step (A_nil [] [] [] [] (o, s, b0, e, bad))
       (iter_step (OUT_step [] [] [] [] [] (none, s, b0, e, bad)) rfl)⟩
   | r :: rs, o, s, b0, e, bad => by
     obtain ⟨n1, hn1, h1⟩ := read_run r.2 (encRaw rs) [] [] [] r.1 [] (o, s, b0, e, bad)
