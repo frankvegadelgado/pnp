@@ -38,7 +38,10 @@ theorem satCNF_has_supported_assignment (φ : List (List (ℕ × Bool))) :
     unfold cnfVars
     refine List.mem_flatMap.mpr ⟨c, hc, ?_⟩
     exact List.mem_map.mpr ⟨l, hl, rfl⟩
-  simp [restrictAssignment, litVal, hv, hval]
+  show litVal (restrictAssignment φ σ) l = true
+  unfold litVal restrictAssignment
+  rw [if_pos hv]
+  exact hval
 
 /-- Satisfiability can be witnessed by an assignment supported exactly on the
 finite variable set occurring in the formula. -/
