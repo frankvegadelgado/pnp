@@ -3,7 +3,7 @@ import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Complexity
 import Definitions.Def_PNPMission_Instances
 import Definitions.Def_PNPMission_Hypotheses
-import Theorems.Thm_PNPMission_encoded_image_threshold
+import Theorems.Thm_PNPMission_bhpz_algorithm
 import Theorems.Thm_PNPMission_sat_np_complete
 import Theorems.Thm_Turing_TM2ComputableInPolyTime_comp_of_polytime
 open PNP.Gadget PNP.Semantics
@@ -2404,6 +2404,756 @@ theorem naeThreshold_assembly {g : List Bool → List Bool} (hg : PolyTimeComput
 
 end PNPMission.Threshold
 
+namespace PNPMission.Lookup
+
+/-! ### Values of the literals of an encoded instance under an encoded assignment
+
+The machine reads `pairBits x bits`. It first moves `x` to its own stack and keeps `bits` on the
+input stack. For each literal `(v, s)` of `x` it copies `bits` to a work stack `W` and, for every
+binary digit `d` of `v` (least significant first), keeps the elements of `W` at the positions of
+parity `d` (`selp`), so that the first element of `W` becomes the bit `v` of `bits`
+(`selp_spec`). It then writes this bit xor `s`. `proc` and `procSteps` describe the output and the
+running time on every input; `spec` proves `LitValueSpec` and `computable` the polynomial
+running time. -/
+
+open Turing PNP.Gadget PNP.Semantics
+open PNPMission.FormulaRepair (digitPairs digitPairs_cons litBits_append natBits_append)
+open PNPMission.Pairing (iter_trans)
+
+/-! #### Selecting positions of one parity -/
+
+/-- The elements at positions `i` with `p xor (i odd) = d`. -/
+def selp : Bool → Bool → List Bool → List Bool
+  | _, _, [] => []
+  | p, d, b :: L => if p = d then b :: selp (!p) d L else selp (!p) d L
+
+theorem selp_len (p d : Bool) (W : List Bool) : (selp p d W).length ≤ W.length := by
+  induction W generalizing p with
+  | nil => simp [selp]
+  | cons b L ih =>
+    have := ih (!p)
+    by_cases h : p = d <;> simp [selp, h] <;> omega
+
+theorem selp_spec : ∀ W : List Bool,
+    (∀ p k, (selp p p W).getD k false = W.getD (2 * k) false) ∧
+      (∀ p k, (selp p (!p) W).getD k false = W.getD (2 * k + 1) false)
+  | [] => ⟨fun _ _ => rfl, fun _ _ => rfl⟩
+  | b :: L =>
+    have ih := selp_spec L
+    ⟨fun p k => by
+      cases k with
+      | zero => simp [selp]
+      | succ k =>
+        have h1 : selp p p (b :: L) = b :: selp (!p) p L := by simp [selp]
+        have h2 := ih.2 (!p) k
+        rw [Bool.not_not] at h2
+        rw [h1, List.getD_cons_succ, h2, show 2 * (k + 1) = (2 * k + 1) + 1 by ring,
+          List.getD_cons_succ],
+     fun p k => by
+      have h1 : selp p (!p) (b :: L) = selp (!p) (!p) L := by cases p <;> simp [selp]
+      rw [h1, ih.1 (!p) k, List.getD_cons_succ]⟩
+
+theorem selp_ff (W : List Bool) (k : ℕ) :
+    (selp false false W).getD k false = W.getD (2 * k) false := (selp_spec W).1 false k
+
+theorem selp_ft (W : List Bool) (k : ℕ) :
+    (selp false true W).getD k false = W.getD (1 + 2 * k) false := by
+  rw [Nat.add_comm]
+  exact (selp_spec W).2 false k
+
+theorem head_getD (W : List Bool) : W.head?.getD false = W.getD 0 false := by
+  cases W <;> rfl
+
+/-! #### One literal -/
+
+/-- The value read for one literal and the rest of the encoding. -/
+def num : List Bool → List Bool → Bool × List Bool
+  | true :: d :: X, W => num X (selp false d W)
+  | [true], W => num [] (selp false false W)
+  | X, W => ((W.head?.getD false) ^^ (X.tail.head?.getD false), X.tail.tail)
+
+/-- The number of steps for one literal. -/
+def numSteps : List Bool → List Bool → ℕ
+  | true :: d :: X, W =>
+    numSteps X (selp false d W) + ((selp false d W).length + 1) + (W.length + 1) + 1 + 1
+  | [true], W =>
+    numSteps [] (selp false false W) + ((selp false false W).length + 1) + (W.length + 1) + 1 + 1
+  | _, W => W.tail.length + 1 + 1 + 1 + 1
+
+theorem num_rest_le : ∀ X W : List Bool, (num X W).2.length ≤ X.length
+  | true :: d :: X, W => by
+    have := num_rest_le X (selp false d W)
+    show (num X (selp false d W)).2.length ≤ _
+    simp only [List.length_cons]
+    omega
+  | [true], W => by
+    have := num_rest_le [] (selp false false W)
+    show (num [] (selp false false W)).2.length ≤ _
+    simp only [List.length_cons] at this ⊢
+    omega
+  | false :: X, W => by
+    show X.tail.length ≤ (false :: X).length
+    simp only [List.length_tail, List.length_cons]
+    omega
+  | [], W => by
+    show ([] : List Bool).length ≤ _
+    simp
+
+theorem num_digits (ds : List ℕ) (hds : ∀ d ∈ ds, d < 2) (s : Bool) (rest : List Bool) :
+    ∀ W : List Bool,
+      num (digitPairs ds ++ false :: s :: rest) W = (W.getD (Nat.ofDigits 2 ds) false ^^ s, rest) := by
+  induction ds with
+  | nil =>
+    intro W
+    show (W.head?.getD false ^^ s, rest) = _
+    rw [Nat.ofDigits_nil, head_getD]
+  | cons d ds ih =>
+    intro W
+    rw [digitPairs_cons]
+    show num (digitPairs ds ++ false :: s :: rest) (selp false (decide (d = 1)) W) = _
+    rw [ih (fun x hx => hds x (by simp [hx])), Nat.ofDigits_cons, Nat.cast_id]
+    have hd : d < 2 := hds d (by simp)
+    have key : (selp false (decide (d = 1)) W).getD (Nat.ofDigits 2 ds) false =
+        W.getD (d + 2 * Nat.ofDigits 2 ds) false := by
+      rcases (by omega : d = 0 ∨ d = 1) with rfl | rfl
+      · simpa using selp_ff W (Nat.ofDigits 2 ds)
+      · simpa using selp_ft W (Nat.ofDigits 2 ds)
+    rw [key]
+
+/-! #### The whole encoding -/
+
+/-- The values written for the encoding `X` with assignment bits `L`. -/
+def proc (L : List Bool) : List Bool → List Bool
+  | [] => []
+  | false :: X => proc L X
+  | true :: X => (num X L).1 :: proc L (num X L).2
+termination_by X => X.length
+decreasing_by
+  all_goals simp_wf
+  all_goals first | omega | exact Nat.lt_succ_of_le (num_rest_le _ _)
+
+/-- The number of steps of the main loop. -/
+def procSteps (L : List Bool) : List Bool → ℕ
+  | [] => 1
+  | false :: X => procSteps L X + 1
+  | true :: X => procSteps L (num X L).2 + numSteps X L + (L.length + 1) + (L.length + 1) +
+      (L.length + 1) + 1
+termination_by X => X.length
+decreasing_by
+  all_goals simp_wf
+  all_goals first | omega | exact Nat.lt_succ_of_le (num_rest_le _ _)
+
+theorem proc_nil (L : List Bool) : proc L [] = [] := by rw [proc]
+theorem proc_false (L X : List Bool) : proc L (false :: X) = proc L X := by rw [proc]
+theorem proc_true (L X : List Bool) :
+    proc L (true :: X) = (num X L).1 :: proc L (num X L).2 := by rw [proc]
+theorem procSteps_nil (L : List Bool) : procSteps L [] = 1 := by rw [procSteps]
+theorem procSteps_false (L X : List Bool) : procSteps L (false :: X) = procSteps L X + 1 := by
+  rw [procSteps]
+theorem procSteps_true (L X : List Bool) :
+    procSteps L (true :: X) = procSteps L (num X L).2 + numSteps X L + (L.length + 1) +
+      (L.length + 1) + (L.length + 1) + 1 := by
+  rw [procSteps]
+
+theorem proc_lit (L : List Bool) (l : ℕ × Bool) (t : List Bool) :
+    proc L (litBits l ++ t) = (L.getD l.1 false ^^ l.2) :: proc L t := by
+  rw [litBits_append, proc_true, natBits_append,
+    num_digits (Nat.digits 2 l.1) (fun d hd => Nat.digits_lt_base (by norm_num) hd)]
+  simp only [Nat.ofDigits_digits]
+
+theorem proc_inst (L : List Bool) (Ls : List (Clause ℕ)) :
+    proc L (instanceBits Ls) = Ls.flatMap (fun cl => [L.getD cl.1.1 false ^^ cl.1.2,
+      L.getD cl.2.1.1 false ^^ cl.2.1.2, L.getD cl.2.2.1 false ^^ cl.2.2.2]) := by
+  induction Ls with
+  | nil => exact proc_nil L
+  | cons cl cs ih =>
+    rcases cl with ⟨l₁, l₂, l₃⟩
+    have e := PNPMission.Extract.inst_cons_append l₁ l₂ l₃ cs []
+    rw [List.append_nil, List.append_nil] at e
+    rw [e, proc_lit, proc_lit, proc_lit, proc_false, ih]
+    rfl
+
+/-- Separating the paired input from the assignment bits. -/
+def split : List Bool → List Bool → List Bool × List Bool
+  | true :: b :: I, acc => split I (b :: acc)
+  | [true], acc => (false :: acc, [])
+  | false :: I, acc => (acc, I)
+  | [], acc => (acc, [])
+
+/-- The number of steps of the separation. -/
+def splitSteps : List Bool → ℕ
+  | true :: _ :: I => splitSteps I + 1 + 1
+  | [true] => 3
+  | _ => 1
+
+theorem split_pairs (x R acc : List Bool) :
+    split (x.flatMap (fun b => [true, b]) ++ false :: R) acc = (x.reverse ++ acc, R) := by
+  induction x generalizing acc with
+  | nil => rfl
+  | cons b x ih =>
+    show split (x.flatMap (fun b => [true, b]) ++ false :: R) (b :: acc) = _
+    rw [ih]
+    simp
+
+theorem splitSteps_le : ∀ I : List Bool, splitSteps I ≤ 2 * I.length + 1
+  | true :: _ :: I => by
+    have := splitSteps_le I
+    show splitSteps I + 1 + 1 ≤ _
+    simp only [List.length_cons]
+    omega
+  | [true] => by decide
+  | false :: I => by show 1 ≤ _; omega
+  | [] => by decide
+
+theorem split_len : ∀ I acc : List Bool,
+    (split I acc).1.length ≤ I.length + acc.length ∧ (split I acc).2.length ≤ I.length
+  | true :: b :: I, acc => by
+    have := split_len I (b :: acc)
+    show (split I (b :: acc)).1.length ≤ _ ∧ (split I (b :: acc)).2.length ≤ _
+    simp only [List.length_cons] at this ⊢
+    omega
+  | [true], acc => by
+    show (false :: acc).length ≤ _ ∧ ([] : List Bool).length ≤ _
+    simp
+  | false :: I, acc => by
+    show acc.length ≤ _ ∧ I.length ≤ _
+    simp only [List.length_cons]
+    omega
+  | [], acc => by
+    show acc.length ≤ _ ∧ ([] : List Bool).length ≤ _
+    simp
+
+/-- The map computed by the machine. -/
+def g (inp : List Bool) : List Bool := proc (split inp []).2 (split inp []).1.reverse
+
+/-- On encoded inputs the machine writes the values of the literals. -/
+theorem spec : PNPMission.Threshold.LitValueSpec g := by
+  intro m Φ bits
+  have e : pairBits (instanceBits (List.ofFn Φ)) bits =
+      (instanceBits (List.ofFn Φ)).flatMap (fun b => [true, b]) ++ false :: bits := by
+    simp [pairBits]
+  unfold g
+  simp only [e, split_pairs, List.append_nil, List.reverse_reverse]
+  rw [proc_inst]
+  rfl
+
+/-! #### Lengths and step bounds -/
+
+theorem proc_len (L : List Bool) (n : ℕ) : ∀ X : List Bool, X.length ≤ n →
+    (proc L X).length ≤ X.length := by
+  induction n with
+  | zero =>
+    intro X hX
+    rw [List.eq_nil_of_length_eq_zero (by omega : X.length = 0), proc_nil]
+  | succ n ih =>
+    intro X hX
+    rcases X with _ | ⟨_ | _, X⟩
+    · rw [proc_nil]
+    · rw [proc_false]
+      have := ih X (by simp at hX; omega)
+      simp only [List.length_cons]
+      omega
+    · rw [proc_true]
+      have h1 := num_rest_le X L
+      have := ih (num X L).2 (by simp at hX; omega)
+      simp only [List.length_cons]
+      omega
+
+theorem numSteps_bound (L : ℕ) : ∀ X W : List Bool, W.length ≤ L →
+    numSteps X W + (2 * L + 6) * (num X W).2.length ≤ (2 * L + 6) * (X.length + 1)
+  | true :: d :: X, W, hW => by
+    have hs : (selp false d W).length ≤ L := le_trans (selp_len false d W) hW
+    have ih := numSteps_bound L X (selp false d W) hs
+    show numSteps X (selp false d W) + ((selp false d W).length + 1) + (W.length + 1) + 1 + 1 +
+      (2 * L + 6) * (num X (selp false d W)).2.length ≤ _
+    simp only [List.length_cons]
+    nlinarith
+  | [true], W, hW => by
+    have hs : (selp false false W).length ≤ L := le_trans (selp_len false false W) hW
+    have ih := numSteps_bound L [] (selp false false W) hs
+    show numSteps [] (selp false false W) + ((selp false false W).length + 1) + (W.length + 1) +
+      1 + 1 + (2 * L + 6) * (num [] (selp false false W)).2.length ≤ _
+    simp only [List.length_cons, List.length_nil] at ih ⊢
+    nlinarith
+  | false :: X, W, hW => by
+    show W.tail.length + 1 + 1 + 1 + 1 + (2 * L + 6) * X.tail.length ≤ _
+    have h1 : W.tail.length ≤ L := le_trans (by simp) hW
+    have h2 : X.tail.length ≤ X.length := by simp
+    have h3 := Nat.mul_le_mul_left (2 * L + 6) h2
+    simp only [List.length_cons]
+    nlinarith
+  | [], W, hW => by
+    show W.tail.length + 1 + 1 + 1 + 1 + (2 * L + 6) * ([] : List Bool).tail.length ≤ _
+    have h1 : W.tail.length ≤ L := le_trans (by simp) hW
+    simp only [List.tail_nil, List.length_nil]
+    nlinarith
+
+theorem procSteps_bound (L : List Bool) (n : ℕ) : ∀ X : List Bool, X.length ≤ n →
+    procSteps L X ≤ (5 * L.length + 10) * (X.length + 1) := by
+  induction n with
+  | zero =>
+    intro X hX
+    rw [List.eq_nil_of_length_eq_zero (by omega : X.length = 0), procSteps_nil]
+    nlinarith
+  | succ n ih =>
+    intro X hX
+    rcases X with _ | ⟨_ | _, X⟩
+    · rw [procSteps_nil]
+      nlinarith
+    · rw [procSteps_false]
+      have := ih X (by simp at hX; omega)
+      simp only [List.length_cons]
+      nlinarith
+    · rw [procSteps_true]
+      have hr := num_rest_le X L
+      have h1 := numSteps_bound L.length X L le_rfl
+      have h2 := ih (num X L).2 (by simp at hX; omega)
+      have h3 := Nat.mul_le_mul_left (3 * L.length + 4) hr
+      simp only [List.length_cons]
+      nlinarith
+
+/-! #### The machine -/
+
+/-- Stacks. -/
+inductive SK
+  | I | X1 | X | W | T | U | O | R
+  deriving DecidableEq
+
+instance : Fintype SK :=
+  Fintype.ofList [SK.I, SK.X1, SK.X, SK.W, SK.T, SK.U, SK.O, SK.R] (fun x => by cases x <;> simp)
+
+/-- Labels. -/
+inductive Lbl
+  | P0 | P0b | P1 | P2 | C1 | C2 | C3 | N | ND | F | G | E | S | CL | F1 | F2 | Fz
+  deriving DecidableEq
+
+instance : Fintype Lbl :=
+  Fintype.ofList [Lbl.P0, Lbl.P0b, Lbl.P1, Lbl.P2, Lbl.C1, Lbl.C2, Lbl.C3, Lbl.N, Lbl.ND, Lbl.F,
+    Lbl.G, Lbl.E, Lbl.S, Lbl.CL, Lbl.F1, Lbl.F2, Lbl.Fz] (fun x => by cases x <;> simp)
+
+/-- All stacks hold bits. -/
+abbrev ΓL : SK → Type := fun _ => Bool
+
+/-- Internal state: the last bit popped, a parity and a stored bit. -/
+abbrev Var := Option Bool × Bool × Bool
+
+/-- Move all of stack `s` onto stack `t`. -/
+def mv (s t : SK) (self next : Lbl) : TM2.Stmt ΓL Lbl Var :=
+  .pop s (fun v o => (o, v.2)) <|
+    .branch (fun v => v.1.isSome)
+      (.push t (fun v => v.1.getD false) <| .goto (fun _ => self))
+      (.goto (fun _ => next))
+
+/-- Empty stack `s`. -/
+def clr (s : SK) (self next : Lbl) : TM2.Stmt ΓL Lbl Var :=
+  .pop s (fun v o => (o, v.2)) <|
+    .branch (fun v => v.1.isSome) (.goto (fun _ => self)) (.goto (fun _ => next))
+
+/-- The program. -/
+def program : Lbl → TM2.Stmt ΓL Lbl Var
+  | .P0 => .pop SK.I (fun v o => (o, v.2)) <| .goto (fun v => bif v.1.getD false then .P0b else .P1)
+  | .P0b => .pop SK.I (fun v o => (o, v.2)) <| .push SK.X1 (fun v => v.1.getD false) <|
+      .goto (fun _ => .P0)
+  | .P1 => mv SK.X1 SK.X .P1 .P2
+  | .P2 => .pop SK.X (fun v o => (o, v.2)) <| .goto (fun v => match v.1 with
+      | some true => .C1
+      | some false => .P2
+      | none => .F1)
+  | .C1 => .pop SK.I (fun v o => (o, v.2)) <|
+      .branch (fun v => v.1.isSome)
+        (.push SK.T (fun v => v.1.getD false) <| .push SK.U (fun v => v.1.getD false) <|
+          .goto (fun _ => .C1))
+        (.goto (fun _ => .C2))
+  | .C2 => mv SK.T SK.I .C2 .C3
+  | .C3 => mv SK.U SK.W .C3 .N
+  | .N => .pop SK.X (fun v o => (o, v.2)) <| .goto (fun v => bif v.1.getD false then .ND else .E)
+  | .ND => .pop SK.X (fun _ o => (o, false, o.getD false)) <| .goto (fun _ => .F)
+  | .F => .pop SK.W (fun v o => (o, v.2)) <|
+      .branch (fun v => v.1.isSome)
+        (.branch (fun v => v.2.1 == v.2.2)
+          (.push SK.T (fun v => v.1.getD false) <| .load (fun v => (v.1, !v.2.1, v.2.2)) <|
+            .goto (fun _ => .F))
+          (.load (fun v => (v.1, !v.2.1, v.2.2)) <| .goto (fun _ => .F)))
+        (.goto (fun _ => .G))
+  | .G => mv SK.T SK.W .G .N
+  | .E => .pop SK.W (fun v o => (o, v.2.1, o.getD false)) <| .goto (fun _ => .S)
+  | .S => .pop SK.X (fun v o => (o, v.2.1, v.2.2 ^^ o.getD false)) <|
+      .push SK.O (fun v => v.2.2) <| .goto (fun _ => .CL)
+  | .CL => clr SK.W .CL .P2
+  | .F1 => clr SK.I .F1 .F2
+  | .F2 => mv SK.O SK.R .F2 .Fz
+  | .Fz => .load (fun _ => (none, false, false)) .halt
+
+/-- The machine. -/
+abbrev machine : FinTM2 where
+  K := SK
+  k₀ := SK.I
+  k₁ := SK.R
+  Γ := ΓL
+  Λ := Lbl
+  main := Lbl.P0
+  σ := Var
+  initialState := (none, false, false)
+  Γk₀Fin := (inferInstance : Fintype Bool)
+  m := program
+
+/-- Configurations. -/
+abbrev CfgL : Type := TM2.Cfg ΓL Lbl Var
+
+/-- One step. -/
+abbrev advance : Option CfgL → Option CfgL := fun s => s.bind machine.step
+
+/-- The stacks from eight lists. -/
+def stk (I X1 X W T U O R : List Bool) : ∀ k, List (ΓL k)
+  | .I => I | .X1 => X1 | .X => X | .W => W | .T => T | .U => U | .O => O | .R => R
+
+/-- A configuration. -/
+def cfg (l : Option Lbl) (v : Var) (I X1 X W T U O R : List Bool) : CfgL :=
+  ⟨l, v, stk I X1 X W T U O R⟩
+
+theorem cfg_eq {l : Option Lbl} {v : Var} {t : ∀ k, List (ΓL k)} {I X1 X W T U O R : List Bool}
+    (h : t = stk I X1 X W T U O R) : (⟨l, v, t⟩ : CfgL) = cfg l v I X1 X W T U O R := by
+  subst h
+  rfl
+
+theorem iter_step {α : Type*} {f : α → α} {x y z : α} {n : ℕ} (h₁ : f x = y) (h₂ : f^[n] y = z) :
+    f^[n + 1] x = z := by
+  rw [Function.iterate_succ_apply, h₁, h₂]
+
+/-! #### Single steps -/
+
+section Steps
+variable (I X1 X W T U O R : List Bool) (v : Var) (b : Bool)
+
+theorem P0_true : advance (some (cfg (some .P0) v (true :: I) X1 X W T U O R)) =
+    some (cfg (some .P0b) (some true, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P0_false : advance (some (cfg (some .P0) v (false :: I) X1 X W T U O R)) =
+    some (cfg (some .P1) (some false, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P0_nil : advance (some (cfg (some .P0) v [] X1 X W T U O R)) =
+    some (cfg (some .P1) (none, v.2) [] X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P0b_cons : advance (some (cfg (some .P0b) v (b :: I) X1 X W T U O R)) =
+    some (cfg (some .P0) (some b, v.2) I (b :: X1) X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P0b_nil : advance (some (cfg (some .P0b) v [] X1 X W T U O R)) =
+    some (cfg (some .P0) (none, v.2) [] (false :: X1) X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P1_cons : advance (some (cfg (some .P1) v I (b :: X1) X W T U O R)) =
+    some (cfg (some .P1) (some b, v.2) I X1 (b :: X) W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P1_nil : advance (some (cfg (some .P1) v I [] X W T U O R)) =
+    some (cfg (some .P2) (none, v.2) I [] X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P2_true : advance (some (cfg (some .P2) v I X1 (true :: X) W T U O R)) =
+    some (cfg (some .C1) (some true, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P2_false : advance (some (cfg (some .P2) v I X1 (false :: X) W T U O R)) =
+    some (cfg (some .P2) (some false, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem P2_nil : advance (some (cfg (some .P2) v I X1 [] W T U O R)) =
+    some (cfg (some .F1) (none, v.2) I X1 [] W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C1_cons : advance (some (cfg (some .C1) v (b :: I) X1 X W T U O R)) =
+    some (cfg (some .C1) (some b, v.2) I X1 X W (b :: T) (b :: U) O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C1_nil : advance (some (cfg (some .C1) v [] X1 X W T U O R)) =
+    some (cfg (some .C2) (none, v.2) [] X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C2_cons : advance (some (cfg (some .C2) v I X1 X W (b :: T) U O R)) =
+    some (cfg (some .C2) (some b, v.2) (b :: I) X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C2_nil : advance (some (cfg (some .C2) v I X1 X W [] U O R)) =
+    some (cfg (some .C3) (none, v.2) I X1 X W [] U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C3_cons : advance (some (cfg (some .C3) v I X1 X W T (b :: U) O R)) =
+    some (cfg (some .C3) (some b, v.2) I X1 X (b :: W) T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem C3_nil : advance (some (cfg (some .C3) v I X1 X W T [] O R)) =
+    some (cfg (some .N) (none, v.2) I X1 X W T [] O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem N_true : advance (some (cfg (some .N) v I X1 (true :: X) W T U O R)) =
+    some (cfg (some .ND) (some true, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem N_false : advance (some (cfg (some .N) v I X1 (false :: X) W T U O R)) =
+    some (cfg (some .E) (some false, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem N_nil : advance (some (cfg (some .N) v I X1 [] W T U O R)) =
+    some (cfg (some .E) (none, v.2) I X1 [] W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem ND_cons : advance (some (cfg (some .ND) v I X1 (b :: X) W T U O R)) =
+    some (cfg (some .F) (some b, false, b) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem ND_nil : advance (some (cfg (some .ND) v I X1 [] W T U O R)) =
+    some (cfg (some .F) (none, false, false) I X1 [] W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F_nil : advance (some (cfg (some .F) v I X1 X [] T U O R)) =
+    some (cfg (some .G) (none, v.2) I X1 X [] T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F_step (o : Option Bool) (p d : Bool) :
+    advance (some (cfg (some .F) (o, p, d) I X1 X (b :: W) T U O R)) =
+      some (cfg (some .F) (some b, !p, d) I X1 X W (if p = d then b :: T else T) U O R) := by
+  cases p <;> cases d <;>
+    (apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl)
+theorem G_cons : advance (some (cfg (some .G) v I X1 X W (b :: T) U O R)) =
+    some (cfg (some .G) (some b, v.2) I X1 X (b :: W) T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem G_nil : advance (some (cfg (some .G) v I X1 X W [] U O R)) =
+    some (cfg (some .N) (none, v.2) I X1 X W [] U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem E_step : advance (some (cfg (some .E) v I X1 X W T U O R)) =
+    some (cfg (some .S) (W.head?, v.2.1, W.head?.getD false) I X1 X W.tail T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem S_step : advance (some (cfg (some .S) v I X1 X W T U O R)) =
+    some (cfg (some .CL) (X.head?, v.2.1, v.2.2 ^^ X.head?.getD false) I X1 X.tail W T U
+      ((v.2.2 ^^ X.head?.getD false) :: O) R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem CL_cons : advance (some (cfg (some .CL) v I X1 X (b :: W) T U O R)) =
+    some (cfg (some .CL) (some b, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem CL_nil : advance (some (cfg (some .CL) v I X1 X [] T U O R)) =
+    some (cfg (some .P2) (none, v.2) I X1 X [] T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F1_cons : advance (some (cfg (some .F1) v (b :: I) X1 X W T U O R)) =
+    some (cfg (some .F1) (some b, v.2) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F1_nil : advance (some (cfg (some .F1) v [] X1 X W T U O R)) =
+    some (cfg (some .F2) (none, v.2) [] X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F2_cons : advance (some (cfg (some .F2) v I X1 X W T U (b :: O) R)) =
+    some (cfg (some .F2) (some b, v.2) I X1 X W T U O (b :: R)) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem F2_nil : advance (some (cfg (some .F2) v I X1 X W T U [] R)) =
+    some (cfg (some .Fz) (none, v.2) I X1 X W T U [] R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+theorem Fz_step : advance (some (cfg (some .Fz) v I X1 X W T U O R)) =
+    some (cfg none (none, false, false) I X1 X W T U O R) := by
+  apply congrArg some; apply cfg_eq; funext k; cases k <;> rfl
+
+end Steps
+
+/-! #### Loops -/
+
+theorem P1_run (I X W T U O R : List Bool) : ∀ (X1 X' : List Bool) (v : Var),
+    advance^[X1.length + 1] (some (cfg (some .P1) v I X1 X' W T U O R)) =
+      some (cfg (some .P2) (none, v.2) I [] (X1.reverse ++ X') W T U O R)
+  | [], X', v => iter_step (P1_nil I X' W T U O R v) rfl
+  | b :: X1, X', v => by
+    rw [List.reverse_cons, List.append_assoc]
+    exact iter_step (P1_cons I X1 X' W T U O R v b) (P1_run I X W T U O R X1 (b :: X') (some b, v.2))
+
+theorem C1_run (X1 X W O R : List Bool) : ∀ (I T U : List Bool) (v : Var),
+    advance^[I.length + 1] (some (cfg (some .C1) v I X1 X W T U O R)) =
+      some (cfg (some .C2) (none, v.2) [] X1 X W (I.reverse ++ T) (I.reverse ++ U) O R)
+  | [], T, U, v => iter_step (C1_nil X1 X W T U O R v) rfl
+  | b :: I, T, U, v => by
+    rw [List.reverse_cons, List.append_assoc, List.append_assoc]
+    exact iter_step (C1_cons I X1 X W T U O R v b) (C1_run X1 X W O R I (b :: T) (b :: U) (some b, v.2))
+
+theorem C2_run (X1 X W U O R : List Bool) : ∀ (T I : List Bool) (v : Var),
+    advance^[T.length + 1] (some (cfg (some .C2) v I X1 X W T U O R)) =
+      some (cfg (some .C3) (none, v.2) (T.reverse ++ I) X1 X W [] U O R)
+  | [], I, v => iter_step (C2_nil I X1 X W U O R v) rfl
+  | b :: T, I, v => by
+    rw [List.reverse_cons, List.append_assoc]
+    exact iter_step (C2_cons I X1 X W T U O R v b) (C2_run X1 X W U O R T (b :: I) (some b, v.2))
+
+theorem C3_run (I X1 X T O R : List Bool) : ∀ (U W : List Bool) (v : Var),
+    advance^[U.length + 1] (some (cfg (some .C3) v I X1 X W T U O R)) =
+      some (cfg (some .N) (none, v.2) I X1 X (U.reverse ++ W) T [] O R)
+  | [], W, v => iter_step (C3_nil I X1 X W T O R v) rfl
+  | b :: U, W, v => by
+    rw [List.reverse_cons, List.append_assoc]
+    exact iter_step (C3_cons I X1 X W T U O R v b) (C3_run I X1 X T O R U (b :: W) (some b, v.2))
+
+theorem G_run (I X1 X U O R : List Bool) : ∀ (T W : List Bool) (v : Var),
+    advance^[T.length + 1] (some (cfg (some .G) v I X1 X W T U O R)) =
+      some (cfg (some .N) (none, v.2) I X1 X (T.reverse ++ W) [] U O R)
+  | [], W, v => iter_step (G_nil I X1 X W U O R v) rfl
+  | b :: T, W, v => by
+    rw [List.reverse_cons, List.append_assoc]
+    exact iter_step (G_cons I X1 X W T U O R v b) (G_run I X1 X U O R T (b :: W) (some b, v.2))
+
+theorem CL_run (I X1 X T U O R : List Bool) : ∀ (W : List Bool) (v : Var),
+    advance^[W.length + 1] (some (cfg (some .CL) v I X1 X W T U O R)) =
+      some (cfg (some .P2) (none, v.2) I X1 X [] T U O R)
+  | [], v => iter_step (CL_nil I X1 X T U O R v) rfl
+  | b :: W, v => iter_step (CL_cons I X1 X W T U O R v b) (CL_run I X1 X T U O R W (some b, v.2))
+
+theorem F1_run (X1 X W T U O R : List Bool) : ∀ (I : List Bool) (v : Var),
+    advance^[I.length + 1] (some (cfg (some .F1) v I X1 X W T U O R)) =
+      some (cfg (some .F2) (none, v.2) [] X1 X W T U O R)
+  | [], v => iter_step (F1_nil X1 X W T U O R v) rfl
+  | b :: I, v => iter_step (F1_cons I X1 X W T U O R v b) (F1_run X1 X W T U O R I (some b, v.2))
+
+theorem F2_run (I X1 X W T U : List Bool) : ∀ (O R : List Bool) (v : Var),
+    advance^[O.length + 1] (some (cfg (some .F2) v I X1 X W T U O R)) =
+      some (cfg (some .Fz) (none, v.2) I X1 X W T U [] (O.reverse ++ R))
+  | [], R, v => iter_step (F2_nil I X1 X W T U R v) rfl
+  | b :: O, R, v => by
+    rw [List.reverse_cons, List.append_assoc]
+    exact iter_step (F2_cons I X1 X W T U O R v b) (F2_run I X1 X W T U O (b :: R) (some b, v.2))
+
+theorem F_run (I X1 X U O R : List Bool) : ∀ (W T : List Bool) (p d : Bool) (o : Option Bool),
+    ∃ v', advance^[W.length + 1] (some (cfg (some .F) (o, p, d) I X1 X W T U O R)) =
+      some (cfg (some .G) v' I X1 X [] ((selp p d W).reverse ++ T) U O R)
+  | [], T, p, d, o => ⟨_, iter_step (F_nil I X1 X T U O R (o, p, d)) rfl⟩
+  | b :: W, T, p, d, o => by
+    obtain ⟨v', h⟩ := F_run I X1 X U O R W (if p = d then b :: T else T) (!p) d (some b)
+    refine ⟨v', ?_⟩
+    have e : (selp p d (b :: W)).reverse ++ T =
+        (selp (!p) d W).reverse ++ (if p = d then b :: T else T) := by
+      by_cases hpd : p = d <;> simp [selp, hpd]
+    rw [e]
+    exact iter_step (F_step I X1 X W T U O R b o p d) h
+
+theorem split_run (X W T U O R : List Bool) : ∀ (I acc : List Bool) (v : Var),
+    ∃ v', advance^[splitSteps I] (some (cfg (some .P0) v I acc X W T U O R)) =
+      some (cfg (some .P1) v' (split I acc).2 (split I acc).1 X W T U O R)
+  | true :: b :: I, acc, v => by
+    obtain ⟨v', h⟩ := split_run X W T U O R I (b :: acc) (some b, v.2)
+    exact ⟨v', iter_step (P0_true (b :: I) acc X W T U O R v)
+      (iter_step (P0b_cons I acc X W T U O R (some true, v.2) b) h)⟩
+  | [true], acc, v => ⟨_, iter_step (P0_true [] acc X W T U O R v)
+      (iter_step (P0b_nil acc X W T U O R (some true, v.2))
+        (iter_step (P0_nil (false :: acc) X W T U O R (none, v.2)) rfl))⟩
+  | false :: I, acc, v => ⟨_, iter_step (P0_false I acc X W T U O R v) rfl⟩
+  | [], acc, v => ⟨_, iter_step (P0_nil acc X W T U O R v) rfl⟩
+
+theorem num_run (I O : List Bool) : ∀ (X W : List Bool) (v : Var),
+    ∃ v', advance^[numSteps X W] (some (cfg (some .N) v I [] X W [] [] O [])) =
+      some (cfg (some .P2) v' I [] (num X W).2 [] [] [] ((num X W).1 :: O) [])
+  | true :: d :: X, W, v => by
+    obtain ⟨vF, hF⟩ := F_run I [] X [] O [] W [] false d (some d)
+    simp only [List.append_nil] at hF
+    have hG := G_run I [] X [] O [] ((selp false d W).reverse ++ []) [] vF
+    simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at hG
+    obtain ⟨vR, hR⟩ := num_run I O X (selp false d W) (none, vF.2)
+    exact ⟨vR, iter_step (N_true I [] (d :: X) W [] [] O [] v)
+      (iter_step (ND_cons I [] X W [] [] O [] (some true, v.2) d)
+        (iter_trans hF (iter_trans hG hR)))⟩
+  | [true], W, v => by
+    obtain ⟨vF, hF⟩ := F_run I [] [] [] O [] W [] false false none
+    simp only [List.append_nil] at hF
+    have hG := G_run I [] [] [] O [] ((selp false false W).reverse ++ []) [] vF
+    simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at hG
+    obtain ⟨vR, hR⟩ := num_run I O [] (selp false false W) (none, vF.2)
+    exact ⟨vR, iter_step (N_true I [] [] W [] [] O [] v)
+      (iter_step (ND_nil I [] W [] [] O [] (some true, v.2))
+        (iter_trans hF (iter_trans hG hR)))⟩
+  | false :: X, W, v =>
+    ⟨_, iter_step (N_false I [] X W [] [] O [] v)
+      (iter_step (E_step I [] X W [] [] O [] (some false, v.2))
+        (iter_step (S_step I [] X W.tail [] [] O [] _)
+          (CL_run I [] X.tail [] [] _ [] W.tail _)))⟩
+  | [], W, v =>
+    ⟨_, iter_step (N_nil I [] W [] [] O [] v)
+      (iter_step (E_step I [] [] W [] [] O [] (none, v.2))
+        (iter_step (S_step I [] [] W.tail [] [] O [] _)
+          (CL_run I [] [] [] [] _ [] W.tail _)))⟩
+
+theorem proc_run (L : List Bool) (n : ℕ) : ∀ (X O : List Bool) (v : Var), X.length ≤ n →
+    ∃ v', advance^[procSteps L X] (some (cfg (some .P2) v L [] X [] [] [] O [])) =
+      some (cfg (some .F1) v' L [] [] [] [] [] ((proc L X).reverse ++ O) []) := by
+  induction n with
+  | zero =>
+    intro X O v hX
+    rw [List.eq_nil_of_length_eq_zero (by omega : X.length = 0), procSteps_nil, proc_nil]
+    exact ⟨_, iter_step (P2_nil L [] [] [] [] O [] v) rfl⟩
+  | succ n ih =>
+    intro X O v hX
+    rcases X with _ | ⟨_ | _, X⟩
+    · rw [procSteps_nil, proc_nil]
+      exact ⟨_, iter_step (P2_nil L [] [] [] [] O [] v) rfl⟩
+    · rw [procSteps_false, proc_false]
+      obtain ⟨v', h⟩ := ih X O (some false, v.2) (by simp at hX; omega)
+      exact ⟨v', iter_step (P2_false L [] X [] [] [] O [] v) h⟩
+    · rw [procSteps_true, proc_true, List.reverse_cons, List.append_assoc]
+      have hC1 := C1_run [] X [] O [] L [] [] (some true, v.2)
+      simp only [List.append_nil] at hC1
+      have hC2 := C2_run [] X [] L.reverse O [] L.reverse [] (none, v.2)
+      simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at hC2
+      have hC3 := C3_run L [] X [] O [] L.reverse [] (none, v.2)
+      simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at hC3
+      obtain ⟨vN, hN⟩ := num_run L O X L (none, v.2)
+      obtain ⟨vR, hR⟩ := ih (num X L).2 ((num X L).1 :: O) vN
+        (le_trans (num_rest_le X L) (by simp at hX; omega))
+      exact ⟨vR, iter_step (P2_true L [] X [] [] [] O [] v)
+        (iter_trans hC1 (iter_trans hC2 (iter_trans hC3 (iter_trans hN hR))))⟩
+
+/-- The machine computes `g` in polynomial time. -/
+theorem computable : PolyTimeComputable g := by
+  refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
+            time := 5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15, outputsFun := ?_ }⟩
+  intro inp
+  obtain ⟨v1, h1⟩ := split_run [] [] [] [] [] [] inp [] (none, false, false)
+  have h2 := P1_run (split inp []).2 [] [] [] [] [] [] (split inp []).1 [] v1
+  simp only [List.append_nil] at h2
+  obtain ⟨v3, h3⟩ := proc_run (split inp []).2 (split inp []).1.reverse.length
+    (split inp []).1.reverse [] (none, v1.2) le_rfl
+  simp only [List.append_nil] at h3
+  have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 v3
+  have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, v3.2)
+  simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
+  have h6 := iter_step (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, v3.2).2)) rfl
+  have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
+  have hi : initList machine inp = cfg (some .P0) (none, false, false) inp [] [] [] [] [] [] [] := by
+    apply cfg_eq; funext k; cases k <;> rfl
+  have ho : haltList machine (g inp) = cfg none (none, false, false) [] [] [] [] [] [] [] (g inp) := by
+    apply cfg_eq; funext k; cases k <;> rfl
+  refine ⟨⟨_, ?_⟩, ?_⟩
+  · change advance^[_] (some (initList machine (inp.map id))) =
+      some (haltList machine ((g inp).map id))
+    rw [List.map_id, List.map_id, hi, ho]
+    exact hall
+  · have hs := splitSteps_le inp
+    have hl := split_len inp []
+    simp only [List.length_nil, Nat.add_zero] at hl
+    obtain ⟨hl1, hl2⟩ := hl
+    have hp := procSteps_bound (split inp []).2 (split inp []).1.reverse.length
+      (split inp []).1.reverse le_rfl
+    have hg := proc_len (split inp []).2 (split inp []).1.reverse.length
+      (split inp []).1.reverse le_rfl
+    simp only [List.length_reverse] at hp hg
+    have hm := Nat.mul_le_mul (by omega : 5 * (split inp []).2.length + 10 ≤ 5 * inp.length + 10)
+      (by omega : (split inp []).1.length + 1 ≤ inp.length + 1)
+    show _ ≤ (5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15 : Polynomial ℕ).eval
+      (bitStringEncoding inp).length
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
+      Polynomial.eval_ofNat, bitStringEncoding, id_eq, List.length_reverse]
+    unfold g
+    simp only [List.length_reverse]
+    nlinarith
+
+end PNPMission.Lookup
+
+namespace PNPMission.ImageTest
+
+/-- The threshold test on encoded instances is in `P`. -/
+theorem naeThresholdTest : NaeThresholdTest :=
+  PNPMission.Threshold.naeThreshold_assembly PNPMission.Lookup.computable PNPMission.Lookup.spec
+    inP_preimage
+
+/-- `encoded_image_threshold` from the approximation algorithm. -/
+theorem encoded_image_threshold_of_bhpz
+    (bhpz : ∃ (ρ : ℚ) (A : List Bool → List Bool), 908 / 1000 ≤ ρ ∧ PolyTimeComputable A ∧
+      ∀ (m : ℕ) (Φ : Fin m → Clause ℕ), (∀ i, Distinct (Φ i)) →
+        ∀ o : ℕ, NaeOpt Φ o →
+          ρ * (o : ℚ) ≤ (naeVal Φ (bitsToAssignment (A (instanceBits (List.ofFn Φ)))) : ℚ)) :
+    ∀ y : ℚ, 0 < y → y ≤ 1 →
+      ∃ D : Set (List Bool), InP D ∧
+        ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (sg : Fin m → Fin 3 → Bool),
+          0 < m → (∀ i, Distinct (Φ i)) →
+          ∃ (O v : ℕ), XiOpt Φ sg O ∧
+            (977 / 1000 : ℚ) * (O : ℚ) ≤ (v : ℚ) ∧ v ≤ O ∧
+            (instanceBits (xiList Φ sg) ∈ D ↔
+              (977 / 1000 : ℚ) * y * ((4 * m : ℕ) : ℚ) ≤ (v : ℚ)) :=
+  encodedImage_assembly bhpz PNPMission.Extract.computable PNPMission.Extract.extract_spec
+    PNPMission.Pairing.pairing_closed naeThresholdTest inP_preimage
+
+end PNPMission.ImageTest
+
 /-- The gap reduction and its bit-string test decide each Cook–Levin output. -/
 theorem PNPMission.gapHardness_assembly
     (score : ∀ y : ℚ, 0 < y → y ≤ 1 →
@@ -2455,11 +3205,10 @@ theorem PNPMission.gapHardness_assembly
   rw [heq]
   exact preimage _ f (preimage D red hD hred) hf
 
-/-- Mission reduction using the open child theorems `encoded_image_threshold` and
-`sat_np_complete`. -/
+/-- Mission reduction using the open child theorems `bhpz_algorithm` and `sat_np_complete`. -/
 theorem solution (h : GapHardness) : PEqNP :=
   PNPMission.gapHardness_assembly
-    PNPMission.encoded_image_threshold
+    (PNPMission.ImageTest.encoded_image_threshold_of_bhpz PNPMission.bhpz_algorithm)
     PNPMission.FormulaRepair.cookLevin_wellFormed
     inP_preimage
     (PNPMission.PairProjection.inNP_of_preimage inP_preimage) h
