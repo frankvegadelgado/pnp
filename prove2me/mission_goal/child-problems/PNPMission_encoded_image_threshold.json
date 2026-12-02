@@ -1,0 +1,8 @@
+{
+  "theorem_name": "PNPMission.encoded_image_threshold",
+  "theorem_title": "Polynomial-time comparison of a feasible gadget score at a fixed threshold",
+  "preamble": "import Mathlib\nimport Definitions.Def_PNP_ThmMain_Defs\nimport Definitions.Def_PNPMission_Complexity\nimport Definitions.Def_PNPMission_Instances\nimport Definitions.Def_PNPMission_Hypotheses\nopen PNP.Gadget PNP.Semantics\nopen PNPMission",
+  "formal_statement": "theorem PNPMission.encoded_image_threshold :\n    ∀ y : ℚ, 0 < y → y ≤ 1 →\n      ∃ D : Set (List Bool), InP D ∧\n        ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (sg : Fin m → Fin 3 → Bool),\n          0 < m → (∀ i, Distinct (Φ i)) →\n          ∃ (O v : ℕ), XiOpt Φ sg O ∧\n            (977 / 1000 : ℚ) * (O : ℚ) ≤ (v : ℚ) ∧ v ≤ O ∧\n            (instanceBits (xiList Φ sg) ∈ D ↔\n              (977 / 1000 : ℚ) * y * ((4 * m : ℕ) : ℚ) ≤ (v : ℚ)) := by sorry\n",
+  "natural_language_statement": "For each fixed positive completeness parameter at most one, a deterministic polynomial-time language on encoded gadget images compares a score to the scaled threshold. The score is between 0.977 times the optimum and the optimum. This asks for a decision bit, with no dense assignment output.",
+  "env": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

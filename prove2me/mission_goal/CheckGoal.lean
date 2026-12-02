@@ -1,0 +1,13 @@
+import Solutions.Sol_PNPMission_p_eq_np_of_gap_hardness
+
+-- This type is the one published for mission goal 32205016-de4c-5b3e-8cb5-703d26d7e548.
+example : PNPMission.GapHardness → PNPMission.PEqNP := solution
+
+#print axioms PNPMission.PairProjection.computable
+#print axioms PNPMission.PairProjection.inNP_of_preimage
+#print axioms PNPMission.gapHardness_assembly
+#print axioms PNPMission.FormulaRepair.computable
+#print axioms PNPMission.FormulaRepair.repair_spec
+#print axioms PNPMission.FormulaRepair.cookLevin_wellFormed
+-- The local platform theorem interfaces intentionally expose their outstanding dependencies here.
+#print axioms solution
