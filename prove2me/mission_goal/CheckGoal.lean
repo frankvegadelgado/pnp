@@ -13,5 +13,8 @@ example : PNPMission.GapHardness → PNPMission.PEqNP := solution
 #print axioms PNPMission.Extract.extract_spec
 #print axioms PNPMission.Extract.computable
 #print axioms PNPMission.Pairing.pairing_closed
+#print axioms PNPMission.NaeFst.computable
+#print axioms PNPMission.Counter.cnt_inP
+#print axioms PNPMission.Threshold.naeThreshold_assembly
 -- The local platform theorem interfaces intentionally expose their outstanding dependencies here.
 #print axioms solution

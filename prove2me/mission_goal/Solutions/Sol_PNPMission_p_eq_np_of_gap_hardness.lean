@@ -1769,6 +1769,640 @@ theorem pairing_closed : PNPMission.ImageTest.PairingClosed := by
 
 end PNPMission.Pairing
 
+namespace PNPMission.NaeFst
+
+/-! ### Per-clause verdicts from literal values
+
+A finite-state transducer reads the literal values three at a time and writes, for each group,
+whether the three values are not all equal. The two-stack machine is the one used for the
+extraction, run on this transducer. -/
+
+/-- States: position in the current group of three and the values read so far. -/
+abbrev NSt := Fin 3 × Bool × Bool
+
+/-- One step of the transducer. -/
+def nδ (s : NSt) (b : Bool) : NSt × Option Bool :=
+  if s.1 = 0 then ((1, b, false), none)
+  else if s.1 = 1 then ((2, s.2.1, b), none)
+  else ((0, false, false), some (!(s.2.1 == s.2.2 && s.2.2 == b)))
+
+/-- Start of a group. -/
+def nStart : NSt := (0, false, false)
+
+/-- The optional outputs of the transducer on a string. -/
+def fouts : NSt → List Bool → List (Option Bool)
+  | _, [] => []
+  | q, b :: s => (nδ q b).2 :: fouts (nδ q b).1 s
+
+/-- The final state of the transducer on a string. -/
+def fstate : NSt → List Bool → NSt
+  | q, [] => q
+  | q, b :: s => fstate (nδ q b).1 s
+
+theorem fouts_length (q : NSt) (s : List Bool) : (fouts q s).length = s.length := by
+  induction s generalizing q with
+  | nil => rfl
+  | cons b s ih => simp [fouts, ih]
+
+/-- The verdicts. -/
+def nfrun (s : List Bool) : List Bool := (fouts nStart s).filterMap id
+
+theorem nfrun_triple (a b c : Bool) (t : List Bool) :
+    nfrun (a :: b :: c :: t) = (!(a == b && b == c)) :: nfrun t := rfl
+
+/-- The verdict of every group of three values. -/
+theorem nfrun_spec {α : Type*} (L : List α) (fa fb fc : α → Bool) :
+    nfrun (L.flatMap (fun x => [fa x, fb x, fc x])) =
+      L.map (fun x => !(fa x == fb x && fb x == fc x)) := by
+  induction L with
+  | nil => rfl
+  | cons x L ih =>
+    rw [List.flatMap_cons, List.map_cons, ← ih]
+    exact nfrun_triple _ _ _ _
+
+section Machine
+open Turing
+
+/-- Labels of the verdict machine. -/
+inductive Lbl
+  | scan | flush
+  deriving DecidableEq
+
+instance : Fintype Lbl :=
+  Fintype.ofList [Lbl.scan, Lbl.flush] (fun x => by cases x <;> simp)
+
+/-- Stack alphabets: bits on the main stack, optional bits on the auxiliary stack. -/
+abbrev ΓX : Bool → Type := fun k => @Bool.rec (fun _ => Type) Bool (Option Bool) k
+
+private abbrev Var := NSt × Option Bool × Option (Option Bool)
+
+private def program : Lbl → TM2.Stmt ΓX Lbl Var
+  | .scan =>
+    .pop false (fun s o => (s.1, o, s.2.2)) <|
+      .branch (fun s => s.2.1.isSome)
+        (.push true (fun s => (nδ s.1 (s.2.1.getD false)).2) <|
+          .load (fun s => ((nδ s.1 (s.2.1.getD false)).1, s.2.1, s.2.2)) <|
+            .goto (fun _ => .scan))
+        (.goto (fun _ => .flush))
+  | .flush =>
+    .pop true (fun s o => (s.1, s.2.1, o)) <|
+      .branch (fun s => s.2.2.isSome)
+        (.branch (fun s => (s.2.2.getD none).isSome)
+          (.push false (fun s => (s.2.2.getD none).getD false) <| .goto (fun _ => .flush))
+          (.goto (fun _ => .flush)))
+        (.load (fun _ => (nStart, none, none)) .halt)
+
+private abbrev machine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := false
+  Γ := ΓX
+  Λ := Lbl
+  main := Lbl.scan
+  σ := Var
+  initialState := (nStart, none, none)
+  m := program
+
+private def cfg (label : Option Lbl) (state : Var) (input : List Bool)
+    (aux : List (Option Bool)) : machine.Cfg :=
+  ⟨label, state, fun k => @Bool.rec (fun k => List (ΓX k)) input aux k⟩
+
+private abbrev advance : Option machine.Cfg → Option machine.Cfg :=
+  fun s => s.bind machine.step
+
+private theorem cfg_eq {l : Option Lbl} {s : Var} {t : ∀ k, List (machine.Γ k)}
+    {xs : List Bool} {ys : List (Option Bool)} (hx : t false = xs) (hy : t true = ys) :
+    (⟨l, s, t⟩ : machine.Cfg) = cfg l s xs ys := by
+  unfold cfg
+  congr 1
+  funext k
+  cases k <;> assumption
+
+private theorem scan_cons (v : Var) (b : Bool) (xs : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.scan) v (b :: xs) acc)) =
+      some (cfg (some Lbl.scan) ((nδ v.1 b).1, some b, v.2.2) xs ((nδ v.1 b).2 :: acc)) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem scan_nil (v : Var) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.scan) v [] acc)) =
+      some (cfg (some Lbl.flush) (v.1, none, v.2.2) [] acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_none (v : Var) (out : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.flush) v out (none :: acc))) =
+      some (cfg (some Lbl.flush) (v.1, v.2.1, some none) out acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_some (v : Var) (c : Bool) (out : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.flush) v out (some c :: acc))) =
+      some (cfg (some Lbl.flush) (v.1, v.2.1, some (some c)) (c :: out) acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_end (v : Var) (out : List Bool) :
+    advance (some (cfg (some Lbl.flush) v out [])) =
+      some (cfg none (nStart, none, none) out []) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem scan_run (xs : List Bool) (acc : List (Option Bool)) (v : Var) :
+    advance^[xs.length + 1] (some (cfg (some Lbl.scan) v xs acc)) =
+      some (cfg (some Lbl.flush) (fstate v.1 xs, none, v.2.2) [] ((fouts v.1 xs).reverse ++ acc)) := by
+  induction xs generalizing v acc with
+  | nil => exact scan_nil v acc
+  | cons b xs ih =>
+    rw [List.length_cons, Function.iterate_succ_apply, scan_cons, ih]
+    simp [fouts, fstate]
+
+private theorem flush_run (acc : List (Option Bool)) (out : List Bool) (v : Var) :
+    advance^[acc.length + 1] (some (cfg (some Lbl.flush) v out acc)) =
+      some (cfg none (nStart, none, none) ((acc.filterMap id).reverse ++ out) []) := by
+  induction acc generalizing out v with
+  | nil => exact flush_end v out
+  | cons o acc ih =>
+    cases o with
+    | none =>
+      rw [List.length_cons, Function.iterate_succ_apply, flush_none, ih]
+      rfl
+    | some c =>
+      rw [List.length_cons, Function.iterate_succ_apply, flush_some, ih]
+      simp
+
+/-- The verdict machine runs in at most `2|s| + 2` steps. -/
+theorem computable : PolyTimeComputable nfrun := by
+  refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
+            time := Polynomial.X + Polynomial.X + 2, outputsFun := ?_ }⟩
+  intro xs
+  let k := xs.length + 1
+  refine ⟨⟨k + k, ?_⟩, ?_⟩
+  · have first : advance^[xs.length + 1] (some (cfg (some Lbl.scan) (nStart, none, none) xs [])) =
+        some (cfg (some Lbl.flush) (fstate nStart xs, none, none) []
+          ((fouts nStart xs).reverse ++ [])) :=
+      scan_run xs [] (nStart, none, none)
+    rw [List.append_nil] at first
+    have last := flush_run (fouts nStart xs).reverse [] (fstate nStart xs, none, none)
+    simp only [List.length_reverse, fouts_length, List.append_nil, List.filterMap_reverse,
+      List.reverse_reverse] at last
+    have hi : initList machine xs = cfg (some Lbl.scan) (nStart, none, none) xs [] := by
+      apply cfg_eq <;> rfl
+    have ho : haltList machine (nfrun xs) = cfg none (nStart, none, none) (nfrun xs) [] := by
+      apply cfg_eq <;> rfl
+    change advance^[k + k] (some (initList machine (xs.map id))) =
+      some (haltList machine ((nfrun xs).map id))
+    rw [List.map_id, List.map_id, hi, ho, Function.iterate_add_apply, first, last]
+    rfl
+  · simp [k, bitStringEncoding]
+    omega
+
+end Machine
+
+end PNPMission.NaeFst
+
+namespace PNPMission.Counter
+
+/-! ### Comparing a weighted count with a weighted length
+
+For fixed `P, Q`, the machine reads a bit string `w`, pushes `P` tokens on stack `b` for every bit
+and `Q` tokens on stack `a` for every `true`, and then pops both stacks together. It accepts when
+`b` empties no later than `a`, that is when `P·|w| ≤ Q·#true(w)`. -/
+
+open Turing
+
+/-- Number of `true` bits. -/
+def cntA (w : List Bool) : ℕ := (w.map Bool.toNat).sum
+
+theorem cntA_le (w : List Bool) : cntA w ≤ w.length := by
+  induction w with
+  | nil => simp [cntA]
+  | cons b w ih =>
+    simp only [cntA, List.map_cons, List.sum_cons, List.length_cons] at ih ⊢
+    cases b <;> simp <;> omega
+
+/-- Stacks: the input and two stacks of tokens. -/
+inductive CK
+  | inp | a | b
+  deriving DecidableEq
+
+instance : Fintype CK :=
+  Fintype.ofList [CK.inp, CK.a, CK.b] (fun x => by cases x <;> simp)
+
+/-- Stack alphabets. -/
+abbrev ΓC : CK → Type := fun k => @CK.rec (fun _ => Type) Bool Unit Unit k
+
+/-- Labels. -/
+inductive Lbl
+  | scan | tr | fl | cmp | clrA | clrB
+  deriving DecidableEq
+
+instance : Fintype Lbl :=
+  Fintype.ofList [Lbl.scan, Lbl.tr, Lbl.fl, Lbl.cmp, Lbl.clrA, Lbl.clrB]
+    (fun x => by cases x <;> simp)
+
+/-- Internal state: the last bit read and the last tokens popped. -/
+abbrev Var := Option Bool × Option Unit × Option Unit
+
+/-- Push `n` tokens on stack `a`. -/
+def pushA : ℕ → TM2.Stmt ΓC Lbl Var → TM2.Stmt ΓC Lbl Var
+  | 0, q => q
+  | n + 1, q => .push CK.a (fun _ => ()) (pushA n q)
+
+/-- Push `n` tokens on stack `b`. -/
+def pushB : ℕ → TM2.Stmt ΓC Lbl Var → TM2.Stmt ΓC Lbl Var
+  | 0, q => q
+  | n + 1, q => .push CK.b (fun _ => ()) (pushB n q)
+
+/-- The program. -/
+def program (P Q : ℕ) : Lbl → TM2.Stmt ΓC Lbl Var
+  | .scan =>
+    .pop CK.inp (fun s o => (o, s.2.1, s.2.2)) <|
+      .goto (fun s => match s.1 with
+        | some true => .tr
+        | some false => .fl
+        | none => .cmp)
+  | .tr => pushB P (pushA Q (.goto (fun _ => .scan)))
+  | .fl => pushB P (.goto (fun _ => .scan))
+  | .cmp =>
+    .pop CK.a (fun s o => (s.1, o, s.2.2)) <|
+      .pop CK.b (fun s o => (s.1, s.2.1, o)) <|
+        .branch (fun s => s.2.1.isSome)
+          (.branch (fun s => s.2.2.isSome) (.goto (fun _ => .cmp)) (.goto (fun _ => .clrA)))
+          (.branch (fun s => s.2.2.isSome) (.goto (fun _ => .clrB))
+            (.push CK.inp (fun _ => true) <| .load (fun _ => (none, none, none)) .halt))
+  | .clrA =>
+    .pop CK.a (fun s o => (s.1, o, s.2.2)) <|
+      .branch (fun s => s.2.1.isSome) (.goto (fun _ => .clrA))
+        (.push CK.inp (fun _ => true) <| .load (fun _ => (none, none, none)) .halt)
+  | .clrB =>
+    .pop CK.b (fun s o => (s.1, s.2.1, o)) <|
+      .branch (fun s => s.2.2.isSome) (.goto (fun _ => .clrB))
+        (.push CK.inp (fun _ => false) <| .load (fun _ => (none, none, none)) .halt)
+
+/-- The machine. -/
+abbrev machine (P Q : ℕ) : FinTM2 where
+  K := CK
+  k₀ := CK.inp
+  k₁ := CK.inp
+  Γ := ΓC
+  Λ := Lbl
+  main := Lbl.scan
+  σ := Var
+  initialState := (none, none, none)
+  Γk₀Fin := (inferInstance : Fintype Bool)
+  m := program P Q
+
+/-- Configurations. -/
+abbrev CfgC : Type := TM2.Cfg ΓC Lbl Var
+
+/-- One step. -/
+abbrev advance (P Q : ℕ) : Option CfgC → Option CfgC := fun s => s.bind (machine P Q).step
+
+/-- Stacks from the input and the two token counts. -/
+def stk (xs : List Bool) (na nb : ℕ) : ∀ k, List (ΓC k) :=
+  fun k => @CK.rec (fun k => List (ΓC k)) xs (List.replicate na ()) (List.replicate nb ()) k
+
+/-- A configuration. -/
+def cfg (l : Option Lbl) (v : Var) (xs : List Bool) (na nb : ℕ) : CfgC := ⟨l, v, stk xs na nb⟩
+
+theorem cfg_eq {l : Option Lbl} {v : Var} {t : ∀ k, List (ΓC k)} {xs : List Bool} {na nb : ℕ}
+    (h : t = stk xs na nb) : (⟨l, v, t⟩ : CfgC) = cfg l v xs na nb := by
+  subst h
+  rfl
+
+theorem stepAux_pushA (n : ℕ) (q : TM2.Stmt ΓC Lbl Var) :
+    ∀ (v : Var) (S : ∀ k, List (ΓC k)),
+      TM2.stepAux (pushA n q) v S =
+        TM2.stepAux q v (Function.update S CK.a (List.replicate n () ++ S CK.a)) := by
+  induction n with
+  | zero =>
+    intro v S
+    rw [List.replicate_zero, List.nil_append, Function.update_eq_self]
+    rfl
+  | succ n ih =>
+    intro v S
+    show TM2.stepAux (pushA n q) v (Function.update S CK.a (() :: S CK.a)) = _
+    rw [ih, Function.update_idem, Function.update_self]
+    simp [List.replicate_succ']
+
+theorem stepAux_pushB (n : ℕ) (q : TM2.Stmt ΓC Lbl Var) :
+    ∀ (v : Var) (S : ∀ k, List (ΓC k)),
+      TM2.stepAux (pushB n q) v S =
+        TM2.stepAux q v (Function.update S CK.b (List.replicate n () ++ S CK.b)) := by
+  induction n with
+  | zero =>
+    intro v S
+    rw [List.replicate_zero, List.nil_append, Function.update_eq_self]
+    rfl
+  | succ n ih =>
+    intro v S
+    show TM2.stepAux (pushB n q) v (Function.update S CK.b (() :: S CK.b)) = _
+    rw [ih, Function.update_idem, Function.update_self]
+    simp [List.replicate_succ']
+
+section Steps
+variable (P Q : ℕ)
+
+theorem scan_true (o : Option Bool) (xs : List Bool) (na nb : ℕ) :
+    advance P Q (some (cfg (some Lbl.scan) (o, none, none) (true :: xs) na nb)) =
+      some (cfg (some Lbl.tr) (some true, none, none) xs na nb) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem scan_false (o : Option Bool) (xs : List Bool) (na nb : ℕ) :
+    advance P Q (some (cfg (some Lbl.scan) (o, none, none) (false :: xs) na nb)) =
+      some (cfg (some Lbl.fl) (some false, none, none) xs na nb) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem scan_nil (o : Option Bool) (na nb : ℕ) :
+    advance P Q (some (cfg (some Lbl.scan) (o, none, none) [] na nb)) =
+      some (cfg (some Lbl.cmp) (none, none, none) [] na nb) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem tr_step (v : Var) (xs : List Bool) (na nb : ℕ) :
+    advance P Q (some (cfg (some Lbl.tr) v xs na nb)) =
+      some (cfg (some Lbl.scan) v xs (Q + na) (P + nb)) := by
+  apply congrArg some
+  show TM2.stepAux (pushB P (pushA Q (.goto fun _ => Lbl.scan))) v (stk xs na nb) = _
+  rw [stepAux_pushB, stepAux_pushA]
+  apply cfg_eq
+  funext k
+  cases k
+  · rfl
+  · show List.replicate Q () ++ List.replicate na () = List.replicate (Q + na) ()
+    rw [List.replicate_add]
+  · show List.replicate P () ++ List.replicate nb () = List.replicate (P + nb) ()
+    rw [List.replicate_add]
+
+theorem fl_step (v : Var) (xs : List Bool) (na nb : ℕ) :
+    advance P Q (some (cfg (some Lbl.fl) v xs na nb)) =
+      some (cfg (some Lbl.scan) v xs na (P + nb)) := by
+  apply congrArg some
+  show TM2.stepAux (pushB P (.goto fun _ => Lbl.scan)) v (stk xs na nb) = _
+  rw [stepAux_pushB]
+  apply cfg_eq
+  funext k
+  cases k
+  · rfl
+  · rfl
+  · show List.replicate P () ++ List.replicate nb () = List.replicate (P + nb) ()
+    rw [List.replicate_add]
+
+theorem scan_run (xs : List Bool) :
+    ∀ (o : Option Bool) (na nb : ℕ),
+      (advance P Q)^[2 * xs.length + 1] (some (cfg (some Lbl.scan) (o, none, none) xs na nb)) =
+        some (cfg (some Lbl.cmp) (none, none, none) [] (Q * cntA xs + na) (P * xs.length + nb)) := by
+  induction xs with
+  | nil =>
+    intro o na nb
+    show advance P Q (some (cfg (some Lbl.scan) (o, none, none) [] na nb)) = _
+    rw [scan_nil]
+    simp [cntA]
+  | cons b xs ih =>
+    intro o na nb
+    rw [show 2 * (b :: xs).length + 1 = (2 * xs.length + 1) + 1 + 1 by
+        simp only [List.length_cons]; ring,
+      Function.iterate_succ_apply, Function.iterate_succ_apply]
+    cases b
+    · rw [scan_false, fl_step, ih]
+      have e1 : Q * cntA xs + na = Q * cntA (false :: xs) + na := by
+        simp only [cntA, List.map_cons, List.sum_cons, Bool.toNat_false, Nat.zero_add]
+      have e2 : P * xs.length + (P + nb) = P * (false :: xs).length + nb := by
+        simp only [List.length_cons]; ring
+      rw [e1, e2]
+    · rw [scan_true, tr_step, ih]
+      have e1 : Q * cntA xs + (Q + na) = Q * cntA (true :: xs) + na := by
+        simp only [cntA, List.map_cons, List.sum_cons, Bool.toNat_true]; ring
+      have e2 : P * xs.length + (P + nb) = P * (true :: xs).length + nb := by
+        simp only [List.length_cons]; ring
+      rw [e1, e2]
+
+theorem cmp_ss (v : Var) (i j : ℕ) :
+    advance P Q (some (cfg (some Lbl.cmp) v [] (i + 1) (j + 1))) =
+      some (cfg (some Lbl.cmp) (v.1, some (), some ()) [] i j) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem cmp_sn (v : Var) (i : ℕ) :
+    advance P Q (some (cfg (some Lbl.cmp) v [] (i + 1) 0)) =
+      some (cfg (some Lbl.clrA) (v.1, some (), none) [] i 0) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem cmp_ns (v : Var) (j : ℕ) :
+    advance P Q (some (cfg (some Lbl.cmp) v [] 0 (j + 1))) =
+      some (cfg (some Lbl.clrB) (v.1, none, some ()) [] 0 j) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem cmp_nn (v : Var) :
+    advance P Q (some (cfg (some Lbl.cmp) v [] 0 0)) =
+      some (cfg none (none, none, none) [true] 0 0) := by
+  apply congrArg some
+  apply cfg_eq
+  funext k
+  cases k <;> rfl
+
+theorem clrA_run (i : ℕ) : ∀ v : Var,
+    (advance P Q)^[i + 1] (some (cfg (some Lbl.clrA) v [] i 0)) =
+      some (cfg none (none, none, none) [true] 0 0) := by
+  induction i with
+  | zero =>
+    intro v
+    apply congrArg some
+    apply cfg_eq
+    funext k
+    cases k <;> rfl
+  | succ i ih =>
+    intro v
+    rw [Function.iterate_succ_apply]
+    have h : advance P Q (some (cfg (some Lbl.clrA) v [] (i + 1) 0)) =
+        some (cfg (some Lbl.clrA) (v.1, some (), v.2.2) [] i 0) := by
+      apply congrArg some
+      apply cfg_eq
+      funext k
+      cases k <;> rfl
+    rw [h, ih]
+
+theorem clrB_run (j : ℕ) : ∀ v : Var,
+    (advance P Q)^[j + 1] (some (cfg (some Lbl.clrB) v [] 0 j)) =
+      some (cfg none (none, none, none) [false] 0 0) := by
+  induction j with
+  | zero =>
+    intro v
+    apply congrArg some
+    apply cfg_eq
+    funext k
+    cases k <;> rfl
+  | succ j ih =>
+    intro v
+    rw [Function.iterate_succ_apply]
+    have h : advance P Q (some (cfg (some Lbl.clrB) v [] 0 (j + 1))) =
+        some (cfg (some Lbl.clrB) (v.1, v.2.1, some ()) [] 0 j) := by
+      apply congrArg some
+      apply cfg_eq
+      funext k
+      cases k <;> rfl
+    rw [h, ih]
+
+theorem cmp_run (i : ℕ) : ∀ (j : ℕ) (v : Var),
+    (advance P Q)^[max i j + 1] (some (cfg (some Lbl.cmp) v [] i j)) =
+      some (cfg none (none, none, none) [decide (j ≤ i)] 0 0) := by
+  induction i with
+  | zero =>
+    intro j v
+    cases j with
+    | zero => exact cmp_nn P Q v
+    | succ j =>
+      rw [show max 0 (j + 1) + 1 = (j + 1) + 1 by omega, Function.iterate_succ_apply, cmp_ns,
+        clrB_run]
+      simp
+  | succ i ih =>
+    intro j v
+    cases j with
+    | zero =>
+      rw [show max (i + 1) 0 + 1 = (i + 1) + 1 by omega, Function.iterate_succ_apply, cmp_sn,
+        clrA_run]
+      simp
+    | succ j =>
+      rw [show max (i + 1) (j + 1) + 1 = (max i j + 1) + 1 by omega, Function.iterate_succ_apply,
+        cmp_ss, ih]
+      simp
+
+end Steps
+
+/-- For fixed `P, Q`, the language of bit strings `w` with `P·|w| ≤ Q·#true(w)` is in `P`. -/
+theorem cnt_inP (P Q : ℕ) : InP {w : List Bool | P * w.length ≤ Q * cntA w} := by
+  refine ⟨fun w => decide (P * w.length ≤ Q * cntA w), fun w => by simp, ⟨{
+    tm := machine P Q, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
+    time := ((P + Q + 2 : ℕ) : Polynomial ℕ) * Polynomial.X + 2, outputsFun := ?_ }⟩⟩
+  intro w
+  have hs := scan_run P Q w none 0 0
+  simp only [Nat.add_zero] at hs
+  have hc := cmp_run P Q (Q * cntA w) (P * w.length) (none, none, none)
+  have hi : initList (machine P Q) w = cfg (some Lbl.scan) (none, none, none) w 0 0 := by
+    apply cfg_eq
+    funext k
+    cases k <;> rfl
+  have ho : haltList (machine P Q) [decide (P * w.length ≤ Q * cntA w)] =
+      cfg none (none, none, none) [decide (P * w.length ≤ Q * cntA w)] 0 0 := by
+    apply cfg_eq
+    funext k
+    cases k <;> rfl
+  refine ⟨⟨(max (Q * cntA w) (P * w.length) + 1) + (2 * w.length + 1), ?_⟩, ?_⟩
+  · change (advance P Q)^[_] (some (initList (machine P Q) (w.map id))) =
+      some (haltList (machine P Q) ([decide (P * w.length ≤ Q * cntA w)].map id))
+    rw [List.map_id, List.map_id, hi, ho, Function.iterate_add_apply, hs, hc]
+  · have hc' : cntA w ≤ w.length := cntA_le w
+    have h1 : Q * cntA w ≤ Q * w.length := Nat.mul_le_mul_left Q hc'
+    have hmax : max (Q * cntA w) (P * w.length) ≤ Q * w.length + P * w.length :=
+      max_le (by linarith) (by linarith)
+    show (max (Q * cntA w) (P * w.length) + 1) + (2 * w.length + 1) ≤
+      (((P + Q + 2 : ℕ) : Polynomial ℕ) * Polynomial.X + 2).eval (bitStringEncoding w).length
+    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_natCast,
+      Polynomial.eval_X, Polynomial.eval_ofNat, Nat.cast_id, bitStringEncoding, id_eq]
+    nlinarith
+
+end PNPMission.Counter
+
+namespace PNPMission.Threshold
+
+/-! ### The threshold test from a literal-value machine
+
+`NaeThresholdTest` follows from a polynomial-time map `g` that sends
+`pairBits (instanceBits Φ) bits` to the values of the literals of `Φ` under
+`bitsToAssignment bits` (`LitValueSpec`): the transducer `NaeFst.nfrun` turns them into one verdict
+per clause, and `Counter.cnt_inP` compares the number of satisfied clauses with `c·m`, written as
+`P·m ≤ Q·#sat` with `P = max(num c, 0)` and `Q = den c`. -/
+
+open PNP.Gadget PNP.Semantics
+
+/-- `g` writes the values of the three literals of every clause. -/
+def LitValueSpec (g : List Bool → List Bool) : Prop :=
+  ∀ (m : ℕ) (Φ : Fin m → Clause ℕ) (bits : List Bool),
+    g (pairBits (instanceBits (List.ofFn Φ)) bits) =
+      (List.ofFn Φ).flatMap (fun cl => [litVal (bitsToAssignment bits) cl.1,
+        litVal (bitsToAssignment bits) cl.2.1, litVal (bitsToAssignment bits) cl.2.2])
+
+private theorem verdict_toNat : ∀ a b c : Bool,
+    (!(a == b && b == c)).toNat = if a = b ∧ b = c then 0 else 1 := by decide
+
+theorem cntA_verdicts {m : ℕ} (Φ : Fin m → Clause ℕ) (σ : ℕ → Bool) :
+    Counter.cntA ((List.ofFn Φ).map (fun cl => !(litVal σ cl.1 == litVal σ cl.2.1 &&
+      litVal σ cl.2.1 == litVal σ cl.2.2))) = naeVal Φ σ := by
+  unfold Counter.cntA naeVal
+  rw [List.map_map, List.map_ofFn, List.sum_ofFn]
+  apply Finset.sum_congr rfl
+  intro i _
+  simp only [Function.comp_apply, naeClause]
+  exact verdict_toNat _ _ _
+
+theorem rat_threshold (c : ℚ) (m n : ℕ) :
+    c * (m : ℚ) ≤ (n : ℚ) ↔ c.num.toNat * m ≤ c.den * n := by
+  have hden : (0 : ℚ) < c.den := by exact_mod_cast c.den_pos
+  have hnum : (c.num : ℚ) = c * c.den := (Rat.mul_den_eq_num c).symm
+  rcases le_or_lt 0 c.num with h | h
+  · have hP : ((c.num.toNat : ℕ) : ℚ) = c * c.den := by
+      rw [← hnum]
+      exact_mod_cast Int.toNat_of_nonneg h
+    rw [← Nat.cast_le (α := ℚ)]
+    push_cast
+    rw [hP]
+    constructor
+    · intro hh
+      have := mul_le_mul_of_nonneg_left hh hden.le
+      linarith
+    · intro hh
+      by_contra hlt
+      push_neg at hlt
+      have := mul_lt_mul_of_pos_left hlt hden
+      linarith
+  · have hP : c.num.toNat = 0 := Int.toNat_eq_zero.mpr h.le
+    have hc : c < 0 := by
+      by_contra hc
+      push_neg at hc
+      have : (0 : ℚ) ≤ c * c.den := mul_nonneg hc hden.le
+      have : (c.num : ℚ) < 0 := by exact_mod_cast h
+      linarith
+    rw [hP]
+    simp only [Nat.zero_mul, Nat.zero_le, iff_true]
+    have : c * (m : ℚ) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hc.le (Nat.cast_nonneg m)
+    linarith [(Nat.cast_nonneg n : (0 : ℚ) ≤ n)]
+
+/-- `NaeThresholdTest` from a polynomial-time literal-value map. -/
+theorem naeThreshold_assembly {g : List Bool → List Bool} (hg : PolyTimeComputable g)
+    (hspec : LitValueSpec g)
+    (preimage : ∀ (D : Set (List Bool)) (f : List Bool → List Bool),
+      InP D → PolyTimeComputable f → InP (f ⁻¹' D)) :
+    PNPMission.ImageTest.NaeThresholdTest := by
+  intro c
+  obtain ⟨mg⟩ := hg
+  obtain ⟨mn⟩ := NaeFst.computable
+  have hF : PolyTimeComputable (NaeFst.nfrun ∘ g) :=
+    Turing.TM2ComputableInPolyTime.comp_of_polytime mg mn
+  refine ⟨(NaeFst.nfrun ∘ g) ⁻¹' {w : List Bool | c.num.toNat * w.length ≤ c.den * Counter.cntA w},
+    preimage _ _ (Counter.cnt_inP c.num.toNat c.den) hF, ?_⟩
+  intro m Φ bits
+  rw [Set.mem_preimage, Function.comp_apply, hspec, NaeFst.nfrun_spec, Set.mem_setOf_eq,
+    cntA_verdicts, List.length_map, List.length_ofFn, rat_threshold]
+
+end PNPMission.Threshold
+
 /-- The gap reduction and its bit-string test decide each Cook–Levin output. -/
 theorem PNPMission.gapHardness_assembly
     (score : ∀ y : ℚ, 0 < y → y ≤ 1 →
