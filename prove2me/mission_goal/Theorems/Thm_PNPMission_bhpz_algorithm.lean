@@ -1,5 +1,13 @@
 /-
-Local signature of the mission child theorem `PNPMission.bhpz_algorithm`.
+Mission child theorem `PNPMission.bhpz_algorithm`, proved in `Theorems/Lemmas/BHPZAssembly.lean`
+from three parts:
+
+* `PNPMission.compact_reindex_machine` (to be proved in Lean): renaming the variables to
+  `0, 1, …` in order of first occurrence;
+* `PNPMission.bhpz_sdp_solver` (cited, Grötschel–Lovász–Schrijver): the basic semidefinite
+  relaxation solved to within a factor `1 - 1/10000`;
+* `PNPMission.bhpz_rounding` (cited, Brakensiek–Huang–Potechin–Zwick): a deterministic rounding
+  with ratio `0.9086` against the relaxed value.
 
 Brakensiek, Huang, Potechin and Zwick give a polynomial-time algorithm for MAX NAE-3SAT with
 approximation ratio about `0.9089`. Taking `ρ = 0.908` leaves room for solving the semidefinite
@@ -15,6 +23,10 @@ import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Complexity
 import Definitions.Def_PNPMission_Instances
 import Definitions.Def_PNPMission_Hypotheses
+import Theorems.Lemmas.BHPZAssembly
+import Theorems.Lemmas.Thm_PNPMission_compact_reindex_machine
+import Theorems.Lemmas.Thm_PNPMission_bhpz_sdp_solver
+import Theorems.Lemmas.Thm_PNPMission_bhpz_rounding
 open PNP.Gadget PNP.Semantics
 open PNPMission
 
@@ -23,4 +35,7 @@ theorem PNPMission.bhpz_algorithm :
       ∀ (m : ℕ) (Φ : Fin m → Clause ℕ), (∀ i, Distinct (Φ i)) →
         ∃ σ : ℕ → Bool,
           A (instanceBits (List.ofFn Φ)) = List.ofFn (fun i => decide (naeClause σ (Φ i) = 1)) ∧
-          ∀ o : ℕ, NaeOpt Φ o → ρ * (o : ℚ) ≤ (naeVal Φ σ : ℚ) := by sorry
+          ∀ o : ℕ, NaeOpt Φ o → ρ * (o : ℚ) ≤ (naeVal Φ σ : ℚ) :=
+  PNPMission.BHPZLink.bhpz_of_parts PNPMission.compact_reindex_machine
+    (PNPMission.BHPZLink.compact_core_of_parts PNPMission.bhpz_sdp_solver
+      PNPMission.bhpz_rounding)

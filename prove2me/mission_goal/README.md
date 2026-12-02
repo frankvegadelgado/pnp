@@ -15,7 +15,8 @@ Extract the archive at the project root. All additions are under `prove2me/missi
 | Path within this directory | Purpose |
 | --- | --- |
 | `Solutions/Sol_PNPMission_p_eq_np_of_gap_hardness.lean` | File to submit for the existing goal **as a reduction** to `bhpz_algorithm` and `sat_np_complete`. |
-| `Theorems/` | Local copies of the imported theorem signatures (`bhpz_algorithm`, `sat_np_complete` and the TM2 composition theorem). These follow the platform convention of using placeholder bodies. The composition theorem is already marked Proved on Prove2Me. |
+| `Theorems/` | The two mission children `bhpz_algorithm` and `sat_np_complete`, proved from the parts in `Theorems/Lemmas/`, and the local signature of the TM2 composition theorem, already marked Proved on Prove2Me. |
+| `Theorems/Lemmas/` | The parts of the two children: proved assembly and machines, and the open parts listed below. |
 | `Definitions/` | Copies of the four published definitions modules in the goal's preamble, for local checking. |
 | `lakefile.lean`, `lake-manifest.json`, `lean-toolchain`, `CheckGoal.lean` | Reproduce the type check and inspect the proof dependencies. |
 
@@ -36,10 +37,24 @@ The file proves `solution : GapHardness → PEqNP` from `bhpz_algorithm` and `sa
 
 The composition of polynomial-time machines uses the published TM2 composition theorem. [Composition theorem](https://prove2.me/theorems/5b3ff7b0-a6cd-4c33-b40a-6fd6334ba249)
 
-## Remaining proofs
+## The two mission children
 
-1. `PNPMission.bhpz_algorithm`: a deterministic polynomial-time algorithm with ratio at least 0.908 on distinct-variable MAX NAE-3SAT, as a two-stack machine that writes, for the assignment it finds, one verdict per clause. The output has m bits whatever the size of the variable names.
-2. `PNPMission.sat_np_complete`: Cook–Levin for the mission's verifier model.
+Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`.
+
+`PNPMission.bhpz_algorithm` (`BHPZAssembly.lean`): a reindexing machine renames the variables to `0, 1, …` in order of first occurrence. On the compact instance, a solver for the basic semidefinite relaxation followed by a rounding gives a dense assignment of value at least 0.9086 · 0.9999 · OPT ≥ 0.908 · OPT. The Lookup machine and the NaeFst transducer (`LinkMachines.lean`) turn it into one verdict per clause of the original instance. The SDP definitions (compact instances, feasible rational matrices with the four local-distribution inequalities per clause, relaxed value, matrix encoding) are in `BHPZDefs.lean`. The open parts are:
+
+| Theorem | File | Status |
+| --- | --- | --- |
+| `PNPMission.bhpz_sdp_solver` | `Thm_PNPMission_bhpz_sdp_solver.lean` | cited: ellipsoid method (Grötschel, Lovász, Schrijver), ratio 1 − 1/10000 |
+| `PNPMission.bhpz_rounding` | `Thm_PNPMission_bhpz_rounding.lean` | cited: Brakensiek, Huang, Potechin, Zwick rounding (≈ 0.9089), derandomized to 0.9086 |
+| `PNPMission.compact_reindex_machine` | `Thm_PNPMission_compact_reindex_machine.lean` | to be proved in Lean |
+
+`PNPMission.sat_np_complete` is the conjunction of:
+
+| Theorem | File | Status |
+| --- | --- | --- |
+| `PNPMission.sat_in_np` | `Thm_PNPMission_sat_in_np.lean` | to be proved in Lean |
+| `PNPMission.cook_levin_hardness` | `Thm_PNPMission_cook_levin_hardness.lean` | cited: Cook 1971, Levin 1973 |
 
 ## Local verification
 

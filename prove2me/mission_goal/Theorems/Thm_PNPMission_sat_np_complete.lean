@@ -1,9 +1,13 @@
--- Local signature of the mission child theorem `PNPMission.sat_np_complete`.
+-- Mission child theorem `PNPMission.sat_np_complete`, proved from `PNPMission.sat_in_np`
+-- (Theorems/Lemmas/Thm_PNPMission_sat_in_np.lean) and the Cook–Levin theorem
+-- `PNPMission.cook_levin_hardness` (Theorems/Lemmas/Thm_PNPMission_cook_levin_hardness.lean).
 import Mathlib
 import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Complexity
 import Definitions.Def_PNPMission_Instances
 import Definitions.Def_PNPMission_Hypotheses
+import Theorems.Lemmas.Thm_PNPMission_sat_in_np
+import Theorems.Lemmas.Thm_PNPMission_cook_levin_hardness
 open PNP.Gadget PNP.Semantics
 open PNPMission
 
@@ -58,4 +62,5 @@ end PNPMission.CookLevin
 theorem PNPMission.sat_np_complete :
     InNP SatLang ∧
       ∀ L : Set (List Bool), InNP L →
-        ∃ f : List Bool → List Bool, PolyTimeComputable f ∧ ∀ x : List Bool, x ∈ L ↔ f x ∈ SatLang := by sorry
+        ∃ f : List Bool → List Bool, PolyTimeComputable f ∧ ∀ x : List Bool, x ∈ L ↔ f x ∈ SatLang :=
+  ⟨PNPMission.sat_in_np, PNPMission.cook_levin_hardness⟩
