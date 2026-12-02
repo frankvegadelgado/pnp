@@ -2533,7 +2533,7 @@ def proc (L : List Bool) : List Bool → List Bool
 termination_by X => X.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | exact num_rest_le _ _ | exact Nat.lt_succ_of_le (num_rest_le _ _)
+  all_goals first | omega | exact num_rest_le _ _
 
 /-- The number of steps of the main loop. -/
 def procSteps (L : List Bool) : List Bool → ℕ
@@ -2544,7 +2544,7 @@ def procSteps (L : List Bool) : List Bool → ℕ
 termination_by X => X.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | exact num_rest_le _ _ | exact Nat.lt_succ_of_le (num_rest_le _ _)
+  all_goals first | omega | exact num_rest_le _ _
 
 theorem proc_nil (L : List Bool) : proc L [] = [] := by rw [proc]
 theorem proc_false (L X : List Bool) : proc L (false :: X) = proc L X := by rw [proc]
@@ -3096,12 +3096,12 @@ theorem computable : PolyTimeComputable g := by
   simp only [List.append_nil] at h2
   have e3 := proc_run (split inp []).2 (split inp []).1.reverse.length
     (split inp []).1.reverse [] (none, e1.choose.2) le_rfl
+  simp only [List.append_nil] at e3
   have h3 := e3.choose_spec
-  simp only [List.append_nil] at h3
   have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 e3.choose
   have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, e3.choose.2)
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-  have h6 := iter_step (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, e3.choose.2).2)) rfl
+  have h6 := iter_step (n := 0) (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, e3.choose.2).2)) rfl
   have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
   have hi : initList machine inp = cfg (some .P0) (none, false, false) inp [] [] [] [] [] [] [] := by
     apply cfg_eq; funext k; cases k <;> rfl
