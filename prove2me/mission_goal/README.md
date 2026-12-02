@@ -41,7 +41,7 @@ The composition of polynomial-time machines uses the published TM2 composition t
 
 Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`.
 
-`PNPMission.bhpz_algorithm` (`BHPZAssembly.lean`): a reindexing machine renames the variables to `0, 1, …` in order of first occurrence. On the compact instance, a solver for the basic semidefinite relaxation followed by a rounding gives a dense assignment of value at least 0.9086 · 0.9999 · OPT ≥ 0.908 · OPT. The Lookup machine and the NaeFst transducer (`LinkMachines.lean`) turn it into one verdict per clause of the original instance. The SDP definitions (compact instances, feasible rational matrices with the four local-distribution inequalities per clause, relaxed value, matrix encoding) are in `BHPZDefs.lean`. The open parts are:
+`PNPMission.bhpz_algorithm` (`BHPZAssembly.lean`): a reindexing machine renames every variable to the position of its first occurrence in the list of the 3m variables of the clauses (`Compaction.lean`, which also proves that the renamed instance has its variables below 3m, keeps distinct variables and has the same optimum). On the compact instance, a solver for the basic semidefinite relaxation followed by a rounding gives a dense assignment of value at least 0.9086 · 0.9999 · OPT ≥ 0.908 · OPT. The Lookup machine and the NaeFst transducer (`LinkMachines.lean`) turn it into one verdict per clause of the original instance. The SDP definitions (compact instances, feasible rational matrices with the four local-distribution inequalities per clause, relaxed value, matrix encoding) are in `BHPZDefs.lean`. The open parts are:
 
 | Theorem | File | Status |
 | --- | --- | --- |

@@ -2,8 +2,9 @@
 Mission child theorem `PNPMission.bhpz_algorithm`, proved in `Theorems/Lemmas/BHPZAssembly.lean`
 from three parts:
 
-* `PNPMission.compact_reindex_machine` (to be proved in Lean): renaming the variables to
-  `0, 1, …` in order of first occurrence;
+* `PNPMission.compact_reindex_machine` (to be proved in Lean): renaming every variable to the
+  position of its first occurrence in the list of the variables of the clauses
+  (`Theorems/Lemmas/Compaction.lean`);
 * `PNPMission.bhpz_sdp_solver` (cited, Grötschel–Lovász–Schrijver): the basic semidefinite
   relaxation solved to within a factor `1 - 1/10000`;
 * `PNPMission.bhpz_rounding` (cited, Brakensiek–Huang–Potechin–Zwick): a deterministic rounding

@@ -4,7 +4,6 @@ Proof of `PNPMission.bhpz_algorithm` from its parts.
 * `compact_core_of_parts`: the semidefinite solver `S` and the rounding `R` give a machine
   `K = R ∘ (x ↦ pairBits x (S x))` with ratio `0.908` on compact instances:
   `val ≥ 0.9086·sdpVal ≥ 0.9086·0.9999·OPT ≥ 0.908·OPT`.
-* `compactInstance_compact`: the canonical reindexing `BHPZ.compactInstance` is compact.
 * `bhpz_of_parts`: the reindexing machine `C`, the machine `K`, the literal-value machine and the
   verdict transducer give the machine of `bhpz_algorithm`; its assignment is the one of `K` read
   through the reindexing.
@@ -13,38 +12,14 @@ import Mathlib
 import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Complexity
 import Definitions.Def_PNPMission_Instances
-import Definitions.Def_PNPMission_BHPZ
 import Theorems.Thm_Turing_TM2ComputableInPolyTime_comp_of_polytime
 import Theorems.Lemmas.BHPZDefs
+import Theorems.Lemmas.Compaction
 import Theorems.Lemmas.LinkMachines
 open PNP.Gadget PNP.Semantics
 open PNPMission
 
 namespace PNPMission.BHPZLink
-
-theorem length_flatMap_three {α : Type*} (l : List α) (f : α → List ℕ)
-    (h : ∀ a, (f a).length = 3) : (l.flatMap f).length = 3 * l.length := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    rw [List.flatMap_cons, List.length_append, h, ih, List.length_cons]
-    ring
-
-theorem instanceVars_length {m : ℕ} (Φ : Fin m → Clause ℕ) :
-    (BHPZ.instanceVars Φ).length = 3 * m := by
-  unfold BHPZ.instanceVars
-  rw [length_flatMap_three (List.finRange m) (fun i => BHPZ.clauseVars (Φ i)) (fun _ => rfl),
-    List.length_finRange]
-
-theorem compactArity_le {m : ℕ} (Φ : Fin m → Clause ℕ) : BHPZ.compactArity Φ ≤ 3 * m := by
-  unfold BHPZ.compactArity BHPZ.compactVars
-  exact (List.dedup_sublist _).length_le.trans (le_of_eq (instanceVars_length Φ))
-
-theorem compactInstance_compact {m : ℕ} (Φ : Fin m → Clause ℕ) :
-    CompactInst (BHPZ.compactInstance Φ) := fun i =>
-  ⟨(BHPZ.compactInstance_left_lt_arity Φ i).trans_le (compactArity_le Φ),
-    (BHPZ.compactInstance_middle_lt_arity Φ i).trans_le (compactArity_le Φ),
-    (BHPZ.compactInstance_right_lt_arity Φ i).trans_le (compactArity_le Φ)⟩
 
 /-- The solver and the rounding give ratio `0.908` on compact instances. -/
 theorem compact_core_of_parts
@@ -93,7 +68,7 @@ private theorem verdict_eq : ∀ a b c : Bool,
 theorem bhpz_of_parts
     (hC : ∃ C : List Bool → List Bool, PolyTimeComputable C ∧
       ∀ (m : ℕ) (Φ : Fin m → Clause ℕ),
-        C (instanceBits (List.ofFn Φ)) = instanceBits (List.ofFn (BHPZ.compactInstance Φ)))
+        C (instanceBits (List.ofFn Φ)) = instanceBits (List.ofFn (compactInstance Φ)))
     (hK : ∃ K : List Bool → List Bool, PolyTimeComputable K ∧
       ∀ (m : ℕ) (Ψ : Fin m → Clause ℕ), (∀ i, Distinct (Ψ i)) → CompactInst Ψ →
         ∀ o : ℕ, NaeOpt Ψ o →
@@ -115,8 +90,8 @@ theorem bhpz_of_parts
   refine ⟨908 / 1000, Link.NaeFst.nfrun ∘ (Link.Lookup.g ∘ ((fun z => pairBits z (K z)) ∘ C)),
     le_refl _, ⟨m3⟩, ?_⟩
   intro m Φ hd
-  let bits : List Bool := K (instanceBits (List.ofFn (BHPZ.compactInstance Φ)))
-  let σ' : ℕ → Bool := fun v => bitsToAssignment bits (BHPZ.compactName Φ v)
+  let bits : List Bool := K (instanceBits (List.ofFn (compactInstance Φ)))
+  let σ' : ℕ → Bool := fun v => bitsToAssignment bits (compactName Φ v)
   refine ⟨σ', ?_, ?_⟩
   · show Link.NaeFst.nfrun (Link.Lookup.g (pairBits (C (instanceBits (List.ofFn Φ)))
       (K (C (instanceBits (List.ofFn Φ)))))) = _
@@ -124,11 +99,11 @@ theorem bhpz_of_parts
     refine congrArg List.ofFn (funext fun i => ?_)
     exact verdict_eq (litVal σ' (Φ i).1) (litVal σ' (Φ i).2.1) (litVal σ' (Φ i).2.2)
   · intro o ho
-    have hco := BHPZ.naeOpt_original_to_compact Φ o ho
-    have hk := hKspec m (BHPZ.compactInstance Φ) (BHPZ.compactInstance_distinct Φ hd)
+    have hco := naeOpt_compactInstance Φ o ho
+    have hk := hKspec m (compactInstance Φ) (compactInstance_distinct Φ hd)
       (compactInstance_compact Φ) o hco
-    have e : naeVal Φ σ' = naeVal (BHPZ.compactInstance Φ) (bitsToAssignment bits) :=
-      BHPZ.naeVal_liftAssignment Φ _
+    have e : naeVal Φ σ' = naeVal (compactInstance Φ) (bitsToAssignment bits) :=
+      (naeVal_compactInstance Φ _).symm
     rw [e]
     exact hk
 
