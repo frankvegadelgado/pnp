@@ -332,6 +332,8 @@ theorem iter_step {α : Type*} {f : α → α} {x y z : α} {n : ℕ} (h₁ : f 
     f^[n + 1] x = z := by
   rw [Function.iterate_succ_apply, h₁, h₂]
 
+theorem one_step {x y : Option CfgL} (h : advance x = y) : advance^[1] x = y := h
+
 /-! #### Single steps -/
 
 section Steps
@@ -592,11 +594,11 @@ theorem run_all (z : List Bool) :
     have h5 := F2_run [] [] [] (mproc (split z []).1.reverse (split z []).2 false true).1.reverse
       [] (none, s3, splitQ z St.A, c3, (mproc (split z []).1.reverse (split z []).2 false true).2)
     simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-    have h6 := iter_step (Fz_step [] [] [] [] (mproc (split z []).1.reverse (split z []).2
+    have h6 := one_step (Fz_step [] [] [] [] (mproc (split z []).1.reverse (split z []).2
       false true).1 (none, s3, splitQ z St.A, c3,
-        (mproc (split z []).1.reverse (split z []).2 false true).2)) rfl
+        (mproc (split z []).1.reverse (split z []).2 false true).2))
     have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3)
-      (iter_step hE rfl)) h4) h5) h6
+      (one_step hE)) h4) h5) h6
     rw [hst]
     refine ⟨_, le_trans ?_ (bound_sq z.length), hall⟩
     omega
@@ -610,12 +612,12 @@ theorem run_all (z : List Bool) :
       (mproc (split z []).1.reverse (split z []).2 false true).1.reverse
       (none, s3, splitQ z St.A, c3, (mproc (split z []).1.reverse (split z []).2 false true).2)
     simp only [List.length_reverse] at h5
-    have h6 := iter_step (B_step [] [] [] [] [] (none, s3, splitQ z St.A, c3,
-      (mproc (split z []).1.reverse (split z []).2 false true).2)) rfl
-    have h7 := iter_step (Fz_step [] [] [] [] [false, false, false, true] (none, s3,
-      splitQ z St.A, c3, (mproc (split z []).1.reverse (split z []).2 false true).2)) rfl
+    have h6 := one_step (B_step [] [] [] [] [] (none, s3, splitQ z St.A, c3,
+      (mproc (split z []).1.reverse (split z []).2 false true).2))
+    have h7 := one_step (Fz_step [] [] [] [] [false, false, false, true] (none, s3,
+      splitQ z St.A, c3, (mproc (split z []).1.reverse (split z []).2 false true).2))
     have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans (iter_trans
-      (iter_trans h1 h2) h3) (iter_step hE rfl)) h4) h5) h6) h7
+      (iter_trans h1 h2) h3) (one_step hE)) h4) h5) h6) h7
     rw [hst]
     refine ⟨_, le_trans ?_ (bound_sq z.length), hall⟩
     omega

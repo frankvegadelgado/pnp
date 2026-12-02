@@ -121,7 +121,7 @@ theorem semF_sigma (σ : ℕ → Bool) : ∀ (φ : List (List (ℕ × Bool))) (L
         cl.map (fun l => σ l.1) ++ ((φ.flatten).map (fun l => σ l.1) ++ L) := by
       simp only [List.flatten_cons, List.map_append, List.append_assoc]
     rw [e]
-    simp only [semF, semC_sigma, semF_sigma φ, List.flatten_cons, List.map_append, List.all_cons,
+    simp only [semF, semC_sigma, semF_sigma σ φ, List.flatten_cons, List.map_append, List.all_cons,
       Bool.false_or, Bool.and_assoc]
 
 theorem consistent_map (σ : ℕ → Bool) (φ : List (List (ℕ × Bool))) :
