@@ -48,6 +48,17 @@ Håstad's *Some Optimal Inapproximability Results* (JACM, 2001, Theorem 6.14 / S
 
 Polynomial running time, NP-hardness and the class equality `P = NP` (the final step of `Theorem thm:main`); the algorithm of Brakensiek–Huang–Potechin–Zwick and its polynomial running time (`Theorem thm:alg`); Håstad's worst-case $3/4$ hardness theorem; and the identification of Håstad's syntactic preconditions with the distinct-variable and free-polarity properties proved in Lean (`Proposition prop:hastad_coverage`).
 
+## Prove2.me mission
+
+The statements of the paper form the Prove2.me mission [P vs NP from MAX-XOROR gap hardness](https://prove2.me/missions/P_vs_NP_from_MAX-XOROR_gap_hardness), whose goal is `PNPMission.p_eq_np_of_gap_hardness`: the MAX-XOROR Gap-Hardness Hypothesis on `F` implies `P = NP`. The Lean proof of the goal (directory `prove2me/mission_goal`) depends only on two well-known published theorems that are not formalized in Lean yet:
+
+- `PNPMission.sat_np_complete`: the Cook–Levin theorem (Cook 1971; Levin 1973), satisfiability of CNF formulas is NP-complete.
+- `PNPMission.bhpz_algorithm`: the polynomial-time approximation algorithm of Brakensiek, Huang, Potechin and Zwick for MAX NAE-3SAT, of ratio `ρ ≈ 0.9089 ≥ 0.908`.
+
+Everything else in the proof of the goal, including the Turing machines for every polynomial-time step, is proved in Lean.
+
+Mission link: https://prove2.me/missions/P_vs_NP_from_MAX-XOROR_gap_hardness
+
 ## Toolchain
 
 Lean `v4.35.0-rc2` with Mathlib tag `v4.35.0-rc2`.
