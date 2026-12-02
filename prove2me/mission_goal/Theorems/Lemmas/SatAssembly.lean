@@ -299,7 +299,7 @@ theorem sat_in_np_of_parts
       intro cl hcl
       obtain ⟨l, hl, b, hmem, hv⟩ := semF_sound φ w true hb.2 cl hcl
       refine ⟨l, hl, ?_⟩
-      show sigOf (semF φ w true).1 l.1 ^^ l.2 = true
+      show (sigOf (semF φ w true).1 l.1 ^^ l.2) = true
       have hs := sigOf_spec _ hcons (l.1, b) hmem
       simp only at hs
       rw [hs]
