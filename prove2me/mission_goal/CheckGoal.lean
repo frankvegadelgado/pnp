@@ -16,11 +16,11 @@ example : PNPMission.GapHardness → PNPMission.PEqNP := solution
 #print axioms PNPMission.Threshold.cntA_naeVerdicts
 #print axioms PNPMission.Threshold.verdictThreshold
 #print axioms PNPMission.ImageTest.encoded_image_threshold_of_bhpz
-#print axioms PNPMission.BHPZLink.compact_core_of_parts
+#print axioms PNPMission.BHPZLink.core_of_parts
 #print axioms PNPMission.BHPZLink.bhpz_of_parts
 #print axioms PNPMission.Link.Pairing.pairing_closed
-#print axioms PNPMission.Link.Lookup.computable
-#print axioms PNPMission.Link.Lookup.spec
+#print axioms PNPMission.Link.OccValue.computable
+#print axioms PNPMission.Link.OccValue.spec
 #print axioms PNPMission.Link.NaeFst.computable
 -- The two mission children are proved from the open parts below.
 #print axioms PNPMission.bhpz_algorithm

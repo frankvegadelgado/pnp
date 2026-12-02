@@ -41,13 +41,12 @@ The composition of polynomial-time machines uses the published TM2 composition t
 
 Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`.
 
-`PNPMission.bhpz_algorithm` (`BHPZAssembly.lean`): a reindexing machine renames every variable to the position of its first occurrence in the list of the 3m variables of the clauses (`Compaction.lean`, which also proves that the renamed instance has its variables below 3m, keeps distinct variables and has the same optimum). On the compact instance, a solver for the basic semidefinite relaxation followed by a rounding gives a dense assignment of value at least 0.9086 · 0.9999 · OPT ≥ 0.908 · OPT. The Lookup machine and the NaeFst transducer (`LinkMachines.lean`) turn it into one verdict per clause of the original instance. The SDP definitions (compact instances, feasible rational matrices with the four local-distribution inequalities per clause, relaxed value, matrix encoding) are in `BHPZDefs.lean`. The open parts are:
+`PNPMission.bhpz_algorithm` (`BHPZAssembly.lean`): the literal occurrences of an instance are numbered in clause order. A solver for the basic semidefinite relaxation with one vector per occurrence (occurrences of the same variable have correlation 1) followed by a rounding writes the value of an assignment σ at every occurrence, with val(σ) ≥ 0.9086 · 0.9999 · OPT ≥ 0.908 · OPT. The occurrence-value machine (`OccValue.lean`, proved in Lean with its running time) turns these values into the values of the literals, and the NaeFst transducer (`LinkMachines.lean`) into one verdict per clause. The SDP definitions (occurrences, feasible rational matrices with the four local-distribution inequalities per clause, relaxed value, matrix encoding) are in `BHPZDefs.lean`. The open parts are:
 
 | Theorem | File | Status |
 | --- | --- | --- |
 | `PNPMission.bhpz_sdp_solver` | `Thm_PNPMission_bhpz_sdp_solver.lean` | cited: ellipsoid method (Grötschel, Lovász, Schrijver), ratio 1 − 1/10000 |
 | `PNPMission.bhpz_rounding` | `Thm_PNPMission_bhpz_rounding.lean` | cited: Brakensiek, Huang, Potechin, Zwick rounding (≈ 0.9089), derandomized to 0.9086 |
-| `PNPMission.compact_reindex_machine` | `Thm_PNPMission_compact_reindex_machine.lean` | to be proved in Lean |
 
 `PNPMission.sat_np_complete` is the conjunction of:
 
