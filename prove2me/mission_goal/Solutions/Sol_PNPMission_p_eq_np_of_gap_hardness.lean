@@ -3101,35 +3101,41 @@ theorem computable : PolyTimeComputable g := by
   have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 e3.choose
   have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, e3.choose.2)
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-  have h6 := iter_step (n := 0) (Fz_step [] [] [] [] [] [] [] (g inp) (none, e3.choose.2)) rfl
+  have h6 : advance^[0 + 1] (some (cfg (some .Fz) (none, e3.choose.2) [] [] [] [] [] [] [] (g inp))) =
+      some (cfg none (none, false, false) [] [] [] [] [] [] [] (g inp)) :=
+    iter_step (Fz_step [] [] [] [] [] [] [] (g inp) (none, e3.choose.2)) rfl
   have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
   have hi : initList machine inp = cfg (some .P0) (none, false, false) inp [] [] [] [] [] [] [] := by
     apply cfg_eq; funext k; cases k <;> rfl
   have ho : haltList machine (g inp) = cfg none (none, false, false) [] [] [] [] [] [] [] (g inp) := by
     apply cfg_eq; funext k; cases k <;> rfl
-  refine ⟨⟨_, ?_⟩, ?_⟩
-  · change advance^[_] (some (initList machine (inp.map id))) =
-      some (haltList machine ((g inp).map id))
-    rw [List.map_id, List.map_id, hi, ho]
-    exact hall
-  · have hs := splitSteps_le inp
+  have hb : 0 + 1 + ((g inp).length + 1 + ((split inp []).2.length + 1 +
+      (procSteps (split inp []).2 (split inp []).1.reverse +
+        ((split inp []).1.length + 1 + splitSteps inp)))) ≤
+      5 * inp.length ^ 2 + 20 * inp.length + 15 := by
+    have hs := splitSteps_le inp
     have hl := split_len inp []
     simp only [List.length_nil, Nat.add_zero] at hl
     obtain ⟨hl1, hl2⟩ := hl
     have hp := procSteps_bound (split inp []).2 (split inp []).1.reverse.length
       (split inp []).1.reverse le_rfl
+    rw [List.length_reverse] at hp
     have hg := proc_len (split inp []).2 (split inp []).1.reverse.length
       (split inp []).1.reverse le_rfl
-    simp only [List.length_reverse] at hp hg
+    rw [List.length_reverse] at hg
     have hm := Nat.mul_le_mul (by omega : 5 * (split inp []).2.length + 10 ≤ 5 * inp.length + 10)
       (by omega : (split inp []).1.length + 1 ≤ inp.length + 1)
-    show _ ≤ (5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15 : Polynomial ℕ).eval
-      (bitStringEncoding inp).length
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-      Polynomial.eval_ofNat, bitStringEncoding, id_eq, List.length_reverse]
     unfold g
-    simp only [List.length_reverse]
     nlinarith
+  refine ⟨⟨0 + 1 + ((g inp).length + 1 + ((split inp []).2.length + 1 +
+      (procSteps (split inp []).2 (split inp []).1.reverse +
+        ((split inp []).1.length + 1 + splitSteps inp)))), ?_⟩, ?_⟩
+  · change advance^[_] (some (initList machine (inp.map id))) =
+      some (haltList machine ((g inp).map id))
+    rw [List.map_id, List.map_id, hi, ho]
+    exact hall
+  · refine le_trans hb (le_of_eq ?_)
+    simp [bitStringEncoding]
 
 end PNPMission.Lookup
 
