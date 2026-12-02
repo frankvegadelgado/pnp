@@ -3101,7 +3101,7 @@ theorem computable : PolyTimeComputable g := by
   have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 e3.choose
   have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, e3.choose.2)
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-  have h6 := iter_step (n := 0) (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, e3.choose.2).2)) rfl
+  have h6 := iter_step (n := 0) (Fz_step [] [] [] [] [] [] [] (g inp) (none, e3.choose.2)) rfl
   have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
   have hi : initList machine inp = cfg (some .P0) (none, false, false) inp [] [] [] [] [] [] [] := by
     apply cfg_eq; funext k; cases k <;> rfl
