@@ -2060,11 +2060,11 @@ abbrev CfgC : Type := TM2.Cfg ΓC Lbl Var
 abbrev advance (P Q : ℕ) : Option CfgC → Option CfgC := fun s => s.bind (machine P Q).step
 
 /-- Stacks from the input and the two token counts. -/
-def stk (xs : List Bool) (na nb : ℕ) : ∀ k, List (ΓC k) :=
+noncomputable def stk (xs : List Bool) (na nb : ℕ) : ∀ k, List (ΓC k) :=
   fun k => @CK.rec (fun k => List (ΓC k)) xs (List.replicate na ()) (List.replicate nb ()) k
 
 /-- A configuration. -/
-def cfg (l : Option Lbl) (v : Var) (xs : List Bool) (na nb : ℕ) : CfgC := ⟨l, v, stk xs na nb⟩
+noncomputable def cfg (l : Option Lbl) (v : Var) (xs : List Bool) (na nb : ℕ) : CfgC := ⟨l, v, stk xs na nb⟩
 
 theorem cfg_eq {l : Option Lbl} {v : Var} {t : ∀ k, List (ΓC k)} {xs : List Bool} {na nb : ℕ}
     (h : t = stk xs na nb) : (⟨l, v, t⟩ : CfgC) = cfg l v xs na nb := by
@@ -2308,10 +2308,11 @@ theorem cnt_inP (P Q : ℕ) : InP {w : List Bool | P * w.length ≤ Q * cntA w} 
   · change (advance P Q)^[_] (some (initList (machine P Q) (w.map id))) =
       some (haltList (machine P Q) ([decide (P * w.length ≤ Q * cntA w)].map id))
     rw [List.map_id, List.map_id, hi, ho, Function.iterate_add_apply, hs, hc]
+    rfl
   · have hc' : cntA w ≤ w.length := cntA_le w
     have h1 : Q * cntA w ≤ Q * w.length := Nat.mul_le_mul_left Q hc'
     have hmax : max (Q * cntA w) (P * w.length) ≤ Q * w.length + P * w.length :=
-      max_le (by linarith) (by linarith)
+      max_le (le_trans h1 (Nat.le_add_right _ _)) (Nat.le_add_left _ _)
     show (max (Q * cntA w) (P * w.length) + 1) + (2 * w.length + 1) ≤
       (((P + Q + 2 : ℕ) : Polynomial ℕ) * Polynomial.X + 2).eval (bitStringEncoding w).length
     simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_natCast,
@@ -2356,7 +2357,7 @@ theorem rat_threshold (c : ℚ) (m n : ℕ) :
     c * (m : ℚ) ≤ (n : ℚ) ↔ c.num.toNat * m ≤ c.den * n := by
   have hden : (0 : ℚ) < c.den := by exact_mod_cast c.den_pos
   have hnum : (c.num : ℚ) = c * c.den := (Rat.mul_den_eq_num c).symm
-  rcases le_or_lt 0 c.num with h | h
+  rcases le_or_gt 0 c.num with h | h
   · have hP : ((c.num.toNat : ℕ) : ℚ) = c * c.den := by
       rw [← hnum]
       exact_mod_cast Int.toNat_of_nonneg h
