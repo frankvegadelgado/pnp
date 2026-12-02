@@ -116,7 +116,7 @@ theorem compactArity_pos_of_nonempty {m : ℕ} (Φ : Fin m → Clause ℕ) {v : 
     (hv : v ∈ compactVars Φ) : 0 < compactArity Φ := by
   exact Nat.pos_of_ne_zero (by
     intro h
-    have : compactVars Φ = [] := List.length_eq_zero.mp h
+    have : compactVars Φ = [] := List.length_eq_zero_iff.mp (by unfold compactArity at h; exact h)
     simpa [this] using hv)
 
 /-- The canonical compactly reindexed instance. -/
@@ -203,7 +203,7 @@ theorem compressAssignment_compactName {m : ℕ} (Φ : Fin m → Clause ℕ) (σ
     compressAssignment Φ σ (compactName Φ v) = σ v := by
   unfold compressAssignment
   rw [dif_pos (compactName_lt_arity Φ hv)]
-  exact congrArg σ (List.getElem_idxOf hv)
+  exact congrArg σ (List.getElem_idxOf (List.idxOf_lt_length_of_mem hv))
 
 theorem naeClause_compressAssignment {m : ℕ} (Φ : Fin m → Clause ℕ) (σ : ℕ → Bool)
     (i : Fin m) :

@@ -50,7 +50,9 @@ theorem eval_restrict_of_mem (σ : ℕ → Bool) :
     | inr h =>
       by_cases e : v = w
       · subst e; simp [restrict]
-      · simp [restrict, eval, e, ih h]
+      · show eval ((w, σ w) :: restrict σ ws) v = σ v
+        rw [eval_cons_ne e]
+        exact ih h
 
 end CompactAssignment
 
