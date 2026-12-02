@@ -167,7 +167,10 @@ reduction to `SatLang`, this gives a reduction whose output encodes a CNF formul
 /-- States of the automaton for the image of `formulaBits`. -/
 inductive St
   | A | B | N0 | D | Nb | SG | Dead
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype St :=
+  Fintype.ofList [St.A, St.B, St.N0, St.D, St.Nb, St.SG, St.Dead] (fun x => by cases x <;> simp)
 
 /-- Transition function: `A` is between clauses, `B` is inside a clause after a literal, `N0`
 and `Nb` read a variable number (after a digit `1`, resp. `0`), `D` expects a digit, `SG` expects
@@ -572,7 +575,10 @@ open Turing
 /-- Labels of the repair machine. -/
 inductive Lbl
   | scan | flush | clear
-  deriving DecidableEq, Fintype
+  deriving DecidableEq
+
+instance : Fintype Lbl :=
+  Fintype.ofList [Lbl.scan, Lbl.flush, Lbl.clear] (fun x => by cases x <;> simp)
 
 private def program : Lbl → TM2.Stmt (fun _ : Bool => Bool) Lbl (St × Option Bool)
   | .scan =>
@@ -661,7 +667,8 @@ private theorem scan_run (xs acc : List Bool) (q : St) (o : Option Bool) :
   | nil => exact scan_end q o acc
   | cons b xs ih =>
     rw [List.length_cons, Function.iterate_succ_apply, scan_cons, ih, run_cons,
-      List.reverse_cons, List.append_assoc] <;> rfl
+      List.reverse_cons, List.append_assoc]
+    rfl
 
 private theorem flush_run (acc xs : List Bool) (v : St × Option Bool) :
     advance^[acc.length + 1] (some (cfg (some Lbl.flush) v xs acc)) =
@@ -703,7 +710,8 @@ theorem computable : PolyTimeComputable repair := by
     · have last := clear_run xs.reverse [] (dfaRun St.A xs, none)
       simp only [List.length_reverse] at last
       rw [if_neg h, last, repair, if_neg h]
-  · simp [k, bitStringEncoding] <;> omega
+  · simp [k, bitStringEncoding]
+    omega
 
 end Machine
 
