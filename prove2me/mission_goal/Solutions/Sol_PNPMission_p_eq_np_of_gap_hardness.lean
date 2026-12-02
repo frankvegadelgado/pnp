@@ -2431,8 +2431,11 @@ theorem selp_len (p d : Bool) (W : List Bool) : (selp p d W).length ≤ W.length
   induction W generalizing p with
   | nil => simp [selp]
   | cons b L ih =>
-    have := ih (!p)
-    by_cases h : p = d <;> simp [selp, h] <;> omega
+    have h1 := ih (!p)
+    show (if p = d then b :: selp (!p) d L else selp (!p) d L).length ≤ (b :: L).length
+    split
+    · simp only [List.length_cons]; omega
+    · simp only [List.length_cons]; omega
 
 theorem selp_spec : ∀ W : List Bool,
     (∀ p k, (selp p p W).getD k false = W.getD (2 * k) false) ∧
@@ -2511,7 +2514,7 @@ theorem num_digits (ds : List ℕ) (hds : ∀ d ∈ ds, d < 2) (s : Bool) (rest 
     intro W
     rw [digitPairs_cons]
     show num (digitPairs ds ++ false :: s :: rest) (selp false (decide (d = 1)) W) = _
-    rw [ih (fun x hx => hds x (by simp [hx])), Nat.ofDigits_cons, Nat.cast_id]
+    rw [ih (fun x hx => hds x (by simp [hx])), Nat.ofDigits_cons]
     have hd : d < 2 := hds d (by simp)
     have key : (selp false (decide (d = 1)) W).getD (Nat.ofDigits 2 ds) false =
         W.getD (d + 2 * Nat.ofDigits 2 ds) false := by
@@ -2530,7 +2533,7 @@ def proc (L : List Bool) : List Bool → List Bool
 termination_by X => X.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | exact Nat.lt_succ_of_le (num_rest_le _ _)
+  all_goals first | omega | exact num_rest_le _ _ | exact Nat.lt_succ_of_le (num_rest_le _ _)
 
 /-- The number of steps of the main loop. -/
 def procSteps (L : List Bool) : List Bool → ℕ
@@ -2541,7 +2544,7 @@ def procSteps (L : List Bool) : List Bool → ℕ
 termination_by X => X.length
 decreasing_by
   all_goals simp_wf
-  all_goals first | omega | exact Nat.lt_succ_of_le (num_rest_le _ _)
+  all_goals first | omega | exact num_rest_le _ _ | exact Nat.lt_succ_of_le (num_rest_le _ _)
 
 theorem proc_nil (L : List Bool) : proc L [] = [] := by rw [proc]
 theorem proc_false (L X : List Bool) : proc L (false :: X) = proc L X := by rw [proc]
@@ -3087,16 +3090,18 @@ theorem computable : PolyTimeComputable g := by
   refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
             time := 5 * Polynomial.X ^ 2 + 20 * Polynomial.X + 15, outputsFun := ?_ }⟩
   intro inp
-  obtain ⟨v1, h1⟩ := split_run [] [] [] [] [] [] inp [] (none, false, false)
-  have h2 := P1_run (split inp []).2 [] [] [] [] [] [] (split inp []).1 [] v1
+  have e1 := split_run [] [] [] [] [] [] inp [] (none, false, false)
+  have h1 := e1.choose_spec
+  have h2 := P1_run (split inp []).2 [] [] [] [] [] [] (split inp []).1 [] e1.choose
   simp only [List.append_nil] at h2
-  obtain ⟨v3, h3⟩ := proc_run (split inp []).2 (split inp []).1.reverse.length
-    (split inp []).1.reverse [] (none, v1.2) le_rfl
+  have e3 := proc_run (split inp []).2 (split inp []).1.reverse.length
+    (split inp []).1.reverse [] (none, e1.choose.2) le_rfl
+  have h3 := e3.choose_spec
   simp only [List.append_nil] at h3
-  have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 v3
-  have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, v3.2)
+  have h4 := F1_run [] [] [] [] [] (g inp).reverse [] (split inp []).2 e3.choose
+  have h5 := F2_run [] [] [] [] [] [] (g inp).reverse [] (none, e3.choose.2)
   simp only [List.append_nil, List.reverse_reverse, List.length_reverse] at h5
-  have h6 := iter_step (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, v3.2).2)) rfl
+  have h6 := iter_step (Fz_step [] [] [] [] [] [] [] (g inp) (none, (none, e3.choose.2).2)) rfl
   have hall := iter_trans (iter_trans (iter_trans (iter_trans (iter_trans h1 h2) h3) h4) h5) h6
   have hi : initList machine inp = cfg (some .P0) (none, false, false) inp [] [] [] [] [] [] [] := by
     apply cfg_eq; funext k; cases k <;> rfl
