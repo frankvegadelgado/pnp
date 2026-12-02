@@ -1640,7 +1640,7 @@ theorem D_cons (v : M.σ) (o : Option Bool) (S : ∀ k, List (M.Γ k)) (b : Bool
   apply congrArg some
   apply cfgp_ext
   rw [lift_update_inr, lift_update, lift_update]
-  exact congrArg₂ (lift M) (by simp [lift_inl, Function.update_idem])
+  exact congrArg₂ (lift M) (by simp [lift_inl, lift_inr, extS, Function.update_idem])
     (by funext j; cases j <;> rfl)
 
 theorem D_nil (v : M.σ) (o : Option Bool) (S : ∀ k, List (M.Γ k)) :
@@ -1679,7 +1679,7 @@ theorem init_stk (L : List (M.Γ M.k₀)) :
   by_cases h : k = M.k₀
   · subst h
     simp [initList]
-  · simp [initList, h, Function.update_of_ne h]
+  · simp [initList, h]
 
 theorem halt_stk (L : List (M.Γ M.k₁)) :
     (haltList M L).stk = Function.update (fun _ => []) M.k₁ L := by
@@ -1687,7 +1687,7 @@ theorem halt_stk (L : List (M.Γ M.k₁)) :
   by_cases h : k = M.k₁
   · subst h
     simp [haltList]
-  · simp [haltList, h, Function.update_of_ne h]
+  · simp [haltList, h]
 
 theorem init_eq (x : List Bool) :
     initList (pairTM M ia oa) x =
@@ -1706,8 +1706,8 @@ theorem halt_eq (L : List (M.Γ M.k₁)) :
   rcases k with k | j
   · by_cases hk : k = M.k₁
     · subst hk
-      simp [haltList, lift_inl]
-    · simp [haltList, lift_inl, hk, Function.update_of_ne hk]
+      simp [lift_inl]
+    · simp [lift_inl, hk]
   · cases j <;> rfl
 
 theorem iter_trans {α : Type*} {f : α → α} {a b : ℕ} {x y z : α} (h₁ : f^[a] x = y)
