@@ -938,6 +938,359 @@ theorem encodedImage_assembly
 
 end PNPMission.ImageTest
 
+namespace PNPMission.Extract
+
+/-! ### Recovering `Φ` from the encoding of `Ξ(Φ)`
+
+A finite-state transducer reads the encoding of `Ξ(Φ)` block by block. In block `i`, clause
+`a ∨ (x ⊕ y)` gives the literals `x, y` and clause `b ∨ (y ⊕ z)` gives `z`; the other literals and
+clauses are skipped. A variable `v` of `Φ` is named `2v` in `Ξ(Φ)`; in the least-significant-first
+encoding, halving drops the leading digit pair `true, false` when `v > 0`. A two-stack machine runs
+the transducer, storing its optional outputs on the second stack, and then writes them back in
+order. `extract_spec` proves `ExtractSpec extract` and `computable` proves it runs in
+`2|s| + 2` steps. -/
+
+open PNP.Gadget PNP.Semantics
+open PNPMission.FormulaRepair (digitPairs digitPairs_cons litBits_append natBits_append
+  clauseBits_append)
+
+/-- Position inside a literal: marker, first bit of the number, dropped digit, number, digit,
+sign. -/
+inductive LP
+  | M | F | Dr | N | Dg | S
+  deriving DecidableEq
+
+instance : Fintype LP :=
+  Fintype.ofList [LP.M, LP.F, LP.Dr, LP.N, LP.Dg, LP.S] (fun x => by cases x <;> simp)
+
+/-- States: literal `j` of clause `k` of a block (with its output flag) at a position, or the end
+of clause `k`. -/
+abbrev XSt := (Fin 4 × Fin 3 × Bool × LP) ⊕ Fin 4
+
+/-- Literals written to the output: `x, y` of clause `0` and `z` of clause `1`. -/
+def emitAt (k : Fin 4) (j : Fin 3) : Bool :=
+  (decide (k = 0) && decide (j ≠ 0)) || (decide (k = 1) && decide (j = 2))
+
+/-- The state after literal `j` of clause `k`. -/
+def nextLit (k : Fin 4) (j : Fin 3) : XSt :=
+  if j = 2 then Sum.inr k else Sum.inl (k, j + 1, emitAt k (j + 1), LP.M)
+
+/-- One step of the transducer: the next state and an optional output bit. -/
+def xδ : XSt → Bool → XSt × Option Bool
+  | .inl (k, j, e, .M), b => (.inl (k, j, e, .F), cond e (some b) none)
+  | .inl (k, j, e, .F), b =>
+    cond e (cond b (.inl (k, j, e, .Dr), none) (.inl (k, j, e, .S), some false))
+      (cond b (.inl (k, j, e, .Dg), none) (.inl (k, j, e, .S), none))
+  | .inl (k, j, e, .Dr), _ => (.inl (k, j, e, .N), none)
+  | .inl (k, j, e, .N), b => (cond b (.inl (k, j, e, .Dg)) (.inl (k, j, e, .S)), cond e (some b) none)
+  | .inl (k, j, e, .Dg), b => (.inl (k, j, e, .N), cond e (some b) none)
+  | .inl (k, j, e, .S), b => (nextLit k j, cond e (some b) none)
+  | .inr k, b => (.inl (k + 1, 0, emitAt (k + 1) 0, .M), cond (decide (k = 1)) (some b) none)
+
+/-- Start of a block. -/
+def startSt : XSt := Sum.inl (0, 0, false, LP.M)
+
+/-- The optional outputs of the transducer on a string. -/
+def fouts : XSt → List Bool → List (Option Bool)
+  | _, [] => []
+  | q, b :: s => (xδ q b).2 :: fouts (xδ q b).1 s
+
+/-- The final state of the transducer on a string. -/
+def fstate : XSt → List Bool → XSt
+  | q, [] => q
+  | q, b :: s => fstate (xδ q b).1 s
+
+/-- The output of the transducer. -/
+def frun (q : XSt) (s : List Bool) : List Bool := (fouts q s).filterMap id
+
+/-- The extraction map. -/
+def extract (s : List Bool) : List Bool := frun startSt s
+
+theorem frun_nil (q : XSt) : frun q [] = [] := rfl
+
+theorem frun_cons (q : XSt) (b : Bool) (s : List Bool) :
+    frun q (b :: s) = (xδ q b).2.toList ++ frun (xδ q b).1 s := by
+  show ((xδ q b).2 :: fouts (xδ q b).1 s).filterMap id = _
+  cases (xδ q b).2 <;> rfl
+
+theorem fouts_length (q : XSt) (s : List Bool) : (fouts q s).length = s.length := by
+  induction s generalizing q with
+  | nil => rfl
+  | cons b s ih => simp [fouts, ih]
+
+/-! #### Literals -/
+
+theorem F_skip (k : Fin 4) (j : Fin 3) (x : List Bool) :
+    frun (Sum.inl (k, j, false, LP.F)) x = frun (Sum.inl (k, j, false, LP.N)) x := by
+  cases x with
+  | nil => rfl
+  | cons b x => cases b <;> rfl
+
+theorem numN (k : Fin 4) (j : Fin 3) (e : Bool) (ds : List ℕ) (t : List Bool) :
+    frun (Sum.inl (k, j, e, LP.N)) (digitPairs ds ++ false :: t) =
+      cond e (digitPairs ds ++ [false]) [] ++ frun (Sum.inl (k, j, e, LP.S)) t := by
+  induction ds with
+  | nil => cases e <;> rfl
+  | cons d ds ih =>
+    rw [digitPairs_cons]
+    simp only [List.cons_append]
+    rw [frun_cons, frun_cons]
+    show (cond e (some true) none).toList ++ ((cond e (some (decide (d = 1))) none).toList ++
+      frun (Sum.inl (k, j, e, LP.N)) (digitPairs ds ++ false :: t)) = _
+    rw [ih]
+    cases e <;> simp
+
+theorem litSkip (k : Fin 4) (j : Fin 3) (l : ℕ × Bool) (t : List Bool) :
+    frun (Sum.inl (k, j, false, LP.M)) (litBits l ++ t) = frun (nextLit k j) t := by
+  rw [litBits_append, frun_cons, natBits_append]
+  show [] ++ frun (Sum.inl (k, j, false, LP.F)) (digitPairs (Nat.digits 2 l.1) ++ false :: l.2 :: t) = _
+  rw [List.nil_append, F_skip, numN, frun_cons]
+  rfl
+
+theorem litEmit (k : Fin 4) (j : Fin 3) (v : ℕ) (s : Bool) (t : List Bool) :
+    frun (Sum.inl (k, j, true, LP.M)) (litBits (2 * v, s) ++ t) =
+      litBits (v, s) ++ frun (nextLit k j) t := by
+  rcases Nat.eq_zero_or_pos v with hv | hv
+  · have h2 : natBits (2 * v) = [false] := by subst hv; simp [natBits]
+    have h1 : natBits v = [false] := by subst hv; simp [natBits]
+    simp only [litBits_append]
+    rw [h2, h1]
+    rfl
+  · have hd : Nat.digits 2 (2 * v) = 0 :: Nat.digits 2 v := by
+      rw [Nat.digits_def' (by norm_num : 1 < 2) (by omega : 0 < 2 * v), Nat.mul_mod_right,
+        Nat.mul_div_cancel_left v (by norm_num : 0 < 2)]
+    simp only [litBits_append]
+    rw [natBits_append, natBits_append, hd, digitPairs_cons]
+    simp only [List.cons_append]
+    rw [frun_cons, frun_cons, frun_cons]
+    show [true] ++ ([] ++ ([] ++
+      frun (Sum.inl (k, j, true, LP.N)) (digitPairs (Nat.digits 2 v) ++ false :: s :: t))) = _
+    rw [numN, frun_cons]
+    show [true] ++ ([] ++ ([] ++ ((digitPairs (Nat.digits 2 v) ++ [false]) ++
+      ([s] ++ frun (nextLit k j) t)))) = _
+    simp
+
+/-! #### Clause ends and transitions between literals -/
+
+theorem n00 : nextLit 0 0 = Sum.inl (0, 1, true, LP.M) := by decide
+theorem n01 : nextLit 0 1 = Sum.inl (0, 2, true, LP.M) := by decide
+theorem n02 : nextLit 0 2 = Sum.inr 0 := by decide
+theorem n10 : nextLit 1 0 = Sum.inl (1, 1, false, LP.M) := by decide
+theorem n11 : nextLit 1 1 = Sum.inl (1, 2, true, LP.M) := by decide
+theorem n12 : nextLit 1 2 = Sum.inr 1 := by decide
+theorem n20 : nextLit 2 0 = Sum.inl (2, 1, false, LP.M) := by decide
+theorem n21 : nextLit 2 1 = Sum.inl (2, 2, false, LP.M) := by decide
+theorem n22 : nextLit 2 2 = Sum.inr 2 := by decide
+theorem n30 : nextLit 3 0 = Sum.inl (3, 1, false, LP.M) := by decide
+theorem n31 : nextLit 3 1 = Sum.inl (3, 2, false, LP.M) := by decide
+theorem n32 : nextLit 3 2 = Sum.inr 3 := by decide
+
+theorem cend0 (b : Bool) (R : List Bool) :
+    frun (Sum.inr 0) (b :: R) = frun (Sum.inl (1, 0, false, LP.M)) R := rfl
+theorem cend1 (b : Bool) (R : List Bool) :
+    frun (Sum.inr 1) (b :: R) = b :: frun (Sum.inl (2, 0, false, LP.M)) R := rfl
+theorem cend2 (b : Bool) (R : List Bool) :
+    frun (Sum.inr 2) (b :: R) = frun (Sum.inl (3, 0, false, LP.M)) R := rfl
+theorem cend3 (b : Bool) (R : List Bool) :
+    frun (Sum.inr 3) (b :: R) = frun (Sum.inl (0, 0, false, LP.M)) R := rfl
+
+/-! #### Blocks -/
+
+theorem inst_cons_append (l₁ l₂ l₃ : ℕ × Bool) (rest : List (Clause ℕ)) (t : List Bool) :
+    instanceBits ((l₁, l₂, l₃) :: rest) ++ t =
+      litBits l₁ ++ (litBits l₂ ++ (litBits l₃ ++ false :: (instanceBits rest ++ t))) := by
+  simp [instanceBits, formulaBits, clauseBits]
+
+theorem inst_nil_append (t : List Bool) : instanceBits [] ++ t = t := rfl
+
+theorem instanceBits_append (xs ys : List (Clause ℕ)) :
+    instanceBits (xs ++ ys) = instanceBits xs ++ instanceBits ys := by
+  simp [instanceBits, formulaBits]
+
+theorem instanceBits_cons (c : Clause ℕ) (cs : List (Clause ℕ)) :
+    instanceBits (c :: cs) = clauseBits [c.1, c.2.1, c.2.2] ++ instanceBits cs := by
+  simp [instanceBits, formulaBits]
+
+theorem block (a b c c' : ℕ × Bool) (xv yv zv : ℕ) (xs ys zs : Bool) (t : List Bool) :
+    frun startSt (instanceBits [(a, (2 * xv, xs), (2 * yv, ys)), (b, (2 * yv, ys), (2 * zv, zs)),
+      (c, (2 * zv, zs), (2 * xv, xs)), (c', a, b)] ++ t) =
+      clauseBits [(xv, xs), (yv, ys), (zv, zs)] ++ frun startSt t := by
+  rw [inst_cons_append, inst_cons_append, inst_cons_append, inst_cons_append, inst_nil_append]
+  unfold startSt
+  rw [litSkip, n00, litEmit, n01, litEmit, n02, cend0,
+    litSkip, n10, litSkip, n11, litEmit, n12, cend1,
+    litSkip, n20, litSkip, n21, litSkip, n22, cend2,
+    litSkip, n30, litSkip, n31, litSkip, n32, cend3]
+  simp [clauseBits_append]
+
+theorem frun_blocks {m : ℕ} (Φ : Fin m → Clause ℕ) (sg : Fin m → Fin 3 → Bool)
+    (L : List (Fin m)) (t : List Bool) :
+    frun startSt (instanceBits ((L.flatMap (xiBlock Φ sg)).map renameClause) ++ t) =
+      instanceBits (L.map Φ) ++ frun startSt t := by
+  induction L with
+  | nil => rfl
+  | cons i L ih =>
+    have hb : ∀ R, frun startSt (instanceBits ((xiBlock Φ sg i).map renameClause) ++ R) =
+        clauseBits [(Φ i).1, (Φ i).2.1, (Φ i).2.2] ++ frun startSt R := fun R =>
+      block (tgtVar (Sum.inr (i, 0) : Target ℕ m), sg i 0)
+        (tgtVar (Sum.inr (i, 1) : Target ℕ m), sg i 1)
+        (tgtVar (Sum.inr (i, 2) : Target ℕ m), sg i 2)
+        (tgtVar (Sum.inr (i, 2) : Target ℕ m), !sg i 2)
+        (Φ i).1.1 (Φ i).2.1.1 (Φ i).2.2.1 (Φ i).1.2 (Φ i).2.1.2 (Φ i).2.2.2 R
+    rw [List.flatMap_cons, List.map_append, instanceBits_append, List.append_assoc, hb, ih,
+      List.map_cons, instanceBits_cons, List.append_assoc]
+
+/-- The transducer maps the encoding of `Ξ(Φ)` to the encoding of `Φ`. -/
+theorem extract_spec : PNPMission.ImageTest.ExtractSpec extract := by
+  intro m Φ sg
+  have h := frun_blocks Φ sg (List.finRange m) []
+  rw [List.append_nil, frun_nil, List.append_nil] at h
+  rw [List.ofFn_eq_map]
+  exact h
+
+/-! #### The extraction machine -/
+
+section Machine
+open Turing
+
+/-- Labels of the extraction machine. -/
+inductive Lbl
+  | scan | flush
+  deriving DecidableEq
+
+instance : Fintype Lbl :=
+  Fintype.ofList [Lbl.scan, Lbl.flush] (fun x => by cases x <;> simp)
+
+/-- Stack alphabets: bits on the main stack, optional bits on the auxiliary stack. -/
+abbrev ΓX : Bool → Type := fun k => @Bool.rec (fun _ => Type) Bool (Option Bool) k
+
+private abbrev Var := XSt × Option Bool × Option (Option Bool)
+
+private def program : Lbl → TM2.Stmt ΓX Lbl Var
+  | .scan =>
+    .pop false (fun s o => (s.1, o, s.2.2)) <|
+      .branch (fun s => s.2.1.isSome)
+        (.push true (fun s => (xδ s.1 (s.2.1.getD false)).2) <|
+          .load (fun s => ((xδ s.1 (s.2.1.getD false)).1, s.2.1, s.2.2)) <|
+            .goto (fun _ => .scan))
+        (.goto (fun _ => .flush))
+  | .flush =>
+    .pop true (fun s o => (s.1, s.2.1, o)) <|
+      .branch (fun s => s.2.2.isSome)
+        (.branch (fun s => (s.2.2.getD none).isSome)
+          (.push false (fun s => (s.2.2.getD none).getD false) <| .goto (fun _ => .flush))
+          (.goto (fun _ => .flush)))
+        (.load (fun _ => (startSt, none, none)) .halt)
+
+private abbrev machine : FinTM2 where
+  K := Bool
+  k₀ := false
+  k₁ := false
+  Γ := ΓX
+  Λ := Lbl
+  main := Lbl.scan
+  σ := Var
+  initialState := (startSt, none, none)
+  m := program
+
+private def cfg (label : Option Lbl) (state : Var) (input : List Bool)
+    (aux : List (Option Bool)) : machine.Cfg :=
+  ⟨label, state, fun k => @Bool.rec (fun k => List (ΓX k)) input aux k⟩
+
+private abbrev advance : Option machine.Cfg → Option machine.Cfg :=
+  fun s => s.bind machine.step
+
+private theorem cfg_eq {l : Option Lbl} {s : Var} {t : ∀ k, List (machine.Γ k)}
+    {xs : List Bool} {ys : List (Option Bool)} (hx : t false = xs) (hy : t true = ys) :
+    (⟨l, s, t⟩ : machine.Cfg) = cfg l s xs ys := by
+  unfold cfg
+  congr 1
+  funext k
+  cases k <;> assumption
+
+private theorem scan_cons (v : Var) (b : Bool) (xs : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.scan) v (b :: xs) acc)) =
+      some (cfg (some Lbl.scan) ((xδ v.1 b).1, some b, v.2.2) xs ((xδ v.1 b).2 :: acc)) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem scan_nil (v : Var) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.scan) v [] acc)) =
+      some (cfg (some Lbl.flush) (v.1, none, v.2.2) [] acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_none (v : Var) (out : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.flush) v out (none :: acc))) =
+      some (cfg (some Lbl.flush) (v.1, v.2.1, some none) out acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_some (v : Var) (c : Bool) (out : List Bool) (acc : List (Option Bool)) :
+    advance (some (cfg (some Lbl.flush) v out (some c :: acc))) =
+      some (cfg (some Lbl.flush) (v.1, v.2.1, some (some c)) (c :: out) acc) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem flush_end (v : Var) (out : List Bool) :
+    advance (some (cfg (some Lbl.flush) v out [])) =
+      some (cfg none (startSt, none, none) out []) := by
+  apply congrArg some
+  apply cfg_eq <;> rfl
+
+private theorem scan_run (xs : List Bool) (acc : List (Option Bool)) (v : Var) :
+    advance^[xs.length + 1] (some (cfg (some Lbl.scan) v xs acc)) =
+      some (cfg (some Lbl.flush) (fstate v.1 xs, none, v.2.2) [] ((fouts v.1 xs).reverse ++ acc)) := by
+  induction xs generalizing v acc with
+  | nil => exact scan_nil v acc
+  | cons b xs ih =>
+    rw [List.length_cons, Function.iterate_succ_apply, scan_cons, ih]
+    simp [fouts, fstate]
+
+private theorem flush_run (acc : List (Option Bool)) (out : List Bool) (v : Var) :
+    advance^[acc.length + 1] (some (cfg (some Lbl.flush) v out acc)) =
+      some (cfg none (startSt, none, none) ((acc.filterMap id).reverse ++ out) []) := by
+  induction acc generalizing out v with
+  | nil => exact flush_end v out
+  | cons o acc ih =>
+    cases o with
+    | none =>
+      rw [List.length_cons, Function.iterate_succ_apply, flush_none, ih]
+      rfl
+    | some c =>
+      rw [List.length_cons, Function.iterate_succ_apply, flush_some, ih]
+      simp
+
+/-- The extraction machine runs in at most `2|s| + 2` steps. -/
+theorem computable : PolyTimeComputable extract := by
+  refine ⟨{ tm := machine, inputAlphabet := Equiv.refl Bool, outputAlphabet := Equiv.refl Bool,
+            time := Polynomial.X + Polynomial.X + 2, outputsFun := ?_ }⟩
+  intro xs
+  let k := xs.length + 1
+  refine ⟨⟨k + k, ?_⟩, ?_⟩
+  · have first : advance^[xs.length + 1] (some (cfg (some Lbl.scan) (startSt, none, none) xs [])) =
+        some (cfg (some Lbl.flush) (fstate startSt xs, none, none) []
+          ((fouts startSt xs).reverse ++ [])) :=
+      scan_run xs [] (startSt, none, none)
+    rw [List.append_nil] at first
+    have last := flush_run (fouts startSt xs).reverse [] (fstate startSt xs, none, none)
+    simp only [List.length_reverse, fouts_length, List.append_nil, List.filterMap_reverse,
+      List.reverse_reverse] at last
+    have hi : initList machine xs = cfg (some Lbl.scan) (startSt, none, none) xs [] := by
+      apply cfg_eq <;> rfl
+    have ho : haltList machine (extract xs) = cfg none (startSt, none, none) (extract xs) [] := by
+      apply cfg_eq <;> rfl
+    change advance^[k + k] (some (initList machine (xs.map id))) =
+      some (haltList machine ((extract xs).map id))
+    rw [List.map_id, List.map_id, hi, ho, Function.iterate_add_apply, first, last]
+    rfl
+  · simp [k, bitStringEncoding]
+    omega
+
+end Machine
+
+end PNPMission.Extract
+
 /-- The gap reduction and its bit-string test decide each Cook–Levin output. -/
 theorem PNPMission.gapHardness_assembly
     (score : ∀ y : ℚ, 0 < y → y ≤ 1 →
