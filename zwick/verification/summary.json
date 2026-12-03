@@ -1,0 +1,15 @@
+{
+  "mission_complete": false,
+  "analytic_bridge_complete": true,
+  "sdp_solver_complete": false,
+  "deterministic_rounding_machine_complete": false,
+  "lean_toolchain": "4.33.1",
+  "audited_public_theorems": 15,
+  "analytic_theorem": "PNPMission.Zwick.analytic_bound",
+  "analytic_ratio": "4543/5000",
+  "rotation_parameter": "979/1000",
+  "new_lean_sorry_count": 0,
+  "python_tests_passed": 5,
+  "original_mission_sorry_source_occurrences": 9,
+  "original_files_changed": []
+}

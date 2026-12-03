@@ -1,0 +1,51 @@
+{
+  "status": "incomplete",
+  "lean_kernel_checked": false,
+  "source_occurrences": [
+    {
+      "file": "prove2me/mission_goal/Theorems/Lemmas/Thm_PNPMission_bhpz_rounding.lean",
+      "line": 27,
+      "source": "sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Lemmas/Thm_PNPMission_bhpz_sdp_solver.lean",
+      "line": 25,
+      "source": "sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PNPMission_bhpz_rounding.lean",
+      "line": 14,
+      "source": "(9086 / 10000 : \u211a) * sdpVal X \u03a8 \u2264 (naeVal \u03a8 \u03c3 : \u211a) := by sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PNPMission_bhpz_sdp_solver.lean",
+      "line": 13,
+      "source": "\u2200 \u03c3 : \u2115 \u2192 Bool, (9999 / 10000 : \u211a) * (naeVal \u03a8 \u03c3 : \u211a) \u2264 sdpVal X \u03a8 := by sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PNPMission_cook_levin_hardness.lean",
+      "line": 9,
+      "source": "\u2203 f : List Bool \u2192 List Bool, PolyTimeComputable f \u2227 \u2200 x : List Bool, x \u2208 L \u2194 f x \u2208 SatLang := by sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PNPMission_gap_test_in_P.lean",
+      "line": 15,
+      "source": "instanceBits (xiList \u03a6 sg) \u2209 D) := by sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PvsNP_finite_binary_verifiers_reduce_to_sat.lean",
+      "line": 7,
+      "source": "sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_PvsNP_finite_work_realization.lean",
+      "line": 7,
+      "source": "sorry"
+    },
+    {
+      "file": "prove2me/mission_goal/Theorems/Thm_Turing_TM2ComputableInPolyTime_comp_of_polytime.lean",
+      "line": 9,
+      "source": "Nonempty (Turing.TM2ComputableInPolyTime e\u03b1 e\u03b3 (g \u2218 f)) := by sorry"
+    }
+  ]
+}
