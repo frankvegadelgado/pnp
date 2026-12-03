@@ -78,6 +78,18 @@ Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`
 
 `PNPMission.gap_test_in_P`: for rationals `0 ≤ n < y ≤ 1` with `n < 0.977·y`, a language in P contains the encoding of every image `Ξ(Φ)` (with `m > 0` clauses on distinct variables) whose optimum is at least `y·4m`, and no image whose optimum is at most `n·4m`. So on the family `𝓕` the gap of `GapHardness` is decidable in polynomial time, and `GapHardness` can hold only if P = NP.
 
+## Reductions between 3SAT, MAX-XOROR and MAX-E3SAT
+
+Sections 5–7 of `doc/paper.tex` are published in the mission as proved theorems and linked as milestones. The goal does not use them. The definitions are in `Definitions/Def_PNPMission_Reductions.lean` (published as `PNPMission_Reductions`); each statement is in `Theorems/Thm_PNPMission_<name>.lean` and its accepted proof in `Solutions/Sol_PNPMission_<name>.lean`.
+
+| Paper | Theorems |
+| --- | --- |
+| 3SAT to MAX-XOROR (Lemma 7, Proposition 8, Lemma 9) | `sat_gadget_value`, `psi_distinct`, `psi_upper`, `psi_extend`, `psi_opt`, `sat_iff_psi_sat` |
+| MAX-XOROR to MAX-E3SAT (Lemmas 10–11, Corollary 12, Proposition 13) | `xsat_gadget_value`, `xsat_distinct`, `xsat_value`, `xsat_opt`, `xor_sat_iff_xsat_sat`, `xsat_completeness`, `xsat_soundness`, `xsat_ratio`, `xsat_ratio_sat` |
+| MAX NAE-3SAT to MAX-E3SAT (Lemma 14, Corollary 15, Proposition 16) | `nae_sat_distinct`, `nae_sat_value`, `nae_sat_upper`, `nae_sat_extend`, `nae_sat_opt`, `nae_sat_completeness`, `nae_sat_soundness`, `nae_sat_ratio`, `nae_sat_ratio_sat` |
+
+The proofs import the published theorems `PNPMission.xi_distinct`, `PNPMission.xiVal_le` and `PNPMission.exists_extension`, whose local signatures are in `Theorems/`.
+
 ## Local verification
 
 From this directory run
