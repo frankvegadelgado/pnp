@@ -333,11 +333,12 @@ theorem encP_eq (a : List Bool × List Bool) :
     encP a = List.replicate (Nat.bits a.1.length).length true ++
       false :: (Nat.bits a.1.length ++ (a.1 ++ a.2)) := by
   simp only [encP, OAI.MetricKMedian.Complexity.encodePair, OAI.MetricKMedian.encodeNat,
-    List.append_assoc, List.singleton_append, List.cons_append]
+    List.append_assoc, List.cons_append, List.nil_append]
 
 theorem out_eq (x w : List Bool) :
     (w.reverse ++ false :: (x.flatMap pt2).reverse).reverse ++ [] = pairBits x w := by
-  simp [pairBits, pt2]
+  simp [pairBits]
+  all_goals rfl
 
 theorem run_all (a : List Bool × List Bool) :
     ∃ N : ℕ, N ≤ 6 * (encP a).length + 7 ∧

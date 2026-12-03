@@ -163,8 +163,7 @@ theorem flat_pt2 (n : ℕ) :
 theorem litBits_eq (n : ℕ) (s : Bool) :
     litBits (n, s) = true :: ((Nat.bits n).flatMap pt2 ++ [false, s]) := by
   rw [flat_pt2]
-  simp only [litBits, natBits, List.append_assoc, List.singleton_append, List.cons_append,
-    List.nil_append]
+  simp only [litBits, natBits, List.append_assoc, List.cons_append, List.nil_append]
 
 /-- The translation of a literal of `PvsNP`: `(s, i)` is true when `σ i = s`. -/
 def trl (l : PvsNP.Literal) : ℕ × Bool := (l.2, !l.1)
@@ -325,7 +324,7 @@ theorem lang_of_run : ∀ (w : List Bool) (q : TS), tfin q w = TS.A → TL q w
       · show true = true ∧ ∃ r, false :: w = false :: r ∧ TLB r
         exact ⟨rfl, w, rfl, ih⟩
     · -- L1, true
-      exact (ih : False).elim
+      cases ok <;> exact (ih : False).elim
     · -- Dead, false
       exact (ih : False).elim
     · -- Dead, true

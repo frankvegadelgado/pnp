@@ -583,8 +583,7 @@ theorem flat_pt2 (n : ℕ) :
 theorem litBits_eq (n : ℕ) (s : Bool) :
     litBits (n, s) = true :: ((Nat.bits n).flatMap pt2 ++ [false, s]) := by
   rw [flat_pt2]
-  simp only [litBits, natBits, List.append_assoc, List.singleton_append, List.cons_append,
-    List.nil_append]
+  simp only [litBits, natBits, List.append_assoc, List.cons_append, List.nil_append]
 
 /-- The translation of a literal of `PvsNP`: `(s, i)` is true when `σ i = s`. -/
 def trl (l : PvsNP.Literal) : ℕ × Bool := (l.2, !l.1)
@@ -745,7 +744,7 @@ theorem lang_of_run : ∀ (w : List Bool) (q : TS), tfin q w = TS.A → TL q w
       · show true = true ∧ ∃ r, false :: w = false :: r ∧ TLB r
         exact ⟨rfl, w, rfl, ih⟩
     · -- L1, true
-      exact (ih : False).elim
+      cases ok <;> exact (ih : False).elim
     · -- Dead, false
       exact (ih : False).elim
     · -- Dead, true
@@ -1349,11 +1348,12 @@ theorem encP_eq (a : List Bool × List Bool) :
     encP a = List.replicate (Nat.bits a.1.length).length true ++
       false :: (Nat.bits a.1.length ++ (a.1 ++ a.2)) := by
   simp only [encP, OAI.MetricKMedian.Complexity.encodePair, OAI.MetricKMedian.encodeNat,
-    List.append_assoc, List.singleton_append, List.cons_append]
+    List.append_assoc, List.cons_append, List.nil_append]
 
 theorem out_eq (x w : List Bool) :
     (w.reverse ++ false :: (x.flatMap pt2).reverse).reverse ++ [] = pairBits x w := by
-  simp [pairBits, pt2]
+  simp [pairBits]
+  all_goals rfl
 
 theorem run_all (a : List Bool × List Bool) :
     ∃ N : ℕ, N ≤ 6 * (encP a).length + 7 ∧
