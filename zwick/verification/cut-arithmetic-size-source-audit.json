@@ -1,0 +1,20 @@
+{
+  "baseline_archive": "PNP-Stored-state-encoding-bounds.zip",
+  "baseline_sha256": "5934e3decf2f384c688b52222f3d613ff79b6f41ad82fae1b57cf59116db1a1f",
+  "pre_existing_lean_tex_bib_files_compared": 212,
+  "pre_existing_sources_unchanged": true,
+  "paper_sources_unchanged": true,
+  "latex_compiled": false,
+  "new_source_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/RationalArithmeticBounds.lean": "ec0ee4f688d63062e4170c1a576dd50a1dca9de5b5e1148e0bbc6afa0794671c",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalSqrtSize.lean": "6332127ef53605f30b650ac6cacc51fae1ea2c44f9dccd84f96bd8023f55b653",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidCutArithmeticSize.lean": "f4110bb7db5d0616938ecde8e918dbe814c1067e60047209b99f3371dd8f7f5d",
+    "prove2me/mission_goal/Checks/Check_CutArithmeticSize.lean": "cc855c673a4de59836b990def63b416d46a8401b713b976b8f04eac8f74f82bf",
+    "prove2me/mission_goal/Checks/Test_CutArithmeticSize.lean": "7a3f3725992845d29d2a8a4c8ce95fcd49fa50013a7df61533463b055d2fec57",
+    "zwick/check_cut_arithmetic_size.py": "90fb9d22557b6a02dec3391191a9e50d9ae5609cadb978fd67b77ea32e3b11a3"
+  },
+  "fresh_audited_declarations": 44,
+  "fresh_runtime_groups": 23,
+  "new_admissions": 0,
+  "full_solver_complete": false
+}

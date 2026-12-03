@@ -59,3 +59,68 @@ only standard logical axioms and 14 exact rational runtime groups, including
 16 consecutive central cuts with automatically chosen grids. All 143
 pre-existing Lean/LaTeX/BibTeX files are unchanged against the automatic
 inverses archive. The nine original mission admissions remain unchanged.
+
+## Inverse growth and uniform adaptive grid width
+
+New modules prove a cut-independent explicit inverse bound for the rational
+step, inverse growth by at most 8 k^2 per actual adaptive rounded cut, and
+polynomial binary width B+(3+2k)t+8k+13 for the chosen grids along valid
+traces. With initial factor R I, R integer >=1, the width is at most
+(3+2k)t+9k+13. Center denominators inherit the grid bound. See
+`zwick/SDP_INVERSE_GROWTH.md`. This does not complete bounds for every
+intermediate rational or either polynomial-time TM2 machine.
+
+Verification for this revision passed: 32 standard-axiom dependency audits
+and 13 exact rational runtime groups, including 16 adaptive cuts. All 202
+Lean/LaTeX/BibTeX source files from the attached PNP.zip are unchanged; all
+new formal results are in added modules. No new admission was introduced.
+The nine original mission admissions remain.
+
+## Polynomial encodings of stored adaptive states
+
+Added magnitude recurrences, numerator and denominator bounds, and a bound
+on the mission-style center/factor serialization. For the standard initial
+state with integer radius R>=1, the state after cut t has encoded size at
+most (k+k^2)*((16k+22)*t+54k+2R+87). See
+`zwick/SDP_STORED_STATE_ENCODING.md`. Temporary arithmetic bounds, adaptive
+search integration, the TM2 machines, and derandomized rounding remain open.
+
+Verification passed: 26 new theorem dependency audits using only standard
+logical axioms, and 15 exact rational runtime groups, including 16 stored
+state encoding checks. All 208 Lean/LaTeX/BibTeX source files from the
+conditioning archive are unchanged. The nine original admissions remain.
+
+## Raw cut arithmetic and normalization representation sizes
+
+Added rational arithmetic closure, finite-sum prefix bounds, bounds on the
+actual integer scale/radicand/numerator/denominator of relativeUpperSqrt,
+and polynomial entry bounds for the actual raw rational cut transition.
+See `zwick/SDP_CUT_ARITHMETIC_SIZE.md`. Separator and elimination work
+bounds, internal GCD/sqrt implementation work, search integration, TM2
+machines and derandomized rounding remain open.
+
+Verification passed: 44 new standard-axiom dependency audits and 23 exact
+rational runtime groups, including 16 raw-cut work checks. All 212
+Lean/LaTeX/BibTeX source files from the stored-state encoding archive are
+unchanged. New lemmas are in added modules; nine original admissions remain.
+
+## Oracle arithmetic, determinants and inverse output sizes
+
+Added checked bounds for actual Schur updates, witness lifting, shifted
+matrices, quadratic/affine evaluation and PSD cut chart pullbacks. Proved
+shared-denominator clearing and polynomial representation bounds for rational
+determinants and selected-minor ratios. Applied these to the actual successful
+Gauss-Jordan output: each inverse entry has exponent at most
+`2*(n*n+n*(B+n*n*B)+n*n*n*B)` from input exponent B.
+
+Fresh validation: three modules built, 33 declarations passed the standard
+axiom whitelist, and 22 exact rational runtime groups passed. All 217 previous
+Lean/TeX/BibTeX files are unchanged. See
+`zwick/SDP_ORACLE_ARITHMETIC_SIZE.md` and the new strict audit driver.
+
+This is still incomplete: the polynomial bounds on recursive PSD elimination
+states/witnesses and Gauss-Jordan temporary values need additional invariants;
+TM2 machines, adaptive search integration and 0.9086 deterministic rounding
+remain open. The nine tracked holes in `BHPZ_HOLES.json` are unchanged. That
+inventory is not a count of every admission token in preserved sketch files.
+No LaTeX was compiled.

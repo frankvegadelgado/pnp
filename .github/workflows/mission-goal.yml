@@ -55,7 +55,8 @@ jobs:
           Theorems.Lemmas.EllipsoidGlobalLevel Theorems.Lemmas.RationalSdpOptimizer
           Theorems.Lemmas.RationalGrid Theorems.Lemmas.SdpOutputRounding
           Theorems.Lemmas.EllipsoidStateRounding Theorems.Lemmas.EllipsoidAutoRounding
-          Theorems.Lemmas.EllipsoidPrecision
+          Theorems.Lemmas.EllipsoidPrecision Theorems.Lemmas.EllipsoidPrecisionBits Theorems.Lemmas.EllipsoidStoredEncoding Theorems.Lemmas.EllipsoidCutArithmeticSize
+          Theorems.Lemmas.SdpOracleArithmeticSize Theorems.Lemmas.RationalDeterminantSize Theorems.Lemmas.RationalInverseSize
       - name: Check submission axioms
         run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done
       - name: Strict optimizer interface and analytic dependency audit
@@ -66,3 +67,11 @@ jobs:
         run: python3 ../../zwick/check_auto_rounding.py --skip-build
       - name: Strict guaranteed precision audit
         run: python3 ../../zwick/check_precision_rounding.py --skip-build
+      - name: Strict conditioning and grid-width audit
+        run: python3 ../../zwick/check_conditioning.py --skip-build
+      - name: Strict stored-state encoding audit
+        run: python3 ../../zwick/check_stored_encoding.py --skip-build
+      - name: Strict cut arithmetic size audit
+        run: python3 ../../zwick/check_cut_arithmetic_size.py --skip-build
+      - name: Strict oracle arithmetic and inverse output size audit
+        run: python3 ../../zwick/check_oracle_arithmetic_size.py --skip-build

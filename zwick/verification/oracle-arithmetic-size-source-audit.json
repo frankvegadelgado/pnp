@@ -1,0 +1,33 @@
+{
+  "baseline": "PNP-Cut-arithmetic-size-bounds.zip",
+  "protected_previous_lean_tex_bib_files_unchanged": 217,
+  "new_lean_files": [
+    "prove2me/mission_goal/Checks/Check_OracleArithmeticSize.lean",
+    "prove2me/mission_goal/Checks/Test_OracleArithmeticSize.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalDeterminantSize.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalInverseSize.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/SdpOracleArithmeticSize.lean"
+  ],
+  "new_admissions": 0,
+  "kernel_dependency_reports": 33,
+  "exact_runtime_groups_passed": 22,
+  "approved_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "new_modules_built": true,
+  "tracked_hole_source_occurrences_unchanged": 9,
+  "all_archive_lean_raw_sorry_token_occurrences": 50,
+  "raw_token_count_scope": "Includes preserved sketches and quoted extraction templates, not a count of goal dependencies.",
+  "paper_tex_bib_unchanged": true,
+  "latex_compiled": false,
+  "full_solver_complete": false,
+  "new_source_sha256": {
+    "prove2me/mission_goal/Checks/Check_OracleArithmeticSize.lean": "d28ff3d3eac09d3142a539052921fc9b0a9d2d9f16c37fa1fb6aaeafde2043a7",
+    "prove2me/mission_goal/Checks/Test_OracleArithmeticSize.lean": "f6eaeb82246a6fa811bcff469b10576636ee7f36654b70f04a790cd5b4d63f65",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalDeterminantSize.lean": "7878b867a5cfae1997d5ae3cb158169ed35ca0bf7a929bc604614f83bfd43826",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalInverseSize.lean": "72225a2a584960a0ee85f868535d89191d6b79641c8747a89a2d62cdb9317733",
+    "prove2me/mission_goal/Theorems/Lemmas/SdpOracleArithmeticSize.lean": "433e68768e277af88a5f68df64ae935f66834705da7772e1164c5b127117773d"
+  }
+}

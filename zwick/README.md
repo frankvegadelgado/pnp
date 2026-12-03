@@ -1,3 +1,7 @@
+Latest: `SDP_CUT_ARITHMETIC_SIZE.md` and `python3 zwick/check_cut_arithmetic_size.py` cover raw cut and normalization size bounds. Oracle/elimination work, TM2 machines and deterministic rounding remain open.
+
+Latest: `SDP_STORED_STATE_ENCODING.md` and `python3 zwick/check_stored_encoding.py` cover polynomial stored adaptive-state encodings. Temporary arithmetic bounds and the TM2 machines remain open.
+
 Latest update: see `SDP_OPTIMIZATION_INTERFACE.md` and run
 `python3 zwick/check_sdp_progress.py` for the combined checks.
 

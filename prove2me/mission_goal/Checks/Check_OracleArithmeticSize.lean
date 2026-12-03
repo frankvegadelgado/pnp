@@ -1,0 +1,37 @@
+import Theorems.Lemmas.RationalInverseSize
+import Theorems.Lemmas.SdpOracleArithmeticSize
+import Theorems.Lemmas.RationalDeterminantSize
+
+#print axioms PNPMission.RationalPsd.tail_size
+#print axioms PNPMission.RationalPsd.schur_product_size
+#print axioms PNPMission.RationalPsd.schur_size
+#print axioms PNPMission.RationalPsd.rowDot_size
+#print axioms PNPMission.RationalPsd.lifted_witness_head_size
+#print axioms PNPMission.RationalPsd.lifted_witness_size
+#print axioms PNPMission.RationalPsd.zero_pivot_witness_head_size
+#print axioms PNPMission.RationalPsd.quad_size
+#print axioms PNPMission.RationalPsd.shift_size
+#print axioms PNPMission.RationalPsd.affine_eval_size
+#print axioms PNPMission.RationalPsd.psdCut_coeff_size
+#print axioms PNPMission.RationalPsd.psdCut_bias_size
+#print axioms PNPMission.RationalPsd.zeroDiag_size
+#print axioms PNPMission.RationalPsd.chart_size
+#print axioms PNPMission.RationalPsd.chartCut_coeff_size
+#print axioms PNPMission.RationalPsd.chartCut_bias_size
+#print axioms PNPMission.RationalPsd.chart_psdCut_size
+#print axioms PNPMission.RationalArithmeticBounds.matrixDen_pos
+#print axioms PNPMission.RationalArithmeticBounds.entry_den_dvd_matrixDen
+#print axioms PNPMission.RationalArithmeticBounds.matrixDen_size
+#print axioms PNPMission.RationalArithmeticBounds.clearedMatrix_cast
+#print axioms PNPMission.RationalArithmeticBounds.clearedMatrix_entry_size
+#print axioms PNPMission.RationalArithmeticBounds.factorial_binary_bound
+#print axioms PNPMission.RationalArithmeticBounds.integer_det_size
+#print axioms PNPMission.RationalArithmeticBounds.det_eq_cleared_div
+#print axioms PNPMission.RationalArithmeticBounds.rational_det_size
+#print axioms PNPMission.RationalArithmeticBounds.submatrix_det_size
+#print axioms PNPMission.RationalArithmeticBounds.minor_ratio_size
+#print axioms PNPMission.RationalArithmeticBounds.rational_det_encoding_size
+#print axioms PNPMission.RationalArithmeticBounds.adjugate_entry_size
+#print axioms PNPMission.RationalArithmeticBounds.matrix_inverse_entry_size
+#print axioms PNPMission.RationalArithmeticBounds.gaussJordan_output_size
+#print axioms PNPMission.RationalArithmeticBounds.gaussJordan_output_encoding_size

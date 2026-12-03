@@ -1,0 +1,27 @@
+import Theorems.Lemmas.EllipsoidStoredEncoding
+#print axioms PNPMission.Ellipsoid.vMass_add_le
+#print axioms PNPMission.Ellipsoid.mMass_add_le
+#print axioms PNPMission.Ellipsoid.stateMass_one_le
+#print axioms PNPMission.Ellipsoid.normUpper_entry_bound
+#print axioms PNPMission.Ellipsoid.rationalStepShift_mass
+#print axioms PNPMission.Ellipsoid.rationalNextCenter_mass
+#print axioms PNPMission.Ellipsoid.rounded_center_mass
+#print axioms PNPMission.Ellipsoid.rounded_factor_mass
+#print axioms PNPMission.Ellipsoid.roundGrowthQ_upper
+#print axioms PNPMission.Ellipsoid.precisionRoundAfterStep_stateMass
+#print axioms PNPMission.Ellipsoid.stateGrowth_pow_bound
+#print axioms PNPMission.Ellipsoid.stateMass_trace_pow_bound
+#print axioms PNPMission.Ellipsoid.rat_num_abs_cast
+#print axioms PNPMission.Ellipsoid.rat_num_digits_of_bounds
+#print axioms PNPMission.Ellipsoid.ratBits_of_magnitude_den
+#print axioms PNPMission.Ellipsoid.growthDen_pos
+#print axioms PNPMission.Ellipsoid.roundGrowthQ_mkRat
+#print axioms PNPMission.Ellipsoid.roundGrowthQ_den_bound
+#print axioms PNPMission.Ellipsoid.growthDen_pow_bound
+#print axioms PNPMission.Ellipsoid.precisionRoundState_factor_den_bound
+#print axioms PNPMission.Ellipsoid.precisionRoundState_factor_den_digits
+#print axioms PNPMission.Ellipsoid.precisionRoundState_entry_bits
+#print axioms PNPMission.Ellipsoid.storedStateBits_length_bound
+#print axioms PNPMission.Ellipsoid.storedStateBits_trace_bound
+#print axioms PNPMission.Ellipsoid.initial_stateMass_pow_bound
+#print axioms PNPMission.Ellipsoid.storedStateBits_standard_trace_bound

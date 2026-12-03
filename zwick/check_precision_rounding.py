@@ -43,4 +43,4 @@ output = run(['lake', 'env', 'lean', '--run', 'Checks/Test_PrecisionRounding.lea
 if len(re.findall(r'^PASS:', output, re.M)) != 15:
     raise SystemExit('Expected 14 runtime group reports and one summary')
 print('PASS: 31 declarations and 14 exact rational runtime groups, including 16 adaptive rounded cuts.')
-print('Per-state acceptance is proved; uniform iteration bit bounds and the full polynomial-time solver remain open.')
+print('Per-state acceptance is proved. See check_conditioning.py and check_stored_encoding.py for trace bounds; full temporary arithmetic and TM2 proofs remain open.')

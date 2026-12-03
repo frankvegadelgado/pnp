@@ -1,0 +1,19 @@
+{
+  "baseline_archive": "PNP-Conditioning-and-grid-bounds.zip",
+  "baseline_sha256": "ba643b564deb6ae69f0c2f50ff7bbfd60a75ceaca8b6a8ff102267f612712f9b",
+  "pre_existing_lean_tex_bib_files_compared": 208,
+  "pre_existing_sources_unchanged": true,
+  "paper_sources_unchanged": true,
+  "latex_compiled": false,
+  "new_source_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidStateMagnitude.lean": "18c659448454f4b00d9c04398527bedfac27e28c4a345be2672a3fac68e70fde",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidStoredEncoding.lean": "1ad56674cf103c6d6499de9392a2356343ec67bdf008f84728c1743e9bb43ea2",
+    "prove2me/mission_goal/Checks/Check_StoredEncoding.lean": "3fb959967724962ab7f79541567ef7c3e71f989d6ef2da1da3a19bcdfb1f0e48",
+    "prove2me/mission_goal/Checks/Test_StoredEncoding.lean": "456fab406ffd1300f4c42695bca0fa1f1b4a12c17803ae412511ee64e671a103",
+    "zwick/check_stored_encoding.py": "75851e6c0ff0e38262689010b8ae43a1f97d3f0de0ee65c78f7e4f3fc2b1e58f"
+  },
+  "fresh_audited_declarations": 26,
+  "fresh_runtime_groups": 15,
+  "new_admissions": 0,
+  "full_solver_complete": false
+}

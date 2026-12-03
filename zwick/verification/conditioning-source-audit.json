@@ -1,0 +1,21 @@
+{
+  "baseline_archive": "PNP.zip",
+  "baseline_sha256": "8610c5c86d51cc276dd5fba2d5209fa01ac25f4abc241e4aee34236da5d588e7",
+  "pre_existing_source_files_compared": 202,
+  "pre_existing_lean_sources_unchanged": true,
+  "all_latex_and_bibtex_unchanged": true,
+  "latex_compiled": false,
+  "new_source_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/RationalProjector.lean": "b3800453f60cc16933323002c29147871f7bec0d9a4d8ba4b5510f171535b865",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidConditioning.lean": "b8a9e486c69d03b0de04a2c8c15968251ad39a6e8c8768294a15bf3bd43d6ef7",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidInverseGrowth.lean": "6d40b6b255b4402df461a07f6c9f2b7e54adf0220b7b40e8533f67762ee6bdfc",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidPrecisionBits.lean": "eddf511fa5cccd1253b63c5f80008626e4ebbaf4a28c0975593b8016cca0b51c",
+    "prove2me/mission_goal/Checks/Check_Conditioning.lean": "6efd3d3174258855fb6f32a5a4f6eca476678ffea9a49a1a928468b6c9cc3df8",
+    "prove2me/mission_goal/Checks/Test_Conditioning.lean": "c08d5398324cb1afe67a42e996c38edc04964180528a35106838ffeaf1d7e9d0",
+    "zwick/check_conditioning.py": "54aa2047d806610b5b9b52ddb91c30c1adf20d44032e1c1c4e89228e163bcfa1"
+  },
+  "fresh_audited_declarations": 32,
+  "fresh_runtime_groups": 13,
+  "new_admissions": 0,
+  "full_solver_complete": false
+}
