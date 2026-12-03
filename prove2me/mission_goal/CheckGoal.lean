@@ -26,6 +26,10 @@ example : PNPMission.GapHardness → PNPMission.PEqNP := solution
 #print axioms PNPMission.Link.SatProof.sat_in_np_of_parts
 #print axioms PNPMission.Link.Checker.computable
 #print axioms PNPMission.Link.Checker.chk_spec
+#print axioms PNPMission.Link.CLConv.computable
+#print axioms PNPMission.Link.CLTrans.computable
+#print axioms PNPMission.Link.CLTrans.trans_spec
+#print axioms PNPMission.Link.CLHard.cook_levin_hardness_proof
 -- The two mission children are proved from the open parts below.
 #print axioms PNPMission.bhpz_verdicts
 #print axioms PNPMission.sat_np_complete

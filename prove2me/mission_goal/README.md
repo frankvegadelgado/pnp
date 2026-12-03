@@ -53,7 +53,7 @@ Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`
 | Theorem | File | Status |
 | --- | --- | --- |
 | `PNPMission.sat_in_np` | `Thm_PNPMission_sat_in_np.lean` | proved from the parts below |
-| `PNPMission.cook_levin_hardness` | `Thm_PNPMission_cook_levin_hardness.lean` | cited: Cook 1971, Levin 1973 |
+| `PNPMission.cook_levin_hardness` | `Thm_PNPMission_cook_levin_hardness.lean` | proved in Lean (`CLHard.lean`) from the proved Prove2Me theorems `PvsNP.finite_work_realization` and `PvsNP.finite_binary_verifiers_reduce_to_sat`, with the input converter `CLConv.lean` and the CNF translator `CLTrans.lean` |
 
 `PNPMission.sat_in_np` (`SatAssembly.lean`): the verifier reads `pairBits x w`, where `w` gives one value per literal occurrence of `x`. Its first stage (`SatStage1.lean`, proved in Lean with its running time) runs the formula automaton (`SatDfa.lean`) on `x`, checks that every clause has a literal made true by its value, and writes one record (variable, value) per occurrence, or a fixed inconsistent pair of records when a check fails. Its output always encodes a list of records whose names are lists of bits (`SatDefs.lean`). The checker then accepts when records with the same name have the same value:
 
@@ -72,6 +72,7 @@ Both children are proved in `Theorems/` from smaller parts in `Theorems/Lemmas/`
 | problems `PNPMission.bhpz_verdicts`, `PNPMission.gap_test_in_P` | statements of `Theorems/Thm_PNPMission_bhpz_verdicts.lean` and `Theorems/Thm_PNPMission_gap_test_in_P.lean` |
 | proof of `PNPMission.bhpz_verdicts` (sketch on the two BHPZ parts) | `Solutions/Sol_PNPMission_bhpz_verdicts.lean` |
 | proof of `PNPMission.sat_np_complete` (sketch on `cook_levin_hardness`) | `Solutions/Sol_PNPMission_sat_np_complete.lean` |
+| proof of `PNPMission.cook_levin_hardness` (on the proved `PvsNP` theorems) | `Solutions/Sol_PNPMission_cook_levin_hardness.lean` |
 | proof of the goal (sketch on `bhpz_verdicts` and `sat_np_complete`) | `Solutions/Sol_PNPMission_p_eq_np_of_gap_hardness.lean` |
 | proof of `PNPMission.gap_test_in_P` (sketch on `bhpz_verdicts`) | `Solutions/Sol_PNPMission_gap_test_in_P.lean` |
 
