@@ -23,10 +23,10 @@ theorem steps_bound (k N : ℕ) (V W : ℝ) (hV : 0 < V)
     (N : ℝ) ≤ 2 * ((k : ℝ) + 1) * Real.log (W / V) := by
   have hE := Real.exp_pos ((N : ℝ) * (-1 / (2 * ((k : ℝ) + 1))))
   have hW : 0 < W := by
-    by_contra hw
-    push_neg at hw
-    have := mul_le_mul_of_nonneg_left hw hE.le
-    linarith
+    rcases le_or_lt W 0 with hw | hw
+    · have := mul_le_mul_of_nonneg_left hw hE.le
+      linarith
+    · exact hw
   have hk : (0 : ℝ) < 2 * ((k : ℝ) + 1) := by positivity
   have h1 : V / W ≤ Real.exp ((N : ℝ) * (-1 / (2 * ((k : ℝ) + 1)))) := by
     rw [div_le_iff₀ hW]

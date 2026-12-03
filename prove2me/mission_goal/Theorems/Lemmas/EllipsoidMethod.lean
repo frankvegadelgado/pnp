@@ -79,7 +79,7 @@ theorem cut_subset {k : ℕ} (hk : 2 ≤ k) (c a : Fin k → ℝ) (L : Matrix (F
     ell c L ∩ {x | a ⬝ᵥ (x - c) ≤ 0} ⊆ ell (nextCenter k c a L) (nextMatrix k a L) := by
   unfold ell
   rintro x ⟨⟨u, hu, rfl⟩, hcut⟩
-  simp only [Set.mem_setOf_eq] at hcut
+  simp only [Set.mem_ofPred_eq] at hcut
   rw [add_sub_cancel_left, Matrix.dotProduct_mulVec] at hcut
   have hd : (1 : ℝ) < k := by
     have : (2 : ℝ) ≤ k := by exact_mod_cast hk

@@ -103,9 +103,7 @@ theorem halfBall_subset_inexact {k : ℕ} (d α γ θ : ℝ) (hd : 1 < d) (hα :
     have kG : γ * γ⁻¹ = 1 := mul_inv_cancel₀ hγ0
     have k2 : d / (d + 1) * c = s + θ / (d + 1) := by
       rw [hc]
-      first
-        | (field_simp; ring)
-        | field_simp
+      field_simp
     have hev : e ⬝ᵥ γ⁻¹ • v0 = γ⁻¹ * c := by
       rw [dotProduct_smul, hev0, smul_eq_mul]
     unfold stepMapI
@@ -145,8 +143,8 @@ theorem volume_factor_inexact (k : ℕ) (hk : 2 ≤ k) (α γ μ : ℝ) (hμ : 0
     rw [le_div_iff₀ (by positivity)]
     nlinarith [mul_nonneg (mul_nonneg (by linarith : (0 : ℝ) ≤ (k : ℝ) - 1)
       (by linarith : (0 : ℝ) ≤ (k : ℝ))) hμ]
-  have hsplit : -1 / ((k : ℝ) + 1) = -1 / (2 * ((k : ℝ) + 1)) - 1 / (2 * ((k : ℝ) + 1)) := by
-    ring
+  have hsplit : 1 / ((k : ℝ) + 1) = 2 * (1 / (2 * ((k : ℝ) + 1))) := by
+    rw [mul_one_div, ← div_div, div_self two_ne_zero]
   calc (γ ^ k * (α ^ (k - 1) * ((k : ℝ) / ((k : ℝ) + 1)))) ^ 2
       = (γ ^ 2) ^ k * ((α ^ 2) ^ (k - 1) * ((k : ℝ) / ((k : ℝ) + 1)) ^ 2) := by ring
     _ ≤ (1 + μ) ^ k *

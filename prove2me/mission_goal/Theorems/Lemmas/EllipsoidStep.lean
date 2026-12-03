@@ -100,9 +100,7 @@ theorem halfBall_subset {k : ℕ} (d α : ℝ) (hd : 1 < d) (hα : 0 < α)
     have k1 : α * (1 / α) = 1 := by rw [mul_one_div, div_self hα0]
     have k2 : d / (d + 1) * c = s + 1 / (d + 1) := by
       rw [hc]
-      first
-        | (field_simp; ring)
-        | field_simp
+      field_simp
     unfold stepMap
     rw [hev, hv, hw]
     ext i
