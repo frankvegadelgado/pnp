@@ -30,7 +30,7 @@ for filename,expected in [('Check_SdpRepair.lean',4),('Check_SdpIntegration.lean
                           ('Check_SdpBalls.lean',7),('Check_SdpLevelBox.lean',4),
                           ('Check_EllipsoidStep.lean',3),('Check_EllipsoidVolume.lean',4),
                           ('Check_EllipsoidMethod.lean',6),('Check_EllipsoidCount.lean',4),
-                          ('Check_EllipsoidBox.lean',5)]:
+                          ('Check_EllipsoidBox.lean',5),('Check_EllipsoidBridge.lean',6)]:
     output=run(['lake','env','lean','Checks/'+filename])
     reports=re.findall(r'depends on axioms:\s*\[([^]]*)\]',output)
     none=len(re.findall(r'does not depend on any axioms',output))

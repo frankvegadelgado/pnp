@@ -47,7 +47,7 @@ jobs:
           Theorems.Lemmas.SdpBalls Theorems.Lemmas.SdpLevelBox
           Theorems.Lemmas.EllipsoidStep Theorems.Lemmas.EllipsoidVolume
           Theorems.Lemmas.EllipsoidMethod Theorems.Lemmas.EllipsoidCount
-          Theorems.Lemmas.EllipsoidBox
+          Theorems.Lemmas.EllipsoidBox Theorems.Lemmas.EllipsoidBridge
       - name: Check submission axioms
         run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done
       - name: Strict optimizer interface and analytic dependency audit
