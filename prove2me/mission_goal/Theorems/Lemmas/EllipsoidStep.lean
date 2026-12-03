@@ -26,7 +26,7 @@ open Matrix
 namespace PNPMission.Ellipsoid
 
 /-- The affine map whose image of the unit ball is the next ellipsoid. -/
-def stepMap {k : ℕ} (d α : ℝ) (e v : Fin k → ℝ) : Fin k → ℝ :=
+noncomputable def stepMap {k : ℕ} (d α : ℝ) (e v : Fin k → ℝ) : Fin k → ℝ :=
   α • v + ((d / (d + 1) - α) * (e ⬝ᵥ v)) • e - (1 / (d + 1)) • e
 
 theorem self_dot_nonneg {k : ℕ} (w : Fin k → ℝ) : 0 ≤ w ⬝ᵥ w :=
@@ -118,13 +118,11 @@ theorem volume_factor_sq (n : ℕ) (hn : 2 ≤ n) :
   have hx0 : (n : ℝ) ^ 2 - 1 ≠ 0 := hx.ne'
   have hd1 : (n : ℝ) + 1 ≠ 0 := by intro h; linarith
   have e1 : (n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1) = 1 / ((n : ℝ) ^ 2 - 1) + 1 := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have e2 : (n : ℝ) / ((n : ℝ) + 1) = -1 / ((n : ℝ) + 1) + 1 := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   have h1 : (n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1) ≤ Real.exp (1 / ((n : ℝ) ^ 2 - 1)) := by
     rw [e1]
     exact Real.add_one_le_exp _
@@ -136,9 +134,8 @@ theorem volume_factor_sq (n : ℕ) (hn : 2 ≤ n) :
   have hcast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
     rw [Nat.cast_sub (by omega), Nat.cast_one]
   have hcoef : ((n : ℝ) - 1) * (1 / ((n : ℝ) ^ 2 - 1)) = 1 / ((n : ℝ) + 1) := by
-    first
-      | (field_simp; ring)
-      | field_simp
+    field_simp
+    ring
   calc ((n : ℝ) ^ 2 / ((n : ℝ) ^ 2 - 1)) ^ (n - 1) * ((n : ℝ) / ((n : ℝ) + 1)) ^ 2
       ≤ Real.exp (1 / ((n : ℝ) ^ 2 - 1)) ^ (n - 1) * Real.exp (-1 / ((n : ℝ) + 1)) ^ 2 :=
         mul_le_mul h1' h2' (by positivity) (by positivity)
