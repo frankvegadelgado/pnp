@@ -3415,7 +3415,7 @@ theorem sat_in_np_of_parts
   refine ⟨{z | chk (gRaw z) = true}, Polynomial.X,
     ⟨chk ∘ gRaw, fun z => Iff.rfl, Turing.TM2ComputableInPolyTime.comp_of_polytime mg mc⟩, ?_⟩
   intro x
-  simp only [Polynomial.eval_X, Set.mem_setOf_eq]
+  simp only [Polynomial.eval_X, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨φ, rfl, σ, hσ⟩
     refine ⟨(φ.flatten).map (fun l => σ l.1), ?_, ?_⟩

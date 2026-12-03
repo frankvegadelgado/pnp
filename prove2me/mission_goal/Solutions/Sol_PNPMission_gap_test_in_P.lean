@@ -1673,13 +1673,13 @@ theorem rat_threshold (c : ℚ) (m n : ℕ) :
       linarith
     · intro hh
       by_contra hlt
-      push_neg at hlt
+      push Not at hlt
       have := mul_lt_mul_of_pos_left hlt hden
       linarith
   · have hP : c.num.toNat = 0 := Int.toNat_eq_zero.mpr h.le
     have hc : c < 0 := by
       by_contra hc
-      push_neg at hc
+      push Not at hc
       have : (0 : ℚ) ≤ c * c.den := mul_nonneg hc hden.le
       have : (c.num : ℚ) < 0 := by exact_mod_cast h
       linarith
@@ -1694,7 +1694,7 @@ theorem verdictThreshold : PNPMission.ImageTest.VerdictThresholdTest := by
   refine ⟨{w : List Bool | c.num.toNat * w.length ≤ c.den * Counter.cntA w},
     Counter.cnt_inP c.num.toNat c.den, ?_⟩
   intro m Φ σ
-  rw [Set.mem_setOf_eq, cntA_naeVerdicts, List.length_ofFn, rat_threshold]
+  rw [Set.mem_ofPred_eq, cntA_naeVerdicts, List.length_ofFn, rat_threshold]
 
 end PNPMission.Threshold
 
