@@ -1,4 +1,5 @@
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.Data.Nat.Digits.Defs
 import Definitions.Def_PNP_ThmMain_Defs
 
 namespace PNPMission

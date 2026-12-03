@@ -14,7 +14,7 @@ numerical solution becomes an exact feasible one of ratio `(1 - t)(1 - η)`.
 
 This file asserts nothing about the existence of a solver or a machine.
 -/
-import Mathlib
+import Mathlib.Tactic
 import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Instances
 import Definitions.Def_PNPMission_BHPZRelaxation
@@ -62,9 +62,7 @@ theorem idx3 {α β : Type} (f : α → List β) (hf : ∀ a, (f a).length = 3) 
       simp
 
 theorem getD_of {l : List ℕ} {n x : ℕ} (h : l[n]? = some x) : l.getD n 0 = x := by
-  first
-  | simp [List.getD_eq_getElem?_getD, h]
-  | simp [List.getD, h]
+  simp [List.getD_eq_getElem?_getD, h]
 
 theorem occName {m : ℕ} (Ψ : Fin m → Clause ℕ) (i : Fin m) :
     (occVars Ψ).getD (3 * i.val) 0 = (Ψ i).1.1 ∧
@@ -100,7 +98,7 @@ theorem ext_rep {N n : ℕ} (G : Matrix (Fin n) (Fin n) ℚ) (v : Fin N → Fin 
       (1 - t) * PNPMission.BHPZLink.ext (G.submatrix v v) p q := by
   unfold PNPMission.BHPZLink.ext
   simp only [dif_pos (And.intro hp hq)]
-  simp [repairMat, Matrix.one_apply, hne]
+  simp [repairMat, hne]
 
 section
 
@@ -189,7 +187,7 @@ theorem feasible_rep (hG : ∀ k, G k k = 1) (ε δ : ℚ)
             (ε : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ)) +
           ((t : ℝ) - (1 - (t : ℝ)) * (ε : ℝ)) • (1 : Matrix (Fin n) (Fin n) ℝ)).submatrix v v := by
       ext p q
-      by_cases h : v p = v q <;> simp [repairMat, Matrix.one_apply, h] <;> ring
+      by_cases h : v p = v q <;> simp [repairMat, h]
     rw [hM]
     exact ((hpsd.smul h1tR).add ((Matrix.PosSemidef.one :
       (1 : Matrix (Fin n) (Fin n) ℝ).PosSemidef).smul hcoef)).submatrix v

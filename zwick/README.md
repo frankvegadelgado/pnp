@@ -1,3 +1,6 @@
+Latest update: see `SDP_OPTIMIZATION_INTERFACE.md` and run
+`python3 zwick/check_sdp_progress.py` for the combined checks.
+
 # Analytic-to-Lean bridge completed; machine proofs incomplete
 
 The local rounding inequality is now proved in the Lean kernel:

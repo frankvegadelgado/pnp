@@ -1,0 +1,22 @@
+{
+  "mission_complete": false,
+  "analytic_bridge_complete": true,
+  "exact_repair_checked": true,
+  "exact_psd_separation_oracles_checked": true,
+  "mission_affine_cuts_checked": true,
+  "mission_objective_level_interface_checked": true,
+  "affine_chart_checked": true,
+  "integral_assignment_witnesses_checked": true,
+  "additive_accuracy_budget_checked": true,
+  "required_additive_accuracy": "m/200000",
+  "threshold_width_halvings": 16,
+  "global_level_decision_algorithm_proved": false,
+  "audited_selected_declarations": 68,
+  "exact_runtime_tests_passed": 39,
+  "new_admissions": 0,
+  "bit_complexity_proved": false,
+  "tm2_runtime_proved": false,
+  "sdp_optimizer_complete": false,
+  "deterministic_rounding_machine_complete": false,
+  "lean_toolchain": "4.33.1"
+}

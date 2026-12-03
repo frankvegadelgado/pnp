@@ -12,7 +12,9 @@ and, for every clause, the three literal correlations `a, b, d` satisfy the four
 pairwise correlations of a distribution on the eight `±1` assignments of the clause. The relaxed
 value of a clause is `(3 - a - b - d)/4`.
 -/
-import Mathlib
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Algebra.Order.Star.Real
+import Mathlib.Tactic
 import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Instances
 open PNP.Gadget PNP.Semantics

@@ -1,0 +1,8 @@
+[
+  ".github/workflows/mission-goal.yml",
+  "ZWICK_PROGRESS.md",
+  "zwick/README.md",
+  "zwick/SDP_ORACLE_PROGRESS.md",
+  "zwick/check_sdp_progress.py",
+  "zwick/verification/sdp-summary.json"
+]

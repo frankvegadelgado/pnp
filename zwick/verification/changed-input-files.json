@@ -1,0 +1,9 @@
+[
+  "ZWICK_PROGRESS.md",
+  ".github/workflows/mission-goal.yml",
+  "prove2me/mission_goal/Definitions/Def_PNPMission_BHPZRelaxation.lean",
+  "prove2me/mission_goal/Definitions/Def_PNPMission_Instances.lean",
+  "prove2me/mission_goal/Definitions/Def_PNP_ThmMain_Defs.lean",
+  "prove2me/mission_goal/Theorems/Lemmas/BHPZDefs.lean",
+  "prove2me/mission_goal/Theorems/Lemmas/SdpRepair.lean"
+]

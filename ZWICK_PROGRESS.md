@@ -1,14 +1,12 @@
-# Analytic bridge complete; SDP and machine proofs incomplete
+# Current status: mission optimizer interface verified; mission incomplete
 
-`PNPMission.Zwick.analytic_bound` is now a Lean kernel proof of the local
-0.9086 rounding inequality, using rational trigonometric enclosures and a
-finite domain case analysis. It depends only on the standard logical axioms
-`propext`, `Classical.choice`, and `Quot.sound`.
+Read `zwick/SDP_OPTIMIZATION_INTERFACE.md` for the latest work. The mission's
+actual diagonal/local constraints and objective now feed the separation
+oracle. Affine coordinates, integral witnesses and an additive accuracy
+budget are proved. The strict audit passed for 68 selected declarations,
+and 39 exact runtime cases passed.
 
-The SDP solver and deterministic rounding machine have not been proved.
-The original BHPZ lemma holes remain, and this is not a completed mission.
-
-Read `zwick/README.md` for the proof modules, reproduction commands, and exact
-remaining obligations. `zwick/verification/` contains the successful build,
-axiom reports, combined checks, and summary. All original mission files are
-preserved byte for byte; no new `sorry` or custom axioms were introduced.
+The global optimizer and its polynomial TM2 proof remain incomplete, as does
+the deterministic rounding machine. Sixteen bisections are only the required
+threshold-search width budget; correct global level decisions are not proved.
+No new admissions were introduced, and both original BHPZ holes remain.

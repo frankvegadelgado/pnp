@@ -38,5 +38,13 @@ jobs:
           Solutions.Sol_PNPMission_bhpz_verdicts Solutions.Sol_PNPMission_sat_np_complete
           Solutions.Sol_PNPMission_gap_test_in_P Solutions.Sol_PNPMission_cook_levin_hardness
           Theorems.Lemmas.ZwickCore Theorems.Lemmas.ZwickAnalyticBound Theorems.Lemmas.SdpRepair
+          Theorems.Lemmas.SdpSolverPreparation Theorems.Lemmas.SdpEncodingBounds
+          Theorems.Lemmas.SdpZwickBridge Theorems.Lemmas.BHPZDefs
+          Theorems.Lemmas.RationalPsdOracle Theorems.Lemmas.RationalPsdReal
+          Theorems.Lemmas.SdpSeparation Theorems.Lemmas.SdpOracleIntegration
+          Theorems.Lemmas.MissionSdpCuts Theorems.Lemmas.SdpAffineChart
+          Theorems.Lemmas.SdpIntegralWitness Theorems.Lemmas.SdpOptimizationBudget
       - name: Check submission axioms
         run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done
+      - name: Strict optimizer interface and analytic dependency audit
+        run: python3 ../../zwick/check_sdp_progress.py --skip-build
