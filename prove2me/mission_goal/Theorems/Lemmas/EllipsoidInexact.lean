@@ -163,6 +163,7 @@ theorem volume_factor_inexact (k : ℕ) (hk : 2 ≤ k) (α γ μ : ℝ) (hμ : 0
         rw [← Real.exp_add, ← Real.exp_add]
     _ ≤ Real.exp (-1 / (2 * ((k : ℝ) + 1))) := by
         apply Real.exp_le_exp.mpr
+        rw [neg_div, neg_div, hsplit]
         linarith
 
 end PNPMission.Ellipsoid
