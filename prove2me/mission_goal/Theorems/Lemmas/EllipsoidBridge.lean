@@ -48,10 +48,9 @@ theorem affine_cut_box {ι : Type*} [Fintype ι] (w : ι → ℚ) (β : ℚ) (b 
   intro q hqb
   have h := hq q hqb
   show 0 ≤ ∑ i, (w i : ℝ) * (q i : ℝ) + (β : ℝ)
-  have hcast : ((∑ i, w i * q i + β : ℚ) : ℝ) = ∑ i, (w i : ℝ) * (q i : ℝ) + (β : ℝ) := by
-    push_cast
-  rw [← hcast]
-  exact Rat.cast_nonneg.mpr h
+  have h' : (0 : ℝ) ≤ ((∑ i, w i * q i + β : ℚ) : ℝ) := Rat.cast_nonneg.mpr h
+  push_cast at h'
+  exact h'
 
 theorem halfspace_of_cut {k : ℕ} (w c x : Fin k → ℝ) (β : ℝ) (hc : w ⬝ᵥ c + β ≤ 0)
     (hx : 0 ≤ w ⬝ᵥ x + β) : (-w) ⬝ᵥ (x - c) ≤ 0 := by
