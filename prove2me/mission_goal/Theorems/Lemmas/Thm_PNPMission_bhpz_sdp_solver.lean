@@ -1,5 +1,5 @@
 /-
-Cited part of `PNPMission.bhpz_algorithm`: solving the basic semidefinite relaxation.
+Cited part of `PNPMission.bhpz_verdicts`: solving the basic semidefinite relaxation.
 
 The relaxation of an instance `Ψ` with clauses on distinct variables (one vector per literal
 occurrence, `BHPZDefs.lean`) is solved in polynomial time to within a factor `1 - 1/10000` of its

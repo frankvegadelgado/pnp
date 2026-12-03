@@ -1,5 +1,5 @@
 /-
-Definitions for the parts of `PNPMission.bhpz_algorithm`: the basic semidefinite relaxation of
+Definitions for the parts of `PNPMission.bhpz_verdicts`: the basic semidefinite relaxation of
 MAX NAE-3SAT with one vector per literal occurrence, with rational entries, and the bit encoding
 of a rational matrix.
 

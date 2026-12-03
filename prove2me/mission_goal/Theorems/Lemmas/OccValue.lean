@@ -1,5 +1,5 @@
 /-
-The occurrence-value machine used by `PNPMission.bhpz_algorithm`. Everything here is proved in Lean.
+The occurrence-value machine used by `PNPMission.bhpz_verdicts`. Everything here is proved in Lean.
 
 The machine reads `pairBits x bits`, where `x` encodes an instance and `bits` lists one value per
 literal occurrence, in clause order. For every literal of `x` it skips the variable, reads the

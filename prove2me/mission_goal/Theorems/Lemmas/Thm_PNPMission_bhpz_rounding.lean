@@ -1,5 +1,5 @@
 /-
-Cited part of `PNPMission.bhpz_algorithm`: the rounding of Brakensiek, Huang, Potechin and Zwick.
+Cited part of `PNPMission.bhpz_verdicts`: the rounding of Brakensiek, Huang, Potechin and Zwick.
 
 Their rounding of a feasible solution of the basic relaxation satisfies, in expectation, at least
 `α ≈ 0.9089` times the relaxed value of every clause on distinct variables. The value given to an

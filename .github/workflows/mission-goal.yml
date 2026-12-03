@@ -30,3 +30,12 @@ jobs:
         run: lake build Solutions.Sol_PNPMission_p_eq_np_of_gap_hardness
       - name: Check goal type and axioms
         run: lake env lean CheckGoal.lean
+      - name: Build Prove2Me submission files
+        run: >-
+          lake build Definitions.Def_PNPMission_BHPZRelaxation
+          Theorems.Thm_PNPMission_bhpz_sdp_solver Theorems.Thm_PNPMission_bhpz_rounding
+          Theorems.Thm_PNPMission_cook_levin_hardness Theorems.Thm_PNPMission_gap_test_in_P
+          Solutions.Sol_PNPMission_bhpz_verdicts Solutions.Sol_PNPMission_sat_np_complete
+          Solutions.Sol_PNPMission_gap_test_in_P
+      - name: Check submission axioms
+        run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done

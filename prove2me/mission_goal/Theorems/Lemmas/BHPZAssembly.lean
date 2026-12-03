@@ -1,5 +1,5 @@
 /-
-Proof of `PNPMission.bhpz_algorithm` from its parts.
+Proof of `PNPMission.bhpz_verdicts` from its parts.
 
 * `core_of_parts`: the semidefinite solver `S` and the rounding `R` give a machine
   `K = R ∘ (x ↦ pairBits x (S x))` that writes the values of an assignment `σ` at the literal
@@ -61,7 +61,7 @@ private theorem verdict_eq : ∀ a b c : Bool,
     (!(a == b && b == c)) = decide ((if a = b ∧ b = c then 0 else 1) = 1) := by
   decide
 
-/-- `bhpz_algorithm` from the machine `K`, the occurrence-value machine and the verdict
+/-- `bhpz_verdicts` from the machine `K`, the occurrence-value machine and the verdict
 transducer. -/
 theorem bhpz_of_parts
     (hK : ∃ K : List Bool → List Bool, PolyTimeComputable K ∧

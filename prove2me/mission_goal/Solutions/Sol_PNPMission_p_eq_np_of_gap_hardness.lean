@@ -3,7 +3,7 @@ import Definitions.Def_PNP_ThmMain_Defs
 import Definitions.Def_PNPMission_Complexity
 import Definitions.Def_PNPMission_Instances
 import Definitions.Def_PNPMission_Hypotheses
-import Theorems.Thm_PNPMission_bhpz_algorithm
+import Theorems.Thm_PNPMission_bhpz_verdicts
 import Theorems.Thm_PNPMission_sat_np_complete
 import Theorems.Thm_Turing_TM2ComputableInPolyTime_comp_of_polytime
 open PNP.Gadget PNP.Semantics
@@ -741,13 +741,13 @@ namespace PNPMission.ImageTest
 /-! ### The encoded image test from the approximation algorithm
 
 On an encoded image `Ξ(Φ)` the test recovers the encoding of `Φ` and runs the approximation
-algorithm of `bhpz_algorithm` on it. The algorithm writes, for an assignment `σ` of value at least
+algorithm of `bhpz_verdicts` on it. The algorithm writes, for an assignment `σ` of value at least
 `ρ·OPT(Φ)`, one verdict per clause of `Φ` (whether the clause is not-all-equal satisfied by `σ`).
 The test compares the number of `true` verdicts, `val(Φ, σ)`, with a fixed multiple of `m`. The
 extended assignment of `Ξ(Φ)` then has value `v = 3m + val(Φ, σ)`, which lies between
 `0.977·OPT(Ξ(Φ))` and `OPT(Ξ(Φ))`.
 
-`encodedImage_assembly` proves `encoded_image_threshold` from `bhpz_algorithm` and two
+`encodedImage_assembly` proves `encoded_image_threshold` from `bhpz_verdicts` and two
 polynomial-time constructions, stated as the explicit premises `ExtractSpec` and
 `VerdictThresholdTest`. -/
 
@@ -881,7 +881,7 @@ theorem exists_naeOpt {V : Type*} {m : ℕ} (Φ : Fin m → Clause V) : ∃ o, N
     exact naeVal_le Φ σ
   exact ⟨sSup (Set.range (naeVal Φ)), Nat.sSup_mem hne hb, fun b hb' => le_csSup hb hb'⟩
 
-/-- `encoded_image_threshold` from `bhpz_algorithm` and the two polynomial-time constructions. -/
+/-- `encoded_image_threshold` from `bhpz_verdicts` and the two polynomial-time constructions. -/
 theorem encodedImage_assembly
     (bhpz : ∃ (ρ : ℚ) (A : List Bool → List Bool), 908 / 1000 ≤ ρ ∧ PolyTimeComputable A ∧
       ∀ (m : ℕ) (Φ : Fin m → Clause ℕ), (∀ i, Distinct (Φ i)) →
@@ -1785,10 +1785,10 @@ theorem PNPMission.gapHardness_assembly
   rw [heq]
   exact preimage _ f (preimage D red hD hred) hf
 
-/-- Mission reduction using the open child theorems `bhpz_algorithm` and `sat_np_complete`. -/
+/-- Mission reduction using the open child theorems `bhpz_verdicts` and `sat_np_complete`. -/
 theorem solution (h : GapHardness) : PEqNP :=
   PNPMission.gapHardness_assembly
-    (PNPMission.ImageTest.encoded_image_threshold_of_bhpz PNPMission.bhpz_algorithm)
+    (PNPMission.ImageTest.encoded_image_threshold_of_bhpz PNPMission.bhpz_verdicts)
     PNPMission.FormulaRepair.cookLevin_wellFormed
     inP_preimage
     (PNPMission.PairProjection.inNP_of_preimage inP_preimage) h

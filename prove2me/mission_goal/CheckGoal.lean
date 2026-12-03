@@ -27,7 +27,7 @@ example : PNPMission.GapHardness → PNPMission.PEqNP := solution
 #print axioms PNPMission.Link.Checker.computable
 #print axioms PNPMission.Link.Checker.chk_spec
 -- The two mission children are proved from the open parts below.
-#print axioms PNPMission.bhpz_algorithm
+#print axioms PNPMission.bhpz_verdicts
 #print axioms PNPMission.sat_np_complete
 -- The local platform theorem interfaces intentionally expose their outstanding dependencies here.
 #print axioms solution

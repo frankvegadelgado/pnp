@@ -1,5 +1,5 @@
 /-
-Polynomial-time machines used to link `PNPMission.bhpz_algorithm` to its parts. Everything here
+Polynomial-time machines used to link `PNPMission.bhpz_verdicts` to its parts. Everything here
 is proved in Lean.
 
 * `Pairing.pairing_closed`: a machine for `f` gives a machine for `x ↦ pairBits x (f x)`.
