@@ -1,0 +1,30 @@
+{
+  "input_archive": "Solution-SdpNumerical-correctness.zip",
+  "modified_previous_files": [
+    ".github/workflows/mission-goal.yml",
+    "README.md",
+    "ZWICK_PROGRESS.md",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalPsdOracle.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalPsdReal.lean",
+    "zwick/SDP_NUMERICAL_OPTIMIZER.md",
+    "zwick/SDP_ORACLE_PROGRESS.md",
+    "zwick/check_sdp_progress.py",
+    "zwick/verification/sdp-summary.json"
+  ],
+  "added_files": [
+    "prove2me/mission_goal/Checks/Check_OutputRounding.lean",
+    "prove2me/mission_goal/Checks/Test_OutputRounding.lean",
+    "prove2me/mission_goal/Checks/Test_PsdMaterialization.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalGrid.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/SdpOutputRounding.lean",
+    "zwick/SDP_OUTPUT_ROUNDING.md",
+    "zwick/verification/compact-output-audit.log",
+    "zwick/verification/compact-output-build.log",
+    "zwick/verification/compact-output-changes.json",
+    "zwick/verification/psd-materialization-codegen.txt"
+  ],
+  "modified_previous_lean_files": [
+    "prove2me/mission_goal/Theorems/Lemmas/RationalPsdOracle.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalPsdReal.lean"
+  ]
+}

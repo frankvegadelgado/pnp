@@ -49,7 +49,20 @@ jobs:
           Theorems.Lemmas.EllipsoidMethod Theorems.Lemmas.EllipsoidCount
           Theorems.Lemmas.EllipsoidBox Theorems.Lemmas.EllipsoidBridge
           Theorems.Lemmas.EllipsoidSdp Theorems.Lemmas.EllipsoidInexact
+          Theorems.Lemmas.RationalSqrt Theorems.Lemmas.EllipsoidRationalParameters
+          Theorems.Lemmas.RationalEllipsoidStep Theorems.Lemmas.RationalEllipsoidIteration Theorems.Lemmas.EllipsoidLevelSearch
+          Theorems.Lemmas.EllipsoidSearchVolume Theorems.Lemmas.EllipsoidSearchBox
+          Theorems.Lemmas.EllipsoidGlobalLevel Theorems.Lemmas.RationalSdpOptimizer
+          Theorems.Lemmas.RationalGrid Theorems.Lemmas.SdpOutputRounding
+          Theorems.Lemmas.EllipsoidStateRounding Theorems.Lemmas.EllipsoidAutoRounding
+          Theorems.Lemmas.EllipsoidPrecision
       - name: Check submission axioms
         run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done
       - name: Strict optimizer interface and analytic dependency audit
         run: python3 ../../zwick/check_sdp_progress.py --skip-build
+      - name: Strict intermediate rounding audit
+        run: python3 ../../zwick/check_intermediate_rounding.py --skip-build
+      - name: Strict automatic inverse and rounding audit
+        run: python3 ../../zwick/check_auto_rounding.py --skip-build
+      - name: Strict guaranteed precision audit
+        run: python3 ../../zwick/check_precision_rounding.py --skip-build

@@ -1,0 +1,32 @@
+{
+  "lean_section_unchanged": true,
+  "lean_section_sha256": "e0039c35ee7f5346a0a17b17d56a6fb36159d9f4a35a6b79db5f669d3e126c53",
+  "lean_source_files_unchanged": 145,
+  "citations_resolved": [
+    "BHPZ",
+    "Hastad2001",
+    "MahajanRamesh1999",
+    "VegaMission",
+    "VegaProve2Me",
+    "VegaRepository",
+    "Zwick1999"
+  ],
+  "labels_and_references_resolved": true,
+  "latex_environments_balanced": true,
+  "converse_witness_scores": [
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3,
+    3
+  ],
+  "exact_arithmetic_checks_passed": true,
+  "latex_compiled": false,
+  "changed_files": [
+    "doc/paper.tex",
+    "doc/biblio.bib"
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "baseline_archive": "Solution-SdpIntermediate-rounding.zip",
+  "baseline_sha256": "f9d83448251f92c76b3c998260f75640825b8a3a80797b8df600ad7e4932171b",
+  "pre_existing_source_files_compared": 138,
+  "pre_existing_lean_files_unchanged": true,
+  "latex_and_bibtex_unchanged": true,
+  "latex_compiled": false,
+  "changed_pre_existing_source_files": [],
+  "new_file_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/RationalGaussJordan.lean": "11dbe33cc5c66fb8eca33203c24d6afd2af3bb5be48ca7432b73000d1b95260c",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalGaussJordanComplete.lean": "63758e98f93e5df8605d5d8a591b3f551b77c3010bc20f4085148c9694db28f2",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidAutoRounding.lean": "af4cfa647220b374c969d1b8e00871c3ac0de7c9f4de3fef097484a3fcf14ae5",
+    "prove2me/mission_goal/Checks/Check_AutoRounding.lean": "3b85c3ac95fa8bd9647e4fe5ea512542860c6453497705da83242d53cfaf83ad",
+    "prove2me/mission_goal/Checks/Test_AutoRounding.lean": "9c4015125dcdcb81a90ba1651b8ef90a2dab865205c35175d551fc9a0b5be8a3",
+    "zwick/check_auto_rounding.py": "cb96dd6bb55f48a93c9d9adb94c96fe6e46136c406976367dd264d56a59c8d4a"
+  }
+}

@@ -1,0 +1,25 @@
+import Theorems.Lemmas.RationalEllipsoidIteration
+#print axioms PNPMission.RationalSqrt.precision_pos
+#print axioms PNPMission.RationalSqrt.upperSqrt_spec
+#print axioms PNPMission.RationalSqrt.precision_error
+#print axioms PNPMission.RationalSqrt.relativeUpperSqrt_spec
+#print axioms PNPMission.Ellipsoid.rationalMu_spec
+#print axioms PNPMission.Ellipsoid.rationalAlpha_spec
+#print axioms PNPMission.Ellipsoid.rationalGamma_spec
+#print axioms PNPMission.Ellipsoid.normUpper_spec
+#print axioms PNPMission.Ellipsoid.rationalStepMatrix_cast
+#print axioms PNPMission.Ellipsoid.rationalStepShift_cast
+#print axioms PNPMission.Ellipsoid.rationalStep_apply
+#print axioms PNPMission.Ellipsoid.rationalStep_contains
+#print axioms PNPMission.Ellipsoid.rationalStep_det
+#print axioms PNPMission.Ellipsoid.rationalStep_det_pos
+#print axioms PNPMission.Ellipsoid.rationalStep_volume_factor
+#print axioms PNPMission.Ellipsoid.rationalStep_volume
+#print axioms PNPMission.Ellipsoid.castVector_add
+#print axioms PNPMission.Ellipsoid.castVector_mulVec
+#print axioms PNPMission.Ellipsoid.castVector_vecMul
+#print axioms PNPMission.Ellipsoid.castMatrix_mul
+#print axioms PNPMission.Ellipsoid.rationalNext_apply
+#print axioms PNPMission.Ellipsoid.rationalNext_contains
+#print axioms PNPMission.Ellipsoid.rationalNext_det_ne_zero
+#print axioms PNPMission.Ellipsoid.rationalNext_volume

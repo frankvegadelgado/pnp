@@ -22,7 +22,7 @@
 \maketitle
 
 \begin{abstract}
-A MAX-XOROR clause has the form $\ell_1\vee(\ell_2\oplus\ell_3)$ for literals $\ell_1,\ell_2,\ell_3$. We construct a four-clause gadget with three fresh auxiliary variables that replaces each clause of MAX NAE-3SAT: exactly three of the four clauses are satisfied when the three input literals are equal, and all four are satisfied otherwise. Because the auxiliary variables are distinct per gadget, every resulting clause acts on three distinct variables with unrestricted literal signs, matching the standard distinct-variable MAX-CSP convention. This yields an exact affine shift $\mathrm{OPT}(\Xi(\Phi)) = 3m + \mathrm{OPT}(\Phi)$ on the image family $\mathcal{F}$ of the reduction, where $m$ is the number of MAX NAE-3SAT clauses. Combining this shift with the polynomial-time approximation algorithm of Brakensiek, Huang, Potechin, and Zwick (ratio $\rho \approx 0.9089$) gives a polynomial-time algorithm with approximation ratio at least $0.977$ on $\mathcal{F}$. By contrast, H\aa stad's pairwise-independent predicate theorem establishes optimal $(1-\varepsilon)$ versus $(3/4+\varepsilon)$ approximation resistance for general distinct-variable MAX-XOROR via Long Code PCPs. We verify that every instance in $\mathcal{F}$ satisfies H\aa stad's syntactic preconditions and quantify the resulting structural gap: every instance in $\mathcal{F}$ has optimum at least $15/16$ of its clauses, so any soundness parameter $n$ realized inside $\mathcal{F}$ satisfies $n \ge 15/16$, which excludes H\aa stad's soundness $3/4+\varepsilon$ for every $\varepsilon < 3/16$; and if a gap with $n < 0.977\,y$ can be realized inside the structured subfamily $\mathcal{F}$, then $\mathrm{P}=\mathrm{NP}$. Lean~4 formally verifies the finite gadget valuation, variable distinctness, and ratio inequalities, with the core arithmetic theorems cross-checked via \texttt{lake comparator}.
+A MAX-XOROR clause has the form $\ell_1\vee(\ell_2\oplus\ell_3)$ for literals $\ell_1,\ell_2,\ell_3$. We construct a four-clause gadget with three fresh auxiliary variables that replaces each clause of MAX NAE-3SAT: the maximum number of satisfied gadget clauses is three when the input literals are equal and four otherwise. Because the auxiliary variables are distinct per gadget, every resulting clause acts on three distinct variables with unrestricted literal signs, matching the standard distinct-variable MAX-CSP convention. This yields an exact affine shift $\mathrm{OPT}(\Xi(\Phi)) = 3m + \mathrm{OPT}(\Phi)$ on the image family $\mathcal{F}$ of the reduction, where $m$ is the number of MAX NAE-3SAT clauses. Combining this shift with a deterministic $0.908$-approximation obtained from Zwick's outward-rotation algorithm gives a polynomial-time algorithm with approximation ratio at least $0.977$ on $\mathcal{F}$. By contrast, H\aa stad's theorem for the OXR predicate establishes optimal $(1-\varepsilon)$ versus $(3/4+\varepsilon)$ approximation resistance for general MAX-XOROR via Long Code PCPs. We verify that every instance in $\mathcal{F}$ satisfies H\aa stad's syntactic preconditions and quantify the resulting structural gap: every instance in $\mathcal{F}$ has optimum at least $15/16$ of its clauses, so any soundness parameter $n$ realized inside $\mathcal{F}$ satisfies $n \ge 15/16$, which excludes H\aa stad's soundness $3/4+\varepsilon$ for every $\varepsilon < 3/16$; and if a gap with $n < 0.977\,y$ can be realized inside the structured subfamily $\mathcal{F}$, then $\mathrm{P}=\mathrm{NP}$. Lean~4 formally verifies the finite gadget valuation, variable distinctness, and ratio inequalities, with the core arithmetic theorems cross-checked via \texttt{lake comparator}.
 \end{abstract}
 
 \section{Definitions and Cited Algorithmic Result}\label{sec:defs}
@@ -30,9 +30,14 @@ A \emph{literal} is a Boolean variable or its negation. An instance $\Phi$ of MA
 
 An instance $\Xi$ of MAX-XOROR is a list of clauses $(\ell_1,\ell_2,\ell_3)$ of literals on three distinct variables; a clause is satisfied by an assignment if $\ell_1=1$ or $\ell_2\oplus\ell_3=1$ (where $\oplus$ denotes addition modulo $2$). The quantities $\mathrm{val}(\Xi,\tau)$ and $\mathrm{OPT}(\Xi)$ are defined analogously, and $|\Xi|$ denotes the number of clauses in $\Xi$.
 
-\begin{theorem}[Brakensiek, Huang, Potechin, and Zwick, 2025~\cite{BHPZ}]\label{thm:alg}
-There is a polynomial-time algorithm that returns, for every instance $\Phi$ of MAX NAE-3SAT, an assignment $\sigma$ with $\mathrm{val}(\Phi,\sigma)\ge\rho\,\mathrm{OPT}(\Phi)$, where $\rho\approx0.9089$. In particular, $\rho\ge0.908$.
+\begin{theorem}[Deterministic approximation guarantee~\cite{Zwick1999,MahajanRamesh1999}]\label{thm:alg}
+There is a deterministic polynomial-time algorithm that returns, for every instance $\Phi$ of MAX NAE-3SAT, an assignment $\sigma$ with $\mathrm{val}(\Phi,\sigma)\ge\rho\,\mathrm{OPT}(\Phi)$, where $\rho=0.908$.
 \end{theorem}
+
+Zwick's outward-rotation algorithm~\cite{Zwick1999}, Theorem~4.1, has approximation ratio about $0.908718$. The paragraph following that theorem explains that the algorithm can be derandomized using the method of Mahajan and Ramesh~\cite{MahajanRamesh1999}. The smaller rational constant in Theorem~\ref{thm:alg} leaves room for numerical approximation. Brakensiek, Huang, Potechin, and Zwick~\cite{BHPZ} subsequently improved the approximation ratio to about $0.9089$; the argument below needs only the earlier deterministic $0.908$ guarantee.
+
+\paragraph{Outward rotation and the analytic inequality.}
+The outward-rotation construction is also the source of the rounding approach used in the accompanying formalization. For unit vectors representing variables, adjoining a separate orthogonal noise direction to each variable changes the correlation between distinct variables from $t$ to $ct$, where $c$ is the squared cosine of the rotation angle; occurrences of the same variable share that direction. A random hyperplane then separates the two rotated vectors with probability $\arccos(ct)/\pi$. This explains the arccosine expression in the local rounding analysis. An expectation bound alone is not a deterministic algorithm: the polynomial-time derandomization is a separate ingredient of Theorem~\ref{thm:alg}.
 
 \section{The $3/4$ Threshold for MAX-XOROR in H\aa stad's Literature}\label{sec:hastad}
 To situate our gadget reduction relative to known inapproximability barriers, we review why the predicate $P(x_1,x_2,x_3) = x_1 \vee (x_2 \oplus x_3)$ carries the tight $3/4$ approximation-resistance threshold in H\aa stad's Fourier-analytic PCP framework~\cite{Hastad2001}.
@@ -45,23 +50,23 @@ Consider the Boolean predicate $P : \{0,1\}^3 \to \{0,1\}$ defined by $P(x_1,x_2
 \end{itemize}
 Hence $|P^{-1}(1)| = 6$ out of $8$ triples, so a uniformly random truth assignment satisfies each clause with probability $6/8 = 3/4$.
 
-In H\aa stad's PCP framework (\cite{Hastad2001}, Theorem~6.14 and Section~6.3), a $k$-ary predicate $P : \{0,1\}^k \to \{0,1\}$ with folded literal negations is \emph{approximation resistant}—meaning that for every $\varepsilon > 0$, it is $\mathrm{NP}$-hard to distinguish instances with optimum fraction at least $1-\varepsilon$ from those with optimum fraction at most $|P^{-1}(1)|/2^k + \varepsilon$—whenever $P^{-1}(1)$ supports a probability distribution $\mu$ that is \emph{pairwise independent} (i.e., the first- and second-order Fourier coefficients of $\mu$ vanish on all nonzero characters). For $P(x_1,x_2,x_3) = x_1 \vee (x_2 \oplus x_3)$, the six accepting assignments contain the four odd-parity triples
-\[
-S = \{ (0,0,1), \; (0,1,0), \; (1,0,0), \; (1,1,1) \} \subset P^{-1}(1).
-\]
-The uniform distribution $\mu$ on $S$ has uniform single-bit marginals ($\Pr_\mu[x_i = 1] = 1/2$ for $i \in \{1,2,3\}$) and uniform pairwise marginals ($\Pr_\mu[x_i = a, x_j = b] = 1/4$ for all $1 \le i < j \le 3$ and $a,b \in \{0,1\}$).
+The relevant published hardness statement is H\aa stad's Theorem~6.18 in Section~6.1~\cite{Hastad2001}, which treats this predicate under the name OXR and establishes resistance at the random-assignment threshold even on satisfiable instances. In particular, for every fixed sufficiently small $\varepsilon>0$, the weaker promise of optimum at least $1-\varepsilon$ versus optimum at most $3/4+\varepsilon$ is NP-hard over the general instance class. This is not Theorem~6.14, which concerns longer CNF clauses.
 
-It is important to note that one cannot obtain this $3/4$ soundness bound merely by taking a MAX-3LIN-2 instance and syntactically replacing each parity equation $x_1 \oplus x_2 \oplus x_3 = 1$ with the clause $x_1 \vee (x_2 \oplus x_3)$: a parity-violating assignment such as $(1,0,1)$ or $(1,1,0)$ still satisfies $x_1 \vee (x_2 \oplus x_3)$, so a syntactic clause-by-clause substitution does not preserve soundness. Rather, H\aa stad's Long Code verifier~\cite{Hastad2001} uses $\mu$ directly as the test distribution on three folded Long Code tables—accepting whenever the queried triple lies in $P^{-1}(1)$—and bounds the soundness of any assignment with small noisy influence by the measure of $P^{-1}(1)$ under the uniform product distribution, which is $|P^{-1}(1)|/8 = 6/8 = 3/4$. Consequently, for every $\varepsilon > 0$, it is $\mathrm{NP}$-hard to distinguish general distinct-variable MAX-XOROR instances with $\mathrm{OPT}(\Xi) \ge (1-\varepsilon)|\Xi|$ from those with $\mathrm{OPT}(\Xi) \le (3/4+\varepsilon)|\Xi|$.
+For this particular three-variable predicate, its accepting set contains the odd-parity triples
+\[
+S=\{(0,0,1),(0,1,0),(1,0,0),(1,1,1)\}.
+\]
+The uniform distribution on $S$ has uniform single-bit and pairwise marginals. This elementary observation describes the predicate's structure; the cited OXR theorem supplies the hardness result. Neither this observation nor a clause-by-clause replacement of parity equations proves the required soundness or a restriction of hardness to $\mathcal{F}$.
 
 \subsection{H\aa stad's Structural Preconditions and the Image Subfamily $\mathcal{F}$}
-H\aa stad's $(1-\varepsilon)$ versus $(3/4+\varepsilon)$ inapproximability theorem applies under three structural considerations:
+The following distinctions matter when comparing the general OXR hardness result with the gadget family:
 \begin{enumerate}
-    \item \textbf{Three distinct variables per clause (no variable-repetition degeneracies).} H\aa stad's PCP verifier queries three distinct positions in the Long Code tables corresponding to three distinct variables in the underlying Label Cover instance. Allowing repeated variables inside a single clause—such as $x \vee (x \oplus y)$ or $y \vee (x \oplus x)$—causes the predicate to degenerate into a binary or unary constraint whose random-assignment threshold and approximability change. Requiring three distinct variables per clause prevents such degeneracies.
-    \item \textbf{Free literal negation/polarity.} Folding the Long Code tables over negation produces clauses whose inputs are arbitrary literals (variables or negated variables) rather than strictly monotone variables. Every clause must permit free sign choices on its three distinct variables.
+    \item \textbf{Three distinct variables per clause.} Repeated variables can make a three-input predicate degenerate to a constraint on fewer variables. Proposition~\ref{prop:distinct} verifies the distinct-variable property directly for the gadget family.
+    \item \textbf{Literal polarity.} The problem allows variables and their negations as inputs. The gadget permits arbitrary signs on source and fresh auxiliary literals, although their repeated occurrences across its four clauses remain linked. This syntactic freedom is not an embedding of the general hard instances.
     \item \textbf{Worst-case instances versus the structured gadget image $\mathcal{F}$.} Standard worst-case inapproximability establishes the $(1-\varepsilon)$ versus $(3/4+\varepsilon)$ gap over the full class of distinct-variable MAX-XOROR instances produced by the PCP verifier. When restricting to a structured subfamily $\mathcal{F}$ (the image of a local gadget reduction), the completeness and soundness parameters $(y, n)$ depend on whether hard gap instances embed into $\mathcal{F}$ with $n < 0.977\,y$.
 \end{enumerate}
 
-We prove in Proposition~\ref{prop:hastad_coverage} below (after establishing distinct-variable compatibility in Section~\ref{sec:gadget}) that the gadget image $\mathcal{F}$ satisfies H\aa stad's syntactic preconditions and that any gap-hardness reduction attaining H\aa stad's $3/4$ threshold on $\mathcal{F}$ lies strictly inside the regime $n < 0.977\,y$.
+Proposition~\ref{prop:hastad_coverage} verifies the syntactic compatibility but also gives an obstruction to transferring the general hardness gap: every nonempty instance in $\mathcal{F}$ has optimum fraction at least $15/16$.
 
 \section{The Gadget Construction}\label{sec:gadget}
 For a clause $C=(\ell_1,\ell_2,\ell_3)$ of MAX NAE-3SAT and literals $a,b,c$ of three distinct fresh variables, each of arbitrary sign, let $\Xi_C$ be the four MAX-XOROR clauses
@@ -118,7 +123,7 @@ There is a polynomial-time algorithm that returns, for every $\Xi \in \mathcal{F
 \end{proposition}
 
 \begin{proof}
-Given $\Xi \in \mathcal{F}$, recover $\Phi$ such that $\Xi = \Xi(\Phi)$ and let $m$ be its number of clauses. Invoke the polynomial-time algorithm of Theorem~\ref{thm:alg} on $\Phi$ to obtain an assignment $\sigma$ satisfying $\mathrm{val}(\Phi,\sigma) \ge \rho\,\mathrm{OPT}(\Phi)$, and extend $\sigma$ to $\tau$ via Lemma~\ref{lem:comp}(2). Setting $x = \mathrm{OPT}(\Phi)/m \in [0,1]$, Lemma~\ref{lem:comp}(2) and~(3) give
+If $\Xi$ is empty, any assignment attains its optimum zero. Otherwise, recover $\Phi$ such that $\Xi = \Xi(\Phi)$ and let $m>0$ be its number of clauses. Invoke the polynomial-time algorithm of Theorem~\ref{thm:alg} on $\Phi$ to obtain an assignment $\sigma$ satisfying $\mathrm{val}(\Phi,\sigma) \ge \rho\,\mathrm{OPT}(\Phi)$, and extend $\sigma$ to $\tau$ via Lemma~\ref{lem:comp}(2). Setting $x = \mathrm{OPT}(\Phi)/m \in [0,1]$, Lemma~\ref{lem:comp}(2) and~(3) give
 \[
 \frac{\mathrm{val}(\Xi,\tau)}{\mathrm{OPT}(\Xi)} \;\ge\; \frac{3m + \rho\,\mathrm{OPT}(\Phi)}{3m + \mathrm{OPT}(\Phi)} \;=\; \frac{3 + \rho x}{3 + x}.
 \]
@@ -134,38 +139,64 @@ and therefore, using $\rho \ge 0.908$,
 
 We now compare the syntactic structure and approximation ratio of $\mathcal{F}$ against H\aa stad's worst-case $3/4$ approximation-resistance regime.
 
-\begin{proposition}[Precondition Satisfaction and Quantitative Comparison with H\aa stad's $3/4$ Threshold~\cite{Hastad2001}]\label{prop:hastad_coverage}
-Every instance $\Xi \in \mathcal{F}$ satisfies H\aa stad's syntactic preconditions for MAX-XOROR—namely, every clause acts on three distinct variables and permits arbitrary literal polarity. Moreover, any polynomial-time gap reduction into $\mathcal{F}$ achieving completeness $y$ and soundness $n$ with ratio $n/y \le 3/4$ (in particular, H\aa stad's $(1-\varepsilon)$ versus $(3/4+\varepsilon)$ parameters for any $0 < \varepsilon < \frac{0.227}{1.977} \approx 0.1148$) satisfies $n < 0.977\,y$ and thus satisfies the hypothesis of Theorem~\ref{thm:main}. Finally, every $\Xi \in \mathcal{F}$ satisfies $\mathrm{OPT}(\Xi) \ge \frac{15}{16}|\Xi|$; hence a reduction into $\mathcal{F}$ that maps some formula to an instance $\Xi$ with $|\Xi| > 0$ and $\mathrm{OPT}(\Xi) \le n\,|\Xi|$ has $n \ge \frac{15}{16}$, and in particular soundness $\frac{3}{4}+\varepsilon$ with $0 < \varepsilon < \frac{3}{16}$ is not realized on $\mathcal{F}$.
+\begin{proposition}[Syntactic Compatibility and Limits of Gap Transfer]\label{prop:hastad_coverage}
+Every instance in $\mathcal{F}$ has three distinct variables per clause and uses literals with unrestricted signs. Moreover,
+\[
+\mathrm{OPT}(\Xi)\ge\frac{15}{16}|\Xi|\qquad(\Xi\in\mathcal{F}).
+\]
+Consequently, a nonempty soundness instance with $\mathrm{OPT}(\Xi)\le n|\Xi|$ requires $n\ge15/16$. H\aa stad's general-instance soundness $3/4+\varepsilon$ therefore cannot occur in this family when $\varepsilon<3/16$.
 \end{proposition}
 
 \begin{proof}
-By definition of $\mathcal{F}$, any $\Xi \in \mathcal{F}$ has the form $\Xi(\Phi)$ for a MAX NAE-3SAT instance $\Phi$ whose clauses each involve three distinct variables. By Proposition~\ref{prop:distinct}, every clause of $\Xi(\Phi)$ is therefore on three distinct variables, ruling out variable-repetition degeneracies. In addition, the gadget construction allows arbitrary signs on both the source literals of $\Phi$ and the fresh auxiliary literals $(a_i,b_i,c_i)$ (Lemma~\ref{lem:gadget}), matching the free literal-polarity precondition of H\aa stad's Long Code reduction.
-
-For the quantitative threshold, suppose a polynomial-time reduction into $\mathcal{F}$ achieves completeness $y > 0$ and soundness $n \ge 0$ with $n/y \le 3/4$. Since $3/4 = 0.75 < 0.977$, we immediately obtain
+The syntactic claims follow from Proposition~\ref{prop:distinct} and the permitted signs in the construction. A random assignment satisfies a distinct-variable NAE clause with probability $3/4$, so $\mathrm{OPT}(\Phi)\ge3m/4$. The affine optimum identity gives
 \[
-n \;\le\; \frac{3}{4}\,y \;=\; 0.75\,y \;<\; 0.977\,y.
+\mathrm{OPT}(\Xi(\Phi))=3m+\mathrm{OPT}(\Phi)\ge\frac{15m}{4}
+=\frac{15}{16}|\Xi(\Phi)|.
 \]
-Specifically, for H\aa stad's canonical parameters $y = 1 - \varepsilon$ and $n = \frac{3}{4} + \varepsilon$, the strict inequality $\frac{3}{4} + \varepsilon < 0.977(1 - \varepsilon)$ holds whenever $1.977\,\varepsilon < 0.227$, i.e., for every $0 < \varepsilon < \frac{0.227}{1.977}$. Note also that by Lemma~\ref{lem:comp}(3), every $\Xi(\Phi) \in \mathcal{F}$ satisfies $\mathrm{OPT}(\Xi(\Phi)) = 3m + \mathrm{OPT}(\Phi) \ge 3m = \frac{3}{4}|\Xi(\Phi)|$, Moreover, each clause of $\Phi$ is on three distinct variables, so among the $8$ assignments of these variables exactly $2$ make its three literals equal; a uniformly random assignment of the variables of $\Phi$ therefore satisfies each clause with probability $\frac{3}{4}$, and some assignment satisfies at least $\frac{3}{4}m$ clauses, that is, $\mathrm{OPT}(\Phi) \ge \frac{3}{4}m$. Hence $\mathrm{OPT}(\Xi(\Phi)) \ge 3m + \frac{3}{4}m = \frac{15}{16}|\Xi(\Phi)|$. If a reduction maps some formula to $\Xi \in \mathcal{F}$ with $|\Xi| > 0$ and $\mathrm{OPT}(\Xi) \le n\,|\Xi|$, then $\frac{15}{16}|\Xi| \le n\,|\Xi|$, so $n \ge \frac{15}{16}$; since $\frac{3}{4}+\varepsilon < \frac{15}{16}$ for $\varepsilon < \frac{3}{16}$, the soundness $\frac{3}{4}+\varepsilon$ is not realized on $\mathcal{F}$ for these $\varepsilon$.
+For a nonempty soundness instance, dividing $15|\Xi|/16\le n|\Xi|$ by $|\Xi|>0$ gives the necessary bound on $n$.
 \end{proof}
 
+For comparison, the numerical inequality
+\[
+\frac34+\varepsilon<0.977(1-\varepsilon)
+\quad\Longleftrightarrow\quad
+\varepsilon<\frac{227}{1977}
+\]
+holds for the usual general-instance parameters. Every such positive $\varepsilon$ is less than $3/16$, so the corresponding soundness side is absent from the nonempty gadget family. Syntactic compatibility does not transfer the NP-hardness result to $\mathcal{F}$.
+
 \section{The MAX-XOROR Gap-Hardness Hypothesis}\label{sec:main}
-Proposition~\ref{prop:hastad_coverage} shows that instances in $\mathcal{F}$ satisfy H\aa stad's syntactic preconditions and that any reduction into $\mathcal{F}$ matching H\aa stad's $3/4$ approximation-resistance gap lies strictly inside $n < 0.977\,y$, and that every soundness parameter realized on $\mathcal{F}$ is at least $15/16$. We formulate gap hardness on $\mathcal{F}$ with constants $n < 0.977\,y$ as an explicit hypothesis and record its complexity-theoretic consequence.
+The general-instance OXR hardness theorem does not establish hardness on $\mathcal{F}$. We therefore state restricted gap hardness as an additional hypothesis. The deterministic approximation algorithm then gives the following conditional consequence; it does not establish an unconditional equality of complexity classes.
 
 \paragraph{MAX-XOROR Gap-Hardness Hypothesis on $\mathcal{F}$.}
-There exist rational constants $0 \le n < y \le 1$ with $n < 0.977\,y$ and a polynomial-time many-one reduction from Boolean satisfiability to $\mathcal{F}$ that maps satisfiable formulas to instances $\Xi \in \mathcal{F}$ with $\mathrm{OPT}(\Xi) \ge y\,|\Xi|$ and unsatisfiable formulas to instances $\Xi \in \mathcal{F}$ with $\mathrm{OPT}(\Xi) \le n\,|\Xi|$.
+There exist rational constants $0 \le n < y \le 1$ with $n < 0.977\,y$ and a polynomial-time many-one reduction from Boolean satisfiability to the following promise problem on $\mathcal{F}$: every output $\Xi$ is nonempty; satisfiable inputs have $\mathrm{OPT}(\Xi) \ge y\,|\Xi|$; and unsatisfiable inputs have $\mathrm{OPT}(\Xi) \le n\,|\Xi|$.
 
 \begin{theorem}[Conditional Consequence]\label{thm:main}
 Under the MAX-XOROR Gap-Hardness Hypothesis on $\mathcal{F}$, $\mathrm{P} = \mathrm{NP}$.
 \end{theorem}
 
 \begin{proof}
-Fix the rational constants $n, y$ and the polynomial-time reduction supplied by the hypothesis. Given a Boolean formula, apply the reduction to produce $\Xi \in \mathcal{F}$ in polynomial time, run the algorithm of Proposition~\ref{prop:ratio} on $\Xi$ to obtain an assignment $\tau$, and compare $V = \mathrm{val}(\Xi,\tau)$ against the rational threshold $0.977\,y\,|\Xi|$:
+Fix the rational constants $n, y$ and the polynomial-time reduction supplied by the hypothesis. Given a Boolean formula, apply the reduction to produce $\Xi \in \mathcal{F}$ in polynomial time, run the algorithm of Proposition~\ref{prop:ratio} on $\Xi$ to obtain an assignment $\tau$, and compare $V = \mathrm{val}(\Xi,\tau)$ against the rational threshold $0.977\,y\,|\Xi|$. The output is nonempty by hypothesis:
 \begin{itemize}
     \item If the input formula is satisfiable, then $\mathrm{OPT}(\Xi) \ge y\,|\Xi|$, so Proposition~\ref{prop:ratio} guarantees $V \ge 0.977\,\mathrm{OPT}(\Xi) \ge 0.977\,y\,|\Xi|$.
     \item If the input formula is unsatisfiable, then $\mathrm{OPT}(\Xi) \le n\,|\Xi|$, so $V \le \mathrm{OPT}(\Xi) \le n\,|\Xi| < 0.977\,y\,|\Xi|$.
 \end{itemize}
 Thus, testing whether $V \ge 0.977\,y\,|\Xi|$ decides Boolean satisfiability in polynomial time, proving $\mathrm{P} = \mathrm{NP}$.
 \end{proof}
+
+\begin{remark}[Strength of the Additional Hypothesis]\label{rem:strength}
+A negative input has a nonempty soundness image, so Proposition~\ref{prop:hastad_coverage} forces $n\ge15/16$. Together with $n<0.977y$, this implies
+\[
+y>\frac{15/16}{977/1000}=\frac{1875}{1954}\approx0.95957.
+\]
+The nonempty-output requirement is essential: if empty images were allowed, a constant reduction to the empty instance would satisfy both value inequalities without deciding satisfiability.
+
+In fact, in the presence of Theorem~\ref{thm:alg}, the stated restricted gap-hardness hypothesis is equivalent to $\mathrm{P}=\mathrm{NP}$. The forward implication is Theorem~\ref{thm:main}. Conversely, assume $\mathrm{P}=\mathrm{NP}$ and decide satisfiability in polynomial time. Fix $\Phi_+$ to be a single NAE clause, and let
+\[
+\Phi_-=\bigl(\operatorname{NAE}(x,y,z),\operatorname{NAE}(\neg x,y,z),
+\operatorname{NAE}(x,\neg y,z),\operatorname{NAE}(x,y,\neg z)\bigr).
+\]
+Each assignment violates exactly one clause of $\Phi_-$, so its optimum is three. Thus $\Xi(\Phi_+)$ has optimum fraction one and $\Xi(\Phi_-)$ has optimum fraction $15/16$. Output the former on satisfiable inputs and the latter otherwise. This is a polynomial-time reduction satisfying the hypothesis with $y=1$ and $n=15/16<0.977$. Therefore the restricted hardness hypothesis is not a consequence of the distinct-variable and polarity checks, nor is it an independently established proof of $\mathrm{P}=\mathrm{NP}$.
+\end{remark}
 
 \section{Formal Verification in Lean 4}\label{sec:lean}
 The Lean~4 modules \texttt{PNP.Gadget}, \texttt{PNP.Semantics} and \texttt{PNP.CitedResults} (in \texttt{PNP/}) provide machine-checked proofs of the finite case analysis, the variable-distinctness and polarity properties, the composition lemma, and the rational inequalities underlying the reduction.

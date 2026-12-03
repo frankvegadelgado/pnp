@@ -1,5 +1,7 @@
 # A Distinct-Variable MAX-XOROR Gadget and a Conditional P = NP Consequence
 
+Current SDP implementation status is documented in [SDP_OUTPUT_ROUNDING.md](zwick/SDP_OUTPUT_ROUNDING.md). The compact rational output has a proved numerical contract and an O(m^2 log(m+1)) encoded-size bound; polynomial bit complexity, the TM2 solver, and deterministic rounding remain unfinished. This does not complete the mission.
+
 Lean 4 formalization and manuscript (`doc/paper.tex`). A MAX-XOROR clause is `ℓ₁ ∨ (ℓ₂ ⊕ ℓ₃)` for literals `ℓ₁, ℓ₂, ℓ₃`. Four such clauses with three auxiliary variables replace each clause of MAX NAE-3SAT (Lemma `lem:gadget`): three are satisfied when the three literals are equal and all four otherwise, so `OPT(Ξ(Φ)) = 3m + OPT(Φ)` (Lemma `lem:comp`). Proposition `prop:distinct` shows that the fresh literals make every target clause use three distinct variables, and Proposition `prop:hastad_coverage` shows that every image instance satisfies Håstad's syntactic preconditions for $3/4$ approximation resistance on MAX-XOROR while Håstad's $(1 - \varepsilon)$ versus $(3/4 + \varepsilon)$ parameters satisfy `n < 0.977·y` for `0 < ε < 0.227 / 1.977`. Brakensiek–Huang–Potechin–Zwick give a polynomial-time algorithm of ratio `ρ ≈ 0.9089` for MAX NAE-3SAT, hence the image instances have a polynomial-time algorithm of ratio at least `0.977` (Proposition `prop:ratio`). If it is NP-hard to distinguish, on these instances, `OPT ≥ y·|Ξ|` from `OPT ≤ n·|Ξ|` with `n < 0.977·y`, then `P = NP` (Theorem `thm:main`).
 
 ## Background cited, not formalized

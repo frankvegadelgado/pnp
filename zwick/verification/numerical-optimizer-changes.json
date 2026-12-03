@@ -1,0 +1,23 @@
+{
+  "input_archive": "Solution-RationalEllipsoid-checked.zip",
+  "modified_input_files": [
+    ".github/workflows/mission-goal.yml",
+    "README.md",
+    "ZWICK_PROGRESS.md",
+    "zwick/RATIONAL_ELLIPSOID_PROGRESS.md",
+    "zwick/check_sdp_progress.py",
+    "zwick/verification/sdp-summary.json"
+  ],
+  "added_files": [
+    "prove2me/mission_goal/Checks/Check_RationalSdpOptimizer.lean",
+    "prove2me/mission_goal/Checks/Test_RationalSdpOptimizer.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidGlobalLevel.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidSearchBox.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidSearchVolume.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalSdpOptimizer.lean",
+    "zwick/SDP_NUMERICAL_OPTIMIZER.md",
+    "zwick/verification/numerical-optimizer-changes.json",
+    "zwick/verification/numerical-sdp-audit.log",
+    "zwick/verification/numerical-sdp-build.log"
+  ]
+}

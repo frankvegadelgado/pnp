@@ -1,0 +1,17 @@
+{
+  "baseline_archive": "Solution-SdpCompact-output.zip",
+  "baseline_sha256": "d8d8e7098dc85750c7438da40697d379eb7f6a1852e7c45533411dc970caec6f",
+  "pre_existing_source_files_compared": 133,
+  "pre_existing_lean_files_unchanged": true,
+  "latex_and_bibtex_unchanged": true,
+  "latex_compiled": false,
+  "changed_pre_existing_source_files": [],
+  "new_file_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidRoundBounds.lean": "a213327bd3b6c70bc1219e89263d2a1756188e71f04bac6f932a82cfd734a8ed",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidRoundGeometry.lean": "72b845c3babf3a57f8b06013f8a0066e26eda93f09ccb2a5b3a0cea3bcdc7c43",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidStateRounding.lean": "737e7da7e7eb33f50510b819a376779f4e0277a645a510e1cd1e652eea8e1ff1",
+    "prove2me/mission_goal/Checks/Check_IntermediateRounding.lean": "794699e3f6a5abf92c15fe47ed8411a0d6b04c329bf5c186fd7b936212041a76",
+    "prove2me/mission_goal/Checks/Test_IntermediateRounding.lean": "e8162cd68da49be7698eb0333b8aeaa75c0d18c3626e46ea90504cc13b9b53ba",
+    "zwick/check_intermediate_rounding.py": "e44d9ed7f3ec9b7b95f0be9e39aeb7f117724e8ce7f658f04208a03a222456aa"
+  }
+}

@@ -100,8 +100,9 @@ inductive Answer {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) where
   | positive (proof : RationalPSD A)
   | negative (vector : Fin n → ℚ) (proof : quad A vector < 0)
 
-/-- Materialize a finite matrix before a recursive elimination step. This
-avoids repeated evaluation of nested Schur-complement function closures. -/
+/-- Extensional matrix copy retained for compatibility. A function-valued
+return can be arity-expanded by the compiler; executable call sites below
+materialize data first and then call `matrixOfRows`. -/
 def freeze {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) : Matrix (Fin n) (Fin n) ℚ :=
   let rows := Vector.ofFn (fun i => Vector.ofFn (fun j => A i j))
   fun i j => rows[i.val][j.val]
@@ -109,6 +110,21 @@ def freeze {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) : Matrix (Fin n) (Fin n) �
 @[simp] theorem freeze_eq {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) : freeze A = A := by
   ext i j
   simp [freeze]
+
+/-- Materialized array data. The non-function return type forces evaluation
+before constructing a curried matrix lookup. -/
+@[noinline] def materialize {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) : Vector (Vector ℚ n) n :=
+  Vector.ofFn (fun i => Vector.ofFn (fun j => A i j))
+
+/-- A lookup function over already materialized data. The boundary prevents
+inlining the array construction into every entry lookup. -/
+@[noinline] def matrixOfRows {n : ℕ} (rows : Vector (Vector ℚ n) n) : Matrix (Fin n) (Fin n) ℚ :=
+  fun i j => rows[i.val][j.val]
+
+@[simp] theorem matrixOfRows_materialize {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ) :
+    matrixOfRows (materialize A) = A := by
+  ext i j
+  simp [matrixOfRows,materialize]
 
 theorem cons_head_tail {K : Type*} {n : ℕ} (x : Fin (n+1) → K) :
     Fin.cons (x 0) (fun i => x i.succ) = x := by
@@ -141,11 +157,12 @@ def eliminate : (n : ℕ) → (A : Matrix (Fin n) (Fin n) ℚ) →
           intro j
           by_contra hj
           exact hb ⟨j, by simp [bad,hj]⟩
-        match eliminate n (freeze (tail A)) (by
+        let rows := materialize (tail A)
+        match eliminate n (matrixOfRows rows) (by
           intro i j
-          simpa only [freeze_eq,tail] using hs i.succ j.succ) with
+          simpa only [rows,matrixOfRows_materialize,tail] using hs i.succ j.succ) with
         | .positive hp => .positive (by
-            have hp' : RationalPSD (tail A) := by simpa only [freeze_eq] using hp
+            have hp' : RationalPSD (tail A) := by simpa only [rows,matrixOfRows_materialize] using hp
             intro x
             have h := hp' (fun i => x i.succ)
             have hr : rowDot A (fun i => x i.succ) = 0 := by simp [rowDot,hrow]
@@ -153,16 +170,17 @@ def eliminate : (n : ℕ) → (A : Matrix (Fin n) (Fin n) ℚ) →
             rw [cons_head_tail,hz,hr] at he
             simpa [he] using h)
         | .negative v hv => .negative (Fin.cons 0 v) (by
-            have hv' : quad (tail A) v < 0 := by simpa only [freeze_eq] using hv
+            have hv' : quad (tail A) v < 0 := by simpa only [rows,matrixOfRows_materialize] using hv
             rw [quad_cons A hs]
             simpa [neg_div] using hv')
     else
       have ha : 0 < A 0 0 := lt_of_le_of_ne (le_of_not_gt hn) (Ne.symm hz)
-      match eliminate n (freeze (schur A)) (by
+      let rows := materialize (schur A)
+      match eliminate n (matrixOfRows rows) (by
         intro i j
-        simpa only [freeze_eq] using schur_symmetric A hs i j) with
+        simpa only [rows,matrixOfRows_materialize] using schur_symmetric A hs i j) with
       | .positive hp => .positive (by
-          have hp' : RationalPSD (schur A) := by simpa only [freeze_eq] using hp
+          have hp' : RationalPSD (schur A) := by simpa only [rows,matrixOfRows_materialize] using hp
           intro x
           have h := hp' (fun i => x i.succ)
           have he := square_completion A hs hz (x 0) (fun i => x i.succ)
@@ -170,7 +188,7 @@ def eliminate : (n : ℕ) → (A : Matrix (Fin n) (Fin n) ℚ) →
           have hn0 : 0 ≤ A 0 0*(x 0+rowDot A (fun i => x i.succ)/A 0 0)^2 := by positivity
           linarith)
       | .negative v hv => .negative (Fin.cons (-rowDot A v/A 0 0) v) (by
-          have hv' : quad (schur A) v < 0 := by simpa only [freeze_eq] using hv
+          have hv' : quad (schur A) v < 0 := by simpa only [rows,matrixOfRows_materialize] using hv
           rw [square_completion A hs hz]
           simpa [neg_div] using hv')
 

@@ -1,0 +1,63 @@
+Pinned Lean 4.33.1 generated C excerpts. These are code-generation observations,
+not formal TM2 time bounds. The legacy function constructs an array on entry
+lookup. The new data construction and lookup are separate, and elimination
+materializes before its recursive calls.
+
+LEAN_EXPORT lean_object* lp_prove2me_PNPMission_RationalPsd_freeze(lean_object* v_n_254_, lean_object* v_A_255_, lean_object* v_i_256_, lean_object* v_j_257_){
+_start:
+{
+lean_object* v___f_258_; lean_object* v___x_259_; lean_object* v___x_260_; lean_object* v___x_261_; 
+lean_inc(v_n_254_);
+v___f_258_ = lean_alloc_closure((void*)(lp_prove2me_PNPMission_RationalPsd_freeze___lam__1), 3, 2);
+lean_closure_set(v___f_258_, 0, v_A_255_);
+lean_closure_set(v___f_258_, 1, v_n_254_);
+v___x_259_ = l_Array_ofFn___redArg(v_n_254_, v___f_258_);
+v___x_260_ = lean_array_fget(v___x_259_, v_i_256_);
+lean_dec_ref(v___x_259_);
+v___x_261_ = lean_array_fget(v___x_260_, v_j_257_);
+lean_dec(v___x_260_);
+return v___x_261_;
+}
+}
+
+LEAN_EXPORT lean_object* lp_prove2me_PNPMission_RationalPsd_materialize(lean_object* v_n_267_, lean_object* v_A_268_){
+_start:
+{
+lean_object* v___f_269_; lean_object* v___x_270_; 
+lean_inc(v_n_267_);
+v___f_269_ = lean_alloc_closure((void*)(lp_prove2me_PNPMission_RationalPsd_freeze___lam__1), 3, 2);
+lean_closure_set(v___f_269_, 0, v_A_268_);
+lean_closure_set(v___f_269_, 1, v_n_267_);
+v___x_270_ = l_Array_ofFn___redArg(v_n_267_, v___f_269_);
+return v___x_270_;
+}
+}
+
+LEAN_EXPORT lean_object* lp_prove2me_PNPMission_RationalPsd_matrixOfRows___redArg(lean_object* v_rows_271_, lean_object* v_i_272_, lean_object* v_j_273_){
+_start:
+{
+lean_object* v___x_274_; lean_object* v___x_275_; 
+v___x_274_ = lean_array_fget_borrowed(v_rows_271_, v_i_272_);
+v___x_275_ = lean_array_fget_borrowed(v___x_274_, v_j_273_);
+lean_inc(v___x_275_);
+return v___x_275_;
+}
+}
+
+LEAN_EXPORT lean_object* lp_prove2me_PNPMission_RationalPsd_inspect___redArg(lean_object* v_n_1_, lean_object* v_A_2_){
+_start:
+{
+lean_object* v_rows_3_; lean_object* v___x_4_; lean_object* v___x_5_; 
+lean_inc_n(v_n_1_, 2);
+v_rows_3_ = lp_prove2me_PNPMission_RationalPsd_materialize(v_n_1_, v_A_2_);
+v___x_4_ = lean_alloc_closure((void*)(lp_prove2me_PNPMission_RationalPsd_matrixOfRows___boxed), 4, 2);
+lean_closure_set(v___x_4_, 0, v_n_1_);
+lean_closure_set(v___x_4_, 1, v_rows_3_);
+v___x_5_ = lp_prove2me_PNPMission_RationalPsd_eliminate___redArg(v_n_1_, v___x_4_);
+lean_dec(v_n_1_);
+return v___x_5_;
+}
+}
+
+v_rows_505_ = lp_prove2me_PNPMission_RationalPsd_materialize(v_n_497_, v___f_504_);
+v_rows_528_ = lp_prove2me_PNPMission_RationalPsd_materialize(v_n_497_, v___x_527_);

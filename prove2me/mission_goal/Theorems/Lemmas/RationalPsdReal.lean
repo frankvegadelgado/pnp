@@ -41,7 +41,9 @@ theorem rationalPSD_of_realPSD {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
 
 def inspect {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)
     (hs : ∀ i j, A i j = A j i) : Answer A :=
-  (freeze_eq A) ▸ eliminate n (freeze A) (by simpa only [freeze_eq] using hs)
+  let rows := materialize A
+  (matrixOfRows_materialize A) ▸ eliminate n (matrixOfRows rows)
+    (by simpa only [rows,matrixOfRows_materialize] using hs)
 
 /-- Executable exact decision, for a symmetric rational input matrix. -/
 def isPsd {n : ℕ} (A : Matrix (Fin n) (Fin n) ℚ)

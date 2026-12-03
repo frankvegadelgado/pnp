@@ -1,0 +1,25 @@
+{
+  "input": "LICENSE.zip",
+  "modified_input_files": [
+    "ZWICK_PROGRESS.md",
+    ".github/workflows/mission-goal.yml",
+    "zwick/check_sdp_progress.py"
+  ],
+  "added_files": [
+    "prove2me/mission_goal/Checks/Check_LevelSearch.lean",
+    "prove2me/mission_goal/Checks/Check_RationalEllipsoid.lean",
+    "prove2me/mission_goal/Checks/Test_LevelSearch.lean",
+    "prove2me/mission_goal/Checks/Test_RationalEllipsoid.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidLevelSearch.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidRationalParameters.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalEllipsoidIteration.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalEllipsoidStep.lean",
+    "prove2me/mission_goal/Theorems/Lemmas/RationalSqrt.lean",
+    "zwick/RATIONAL_ELLIPSOID_PROGRESS.md",
+    "zwick/verification/level-search-audit.log",
+    "zwick/verification/level-search-build.log",
+    "zwick/verification/level-search-runtime.log",
+    "zwick/verification/rational-components-audit.log",
+    "zwick/verification/rational-iteration-build.log"
+  ]
+}

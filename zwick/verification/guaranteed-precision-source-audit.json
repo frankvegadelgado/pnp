@@ -1,0 +1,16 @@
+{
+  "baseline_archive": "Solution-SdpAutomatic-inverses.zip",
+  "baseline_sha256": "bd5fa2300be7a349c208b0bbb5afdfed17f8a8dd05777611265e9613a7777d81",
+  "pre_existing_source_files_compared": 143,
+  "pre_existing_lean_files_unchanged": true,
+  "latex_and_bibtex_unchanged": true,
+  "latex_compiled": false,
+  "changed_pre_existing_source_files": [],
+  "new_file_sha256": {
+    "prove2me/mission_goal/Theorems/Lemmas/RationalMatrixMass.lean": "7ab631c13914412928d0adedd38c210d0fcd21437ef5b4b68d79ecf3946c4a39",
+    "prove2me/mission_goal/Theorems/Lemmas/EllipsoidPrecision.lean": "98488652d8863125c56652e008c11b5eb6d33817daed5d52ff9f0af767bc8bec",
+    "prove2me/mission_goal/Checks/Check_PrecisionRounding.lean": "6117374974757c3ac3b8054f7319ad3758b3540b362e3f8f144ebd169c721fc6",
+    "prove2me/mission_goal/Checks/Test_PrecisionRounding.lean": "17725fe7498e0f190860416a23eaf1d0306c942277c1c1d1edddec633fcc9c9c",
+    "zwick/check_precision_rounding.py": "68a0cf125d419623eed0d97cd5285a39a763e5f3b9508f5629fe8bbe2daccc99"
+  }
+}

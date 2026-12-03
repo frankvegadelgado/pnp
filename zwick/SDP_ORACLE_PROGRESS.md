@@ -1,3 +1,5 @@
+> Later implementation correction: see `SDP_OUTPUT_ROUNDING.md` for the explicit data-materialization boundary and its regressions.
+
 Historical oracle-stage report. Mission-specific coefficient cuts and
 affine coordinates have since been added; see `SDP_OPTIMIZATION_INTERFACE.md`.
 
