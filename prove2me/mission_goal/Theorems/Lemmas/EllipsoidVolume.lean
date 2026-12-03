@@ -103,6 +103,6 @@ theorem step_volume_ratio (k : ℕ) (hk : 2 ≤ k) (e : Fin k → ℝ) (he : e �
     rw [← pow_le_pow_iff_left₀ hr0 (Real.exp_pos _).le two_ne_zero, hsq, hE, hα2]
     exact volume_factor_sq k hk
   rw [abs_of_nonneg hr0]
-  exact mul_le_mul_right' (ENNReal.ofReal_le_ofReal hle) _
+  exact mul_le_mul_of_nonneg_right (ENNReal.ofReal_le_ofReal hle) (zero_le _)
 
 end PNPMission.Ellipsoid
