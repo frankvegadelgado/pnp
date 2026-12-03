@@ -27,7 +27,7 @@ allowed={'propext','Classical.choice','Quot.sound'}
 count=0
 for filename,expected in [('Check_SdpRepair.lean',4),('Check_SdpIntegration.lean',10),
                           ('Check_ZwickAnalytic.lean',15),('Check_SdpOracle.lean',14),('Check_MissionSdp.lean',25),
-                          ('Check_SdpBalls.lean',7)]:
+                          ('Check_SdpBalls.lean',7),('Check_SdpLevelBox.lean',4)]:
     output=run(['lake','env','lean','Checks/'+filename])
     reports=re.findall(r'depends on axioms:\s*\[([^]]*)\]',output)
     none=len(re.findall(r'does not depend on any axioms',output))
