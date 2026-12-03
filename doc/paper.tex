@@ -164,6 +164,144 @@ For comparison, the numerical inequality
 \]
 holds for the usual general-instance parameters. Every such positive $\varepsilon$ is less than $3/16$, so the corresponding soundness side is absent from the nonempty gadget family. Syntactic compatibility does not transfer the NP-hardness result to $\mathcal{F}$.
 
+\section{A Reduction from 3SAT to MAX-XOROR}\label{sec:threesat}
+An instance $\Phi$ of 3SAT is a list of $m$ clauses $\ell_1\vee\ell_2\vee\ell_3$ of literals on three distinct variables; we write $\mathrm{val}_{\vee}(\Phi,\sigma)$ for the number of clauses satisfied by an assignment $\sigma$ and $\mathrm{OPT}_{\vee}(\Phi)=\max_\sigma\mathrm{val}_{\vee}(\Phi,\sigma)$. For a clause $C=x\vee y\vee z$ of 3SAT and literals $a,b$ of two distinct fresh variables, each of arbitrary sign, let $\Psi_C$ be the three MAX-XOROR clauses
+\[
+x\vee(\bar y\oplus a),\qquad y\vee(a\oplus b),\qquad z\vee(\bar y\oplus b).
+\]
+
+\begin{lemma}[Gadget Valuation for 3SAT]\label{lem:sat_gadget}
+For every assignment of the variables of $C$, the maximum over all assignments of the two fresh variables of the number of satisfied clauses in $\Psi_C$ is $3$ if $C$ is satisfied, and $2$ otherwise.
+\end{lemma}
+
+\begin{proof}
+Write $x,y,z$ for the truth values of the literals of $C$. As in Lemma~\ref{lem:gadget}, the pair of literal values $(a,b)$ ranges over $\{0,1\}^2$ as the assignment to the fresh variables varies, whatever the signs of these literals.
+
+Suppose first that $C$ is not satisfied, so $x=y=z=0$. The three clauses of $\Psi_C$ evaluate to $1\oplus a$, $a\oplus b$ and $1\oplus b$, whose sum $(1\oplus a)+(a\oplus b)+(1\oplus b)$ is even, hence at most $2$; the choice $a=0$, $b=1$ satisfies the first two clauses.
+
+Suppose now that $C$ is satisfied.
+\begin{itemize}
+    \item If $y=1$, choose $a=b=1$: the second clause holds since $y=1$, and the first and third hold since $\bar y\oplus a=\bar y\oplus b=1$.
+    \item If $y=0$ and $x=1$, choose $a=1$, $b=0$: the first clause holds since $x=1$, the second since $a\oplus b=1$, and the third since $\bar y\oplus b=1$.
+    \item If $y=0$, $x=0$ and $z=1$, choose $a=0$, $b=1$: the first clause holds since $\bar y\oplus a=1$, the second since $a\oplus b=1$, and the third since $z=1$.
+\end{itemize}
+In each case, all three clauses of $\Psi_C$ are satisfied.
+\end{proof}
+
+For an instance $\Phi$ of 3SAT with clauses $C_1,\dots,C_m$, let $\Psi(\Phi)$ be the concatenation of $\Psi_{C_1},\dots,\Psi_{C_m}$ using disjoint pairs of fresh variables $(a_i,b_i)$ of arbitrary signs for each clause $C_i$. The transformation $\Phi\mapsto\Psi(\Phi)$ is computable in polynomial time, and $|\Psi(\Phi)|=3m$.
+
+\begin{proposition}[Distinct Variables of $\Psi(\Phi)$]\label{prop:sat_distinct}
+If the three literals of every clause of $\Phi$ are on three distinct variables, then every clause of $\Psi(\Phi)$ is on three distinct variables.
+\end{proposition}
+
+\begin{proof}
+For a source clause $C_i$ on the variables $x,y,z$, the clauses of $\Psi_{C_i}$ are on the variables $\{x,y,a_i\}$, $\{y,a_i,b_i\}$ and $\{z,y,b_i\}$. These are three distinct variables in each case because $x\neq y$, $y\neq z$, $a_i\neq b_i$, and $a_i,b_i$ are fresh.
+\end{proof}
+
+\begin{lemma}[Composition for 3SAT]\label{lem:sat_comp}
+For every instance $\Phi$ of 3SAT with $m$ clauses:
+\begin{enumerate}
+    \item For every assignment $\tau$ of $\Psi(\Phi)$ with restriction $\sigma$ to the variables of $\Phi$, $\mathrm{val}(\Psi(\Phi),\tau)\le 2m+\mathrm{val}_{\vee}(\Phi,\sigma)$.
+    \item Every assignment $\sigma$ of $\Phi$ extends in polynomial time to an assignment $\tau$ of $\Psi(\Phi)$ with $\mathrm{val}(\Psi(\Phi),\tau)=2m+\mathrm{val}_{\vee}(\Phi,\sigma)$.
+    \item $\mathrm{OPT}(\Psi(\Phi))=2m+\mathrm{OPT}_{\vee}(\Phi)$.
+    \item $\Phi$ is satisfiable if and only if $\mathrm{OPT}(\Psi(\Phi))=3m=|\Psi(\Phi)|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The pairs $(a_i,b_i)$ are pairwise disjoint, so for a fixed $\sigma$ the number of satisfied clauses of $\Psi(\Phi)$ is the sum over $i$ of the number of satisfied clauses of $\Psi_{C_i}$, and the $i$-th summand depends only on $(a_i,b_i)$. Lemma~\ref{lem:sat_gadget} bounds it by $2+\mathbf{1}[C_i\text{ is satisfied by }\sigma]$, which gives~(1), and the explicit choices of its proof attain the bound, which gives~(2). Maximizing over $\sigma$ gives~(3). Since $\mathrm{OPT}_{\vee}(\Phi)\le m$ with equality exactly when $\Phi$ is satisfiable, (3) gives~(4).
+\end{proof}
+
+By Lemma~\ref{lem:sat_comp}(4), $\Phi\mapsto\Psi(\Phi)$ is a polynomial-time reduction from 3SAT to deciding whether all clauses of a MAX-XOROR instance on distinct variables can be satisfied simultaneously.
+
+\section{A Reduction from MAX-XOROR to MAX-E3SAT}\label{sec:xoror_sat}
+For a MAX-XOROR clause $D=x\vee(y\oplus z)$ let $\Lambda_D$ be the two 3SAT clauses
+\[
+x\vee y\vee z,\qquad x\vee\bar y\vee\bar z
+\]
+on the variables of $D$. For an instance $\Theta$ of MAX-XOROR with clauses $D_1,\dots,D_m$, let $\Lambda(\Theta)$ be the concatenation of $\Lambda_{D_1},\dots,\Lambda_{D_m}$. No fresh variables are introduced, the transformation $\Theta\mapsto\Lambda(\Theta)$ is computable in polynomial time, and $|\Lambda(\Theta)|=2m$. If the three literals of $D_i$ are on three distinct variables, so are the three literals of each clause of $\Lambda_{D_i}$, since both clauses are on the variables of $D_i$; hence $\Lambda$ maps instances on distinct variables to instances of MAX-E3SAT.
+
+\begin{lemma}[Gadget Valuation for MAX-XOROR]\label{lem:xsat_gadget}
+For every assignment of the variables of $D$, the number of satisfied clauses in $\Lambda_D$ is $1+\mathbf{1}[D\text{ is satisfied}]$.
+\end{lemma}
+
+\begin{proof}
+Write $x,y,z$ for the truth values of the literals of $D$. If $x=1$, both clauses of $\Lambda_D$ hold and $D$ holds. If $x=0$ and $y\neq z$, one of $y,z$ is $1$ and one of $\bar y,\bar z$ is $1$, so both clauses hold, and $D$ holds. If $x=0$ and $y=z$, then exactly one of the two clauses holds ($x\vee y\vee z$ when $y=z=1$, and $x\vee\bar y\vee\bar z$ when $y=z=0$), and $D$ fails.
+\end{proof}
+
+\begin{lemma}[Composition for MAX-XOROR]\label{lem:xsat_comp}
+For every instance $\Theta$ of MAX-XOROR with $m$ clauses:
+\begin{enumerate}
+    \item $\mathrm{val}_{\vee}(\Lambda(\Theta),\sigma)=m+\mathrm{val}(\Theta,\sigma)$ for every assignment $\sigma$.
+    \item $\mathrm{OPT}_{\vee}(\Lambda(\Theta))=m+\mathrm{OPT}(\Theta)$.
+    \item All clauses of $\Theta$ are simultaneously satisfiable if and only if all $2m$ clauses of $\Lambda(\Theta)$ are.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Summing Lemma~\ref{lem:xsat_gadget} over the clauses of $\Theta$ gives~(1). Maximizing~(1) over $\sigma$ gives~(2). Since $\mathrm{val}(\Theta,\sigma)\le m$, (1) gives $\mathrm{val}_{\vee}(\Lambda(\Theta),\sigma)=2m$ if and only if $\mathrm{val}(\Theta,\sigma)=m$, which is~(3).
+\end{proof}
+
+\begin{corollary}[Transfer of Gaps from MAX-XOROR to MAX-E3SAT]\label{cor:xsat_gap}
+Let $\varepsilon\ge0$. If $\mathrm{OPT}(\Theta)\ge(1-\varepsilon)m$, then $\mathrm{OPT}_{\vee}(\Lambda(\Theta))\ge(1-\varepsilon/2)\,|\Lambda(\Theta)|$; if $\mathrm{OPT}(\Theta)\le(3/4+\varepsilon)m$, then
+\[
+\mathrm{OPT}_{\vee}(\Lambda(\Theta))\le\Bigl(\frac78+\frac{\varepsilon}{2}\Bigr)|\Lambda(\Theta)|.
+\]
+In general, a fraction $s$ of satisfiable clauses of $\Theta$ corresponds to the fraction $(1+s)/2$ of $\Lambda(\Theta)$, and $(1+(3/4+\varepsilon))/2=7/8+\varepsilon/2$. Consequently, the NP-hardness of distinguishing distinct-variable MAX-XOROR instances of value at least $1-\varepsilon$ from those of value at most $3/4+\varepsilon$~\cite{Hastad2001} gives, through $\Lambda$, the NP-hardness of distinguishing MAX-E3SAT instances of value at least $1-\varepsilon/2$ from those of value at most $7/8+\varepsilon/2$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:xsat_comp}(2), $\mathrm{OPT}_{\vee}(\Lambda(\Theta))=m+\mathrm{OPT}(\Theta)$, which is at least $m+(1-\varepsilon)m=(1-\varepsilon/2)\,2m$ in the first case and at most $m+(3/4+\varepsilon)m=(7/8+\varepsilon/2)\,2m$ in the second. The reduction is polynomial-time and preserves distinct variables, which gives the hardness statement.
+\end{proof}
+
+\begin{proposition}[Transfer of Approximation Ratios]\label{prop:xsat_ratio}
+Let $\rho\in\mathbb{Q}$ and let $\sigma$ be an assignment with $\mathrm{val}_{\vee}(\Lambda(\Theta),\sigma)\ge\rho\,\mathrm{OPT}_{\vee}(\Lambda(\Theta))$. Then
+\[
+\mathrm{val}(\Theta,\sigma)\ge\rho\,\bigl(m+\mathrm{OPT}(\Theta)\bigr)-m.
+\]
+In particular, if $\Theta$ is satisfiable, then $\mathrm{val}(\Theta,\sigma)\ge(2\rho-1)\,m=(2\rho-1)\,\mathrm{OPT}(\Theta)$; for $\rho=7/8$ this is $\frac34\,\mathrm{OPT}(\Theta)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:xsat_comp}(1) and~(2), $\mathrm{val}(\Theta,\sigma)=\mathrm{val}_{\vee}(\Lambda(\Theta),\sigma)-m\ge\rho\,(m+\mathrm{OPT}(\Theta))-m$. If $\Theta$ is satisfiable, then $\mathrm{OPT}(\Theta)=m$ and the bound is $(2\rho-1)m$.
+\end{proof}
+
+\section{The Composed Reduction from MAX NAE-3SAT to MAX-E3SAT}\label{sec:nae_sat}
+For an instance $\Phi$ of MAX NAE-3SAT with $m$ clauses, the instance $\Lambda(\Xi(\Phi))$ of 3SAT is obtained by applying the reduction $\Lambda$ of Section~\ref{sec:xoror_sat} to the MAX-XOROR instance $\Xi(\Phi)$ of Section~\ref{sec:gadget}. Each clause $C_i$ of $\Phi$ is replaced by the eight clauses of $\Lambda(\Xi_{C_i})$, so $|\Lambda(\Xi(\Phi))|=8m$, and the composition is computable in polynomial time. If every clause of $\Phi$ is on three distinct variables, then by Proposition~\ref{prop:distinct} every clause of $\Xi(\Phi)$ is, and hence every clause of $\Lambda(\Xi(\Phi))$ is; thus $\Lambda(\Xi(\Phi))$ is an instance of MAX-E3SAT.
+
+\begin{lemma}[Composition from MAX NAE-3SAT to MAX-E3SAT]\label{lem:nae_sat_comp}
+For every instance $\Phi$ of MAX NAE-3SAT with $m$ clauses:
+\begin{enumerate}
+    \item For every assignment $\tau$ of $\Lambda(\Xi(\Phi))$ with restriction $\sigma$ to the variables of $\Phi$, $\mathrm{val}_{\vee}(\Lambda(\Xi(\Phi)),\tau)=4m+\mathrm{val}(\Xi(\Phi),\tau)\le 7m+\mathrm{val}(\Phi,\sigma)$.
+    \item Every assignment $\sigma$ of $\Phi$ extends in polynomial time to an assignment $\tau$ of $\Lambda(\Xi(\Phi))$ with $\mathrm{val}_{\vee}(\Lambda(\Xi(\Phi)),\tau)=7m+\mathrm{val}(\Phi,\sigma)$.
+    \item $\mathrm{OPT}_{\vee}(\Lambda(\Xi(\Phi)))=7m+\mathrm{OPT}(\Phi)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The equality in~(1) is Lemma~\ref{lem:xsat_comp}(1) for the $4m$ clauses of $\Xi(\Phi)$, and the inequality is Lemma~\ref{lem:comp}(1). The extension of Lemma~\ref{lem:comp}(2) gives~(2) by the same equality. Maximizing over $\tau$ and $\sigma$ gives~(3).
+\end{proof}
+
+\begin{corollary}[Transfer of Gaps from MAX NAE-3SAT to MAX-E3SAT]\label{cor:nae_sat_gap}
+Let $c,s\in\mathbb{Q}$. If $\mathrm{OPT}(\Phi)\ge c\,m$, then $\mathrm{OPT}_{\vee}(\Lambda(\Xi(\Phi)))\ge\frac{7+c}{8}\,|\Lambda(\Xi(\Phi))|$; if $\mathrm{OPT}(\Phi)\le s\,m$, then $\mathrm{OPT}_{\vee}(\Lambda(\Xi(\Phi)))\le\frac{7+s}{8}\,|\Lambda(\Xi(\Phi))|$.
+\end{corollary}
+
+\begin{proof}
+By Lemma~\ref{lem:nae_sat_comp}(3), $\mathrm{OPT}_{\vee}(\Lambda(\Xi(\Phi)))=7m+\mathrm{OPT}(\Phi)$, which is at least $(7+c)m$ in the first case and at most $(7+s)m$ in the second, and $|\Lambda(\Xi(\Phi))|=8m$.
+\end{proof}
+
+\begin{proposition}[Transfer of Approximation Ratios from MAX-E3SAT to MAX NAE-3SAT]\label{prop:nae_sat_ratio}
+Let $\rho\in\mathbb{Q}$ and let $\tau$ be an assignment of $\Lambda(\Xi(\Phi))$ with $\mathrm{val}_{\vee}(\Lambda(\Xi(\Phi)),\tau)\ge\rho\,\mathrm{OPT}_{\vee}(\Lambda(\Xi(\Phi)))$, with restriction $\sigma$ to the variables of $\Phi$. Then
+\[
+\mathrm{val}(\Phi,\sigma)\ge\rho\,\bigl(7m+\mathrm{OPT}(\Phi)\bigr)-7m.
+\]
+In particular, if all clauses of $\Phi$ are simultaneously satisfiable, then $\mathrm{val}(\Phi,\sigma)\ge(8\rho-7)\,m=(8\rho-7)\,\mathrm{OPT}(\Phi)$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:nae_sat_comp}(1) and~(3), $\mathrm{val}(\Phi,\sigma)\ge\mathrm{val}_{\vee}(\Lambda(\Xi(\Phi)),\tau)-7m\ge\rho\,(7m+\mathrm{OPT}(\Phi))-7m$. If $\mathrm{OPT}(\Phi)=m$, the bound is $(8\rho-7)m$.
+\end{proof}
+
 \section{The MAX-XOROR Gap-Hardness Hypothesis}\label{sec:main}
 The general-instance OXR hardness theorem does not establish hardness on $\mathcal{F}$. We therefore state restricted gap hardness as an additional hypothesis. The deterministic approximation algorithm then gives the following conditional consequence; it does not establish an unconditional equality of complexity classes.
 
@@ -199,7 +337,7 @@ Each assignment violates exactly one clause of $\Phi_-$, so its optimum is three
 \end{remark}
 
 \section{Formal Verification in Lean 4}\label{sec:lean}
-The Lean~4 modules \texttt{PNP.Gadget}, \texttt{PNP.Semantics} and \texttt{PNP.CitedResults} (in \texttt{PNP/}) provide machine-checked proofs of the finite case analysis, the variable-distinctness and polarity properties, the composition lemma, and the rational inequalities underlying the reduction.
+The Lean~4 modules \texttt{PNP.Gadget}, \texttt{PNP.Semantics}, \texttt{PNP.CitedResults}, \texttt{PNP.ThreeSat}, \texttt{PNP.XororSat} and \texttt{PNP.NaeSat} (in \texttt{PNP/}) provide machine-checked proofs of the finite case analysis, the variable-distinctness and polarity properties, the composition lemma, and the rational inequalities underlying the reduction.
 \begin{itemize}
     \item \texttt{PNP.Gadget.nae\_gadget\_value}: verifies Lemma~\ref{lem:gadget} exhaustively across all Boolean assignments to $(x,y,z)$ and all choices of signs for the auxiliary literals $(a,b,c)$.
     \item \texttt{PNP.Gadget.gadget\_distinct}: verifies the pairwise variable-distinctness conditions for the four clauses of $\Xi_C$ used in Proposition~\ref{prop:distinct} and Proposition~\ref{prop:hastad_coverage}.
@@ -210,9 +348,18 @@ The Lean~4 modules \texttt{PNP.Gadget}, \texttt{PNP.Semantics} and \texttt{PNP.C
     \item \texttt{PNP.Gadget.ratio\_lower} and \texttt{PNP.Gadget.family\_ratio}: prove the inequality $\frac{3+\rho}{4} \le \frac{3+\rho x}{3+x}$ for $\rho \le 1$, $x \in [0,1]$, and deduce $0.977 \le \frac{3+\rho x}{3+x}$ whenever $\rho \ge 0.908$.
     \item \texttt{PNP.Semantics.ratio\_on\_image}: Proposition~\ref{prop:ratio}: an assignment of $\Phi$ of value at least $\rho\,\mathrm{OPT}(\Phi)$ with $\rho\ge0.908$ extends to an assignment of $\Xi(\Phi)$ of value at least $0.977\,\mathrm{OPT}(\Xi(\Phi))$.
     \item \texttt{PNP.Gadget.decide\_gap}: verifies the strict gap separation $n < r\,y$ used in Proposition~\ref{prop:hastad_coverage} and Theorem~\ref{thm:main}.
+    \item \texttt{PNP.ThreeSat.sat\_gadget\_value}, \texttt{PNP.ThreeSat.satGadget\_distinct}, \texttt{PNP.ThreeSat.psi\_distinct} and \texttt{PNP.ThreeSat.psiBlock\_length}: Lemma~\ref{lem:sat_gadget}, exhaustively over all values of $(x,y,z)$ and all signs of $(a,b)$, and Proposition~\ref{prop:sat_distinct}, with three clauses per block.
+    \item \texttt{PNP.ThreeSat.psiVal\_le}, \texttt{PNP.ThreeSat.psi\_exists\_extension}, \texttt{PNP.ThreeSat.psi\_opt\_identity} and \texttt{PNP.ThreeSat.sat\_iff\_psi\_sat}: Lemma~\ref{lem:sat_comp}~(1)--(4), for the values and optima of 3SAT instances and of $\Psi(\Phi)$ defined in \texttt{PNP/ThreeSat.lean}.
+    \item \texttt{PNP.XororSat.xsat\_gadget\_value}, \texttt{PNP.XororSat.xsatGadget\_length}, \texttt{PNP.XororSat.xsatGadget\_distinct} and \texttt{PNP.XororSat.xsat\_distinct}: Lemma~\ref{lem:xsat_gadget}, exhaustively over all values of $(x,y,z)$, with two clauses per block on the variables of the source clause, and the preservation of distinct variables stated before Lemma~\ref{lem:xsat_gadget}.
+    \item \texttt{PNP.XororSat.xsatVal\_eq}, \texttt{PNP.XororSat.xsat\_opt\_identity} and \texttt{PNP.XororSat.xor\_sat\_iff\_xsat\_sat}: Lemma~\ref{lem:xsat_comp}~(1)--(3), for the values and optima of MAX-XOROR instances and of $\Lambda(\Theta)$ defined in \texttt{PNP/XororSat.lean}.
+    \item \texttt{PNP.XororSat.xsat\_completeness}, \texttt{PNP.XororSat.xsat\_soundness} and \texttt{PNP.XororSat.xsat\_threshold}: the inequalities of Corollary~\ref{cor:xsat_gap} and $(1+(3/4+\varepsilon))/2=7/8+\varepsilon/2$.
+    \item \texttt{PNP.XororSat.xsat\_ratio} and \texttt{PNP.XororSat.xsat\_ratio\_sat}: the inequalities of Proposition~\ref{prop:xsat_ratio}.
+    \item \texttt{PNP.NaeSat.listXsatVal\_eq}, \texttt{PNP.NaeSat.naeSatBlock\_length} and \texttt{PNP.NaeSat.naeSat\_distinct}: the value $|L|+\mathrm{val}(L,\tau)$ of the image under $\Lambda$ of any list $L$ of MAX-XOROR clauses, eight clauses per block of $\Lambda(\Xi(\Phi))$, and the preservation of distinct variables stated at the beginning of Section~\ref{sec:nae_sat}.
+    \item \texttt{PNP.NaeSat.naeSatVal\_eq}, \texttt{PNP.NaeSat.naeSatVal\_le}, \texttt{PNP.NaeSat.naeSat\_exists\_extension} and \texttt{PNP.NaeSat.naeSat\_opt\_identity}: Lemma~\ref{lem:nae_sat_comp}~(1)--(3), for the values and optima of $\Lambda(\Xi(\Phi))$ defined in \texttt{PNP/NaeSat.lean}.
+    \item \texttt{PNP.NaeSat.naeSat\_completeness}, \texttt{PNP.NaeSat.naeSat\_soundness}, \texttt{PNP.NaeSat.naeSat\_ratio} and \texttt{PNP.NaeSat.naeSat\_ratio\_sat}: the inequalities of Corollary~\ref{cor:nae_sat_gap} and Proposition~\ref{prop:nae_sat_ratio}.
     \item \texttt{PNP.Cited.main\_decides}: the combinatorial core of Theorem~\ref{thm:main}. Its hypotheses, stated in \texttt{PNP/CitedResults.lean}, are \texttt{NaeRatio}, the ratio guarantee of Theorem~\ref{thm:alg} (an assignment of value at least $\rho\,\mathrm{OPT}(\Phi)$ for every instance on distinct variables), and \texttt{GapReduction}, the MAX-XOROR Gap-Hardness Hypothesis on $\mathcal{F}$ with $n<0.977\,y$. For every input $f$ there is then an assignment $\tau$ of $\Xi(\Phi_f)$ such that $f$ is satisfiable if and only if $\tau$ has value at least $0.977\,y\,|\Xi(\Phi_f)|$.
 \end{itemize}
-For independent kernel replay via \texttt{lake comparator}, \texttt{Challenge.lean} and \texttt{Solution.lean} expose in the namespace \texttt{PNP.Public} the seventeen theorems \texttt{nae\_gadget\_value}, \texttt{ratio\_lower}, \texttt{family\_ratio}, \texttt{decide\_gap}, \texttt{gadget\_distinct}, \texttt{image\_distinct}, \texttt{image\_block\_length}, \texttt{polarity\_free}, \texttt{ratio\_three\_quarters}, \texttt{hastad\_threshold\_iff}, \texttt{hastad\_gap\_decides}, \texttt{floor\_three\_quarters}, \texttt{comp\_upper}, \texttt{comp\_extend}, \texttt{comp\_opt}, \texttt{ratio\_on\_image} and \texttt{main\_decides} listed in \texttt{comparator.json}. Polynomial running time, NP-hardness, Theorem~\ref{thm:alg} beyond its ratio guarantee, H\aa stad's theorem~\cite{Hastad2001}, and the class equality $\mathrm{P}=\mathrm{NP}$ are not formalized in Lean~4. The repository is available at~\cite{VegaRepository}, in the branch \texttt{p-versus-np}. The formal statement of Theorem~\ref{thm:main} (\texttt{PNP.Cited.main\_decides}) and its Lean proof are published at Prove2.me~\cite{VegaProve2Me}. The statements of this paper, with Theorem~\ref{thm:main} as the goal under the hypothesis, form the Prove2.me mission \emph{P vs NP from MAX-XOROR gap hardness}~\cite{VegaMission}.
+For independent kernel replay via \texttt{lake comparator}, \texttt{Challenge.lean} and \texttt{Solution.lean} expose in the namespace \texttt{PNP.Public} the forty-six theorems \texttt{nae\_gadget\_value}, \texttt{ratio\_lower}, \texttt{family\_ratio}, \texttt{decide\_gap}, \texttt{gadget\_distinct}, \texttt{image\_distinct}, \texttt{image\_block\_length}, \texttt{polarity\_free}, \texttt{ratio\_three\_quarters}, \texttt{hastad\_threshold\_iff}, \texttt{hastad\_gap\_decides}, \texttt{floor\_three\_quarters}, \texttt{comp\_upper}, \texttt{comp\_extend}, \texttt{comp\_opt}, \texttt{ratio\_on\_image}, \texttt{main\_decides}, \texttt{sat\_gadget\_value}, \texttt{sat\_gadget\_distinct}, \texttt{psi\_distinct}, \texttt{psi\_block\_length}, \texttt{psi\_upper}, \texttt{psi\_extend}, \texttt{psi\_opt}, \texttt{sat\_iff\_psi\_sat}, \texttt{xsat\_gadget\_value}, \texttt{xsat\_block\_length}, \texttt{xsat\_distinct}, \texttt{xsat\_value}, \texttt{xsat\_opt}, \texttt{xor\_sat\_iff\_xsat\_sat}, \texttt{xsat\_completeness}, \texttt{xsat\_soundness}, \texttt{xsat\_threshold}, \texttt{xsat\_ratio}, \texttt{xsat\_ratio\_sat}, \texttt{nae\_sat\_block\_length}, \texttt{nae\_sat\_distinct}, \texttt{nae\_sat\_value}, \texttt{nae\_sat\_upper}, \texttt{nae\_sat\_extend}, \texttt{nae\_sat\_opt}, \texttt{nae\_sat\_completeness}, \texttt{nae\_sat\_soundness}, \texttt{nae\_sat\_ratio} and \texttt{nae\_sat\_ratio\_sat} listed in \texttt{comparator.json}. Polynomial running time, NP-hardness, Theorem~\ref{thm:alg} beyond its ratio guarantee, H\aa stad's theorems~\cite{Hastad2001}, and the class equality $\mathrm{P}=\mathrm{NP}$ are not formalized in Lean~4. The repository is available at~\cite{VegaRepository}, in the branch \texttt{p-versus-np}. The formal statement of Theorem~\ref{thm:main} (\texttt{PNP.Cited.main\_decides}) and its Lean proof are published at Prove2.me~\cite{VegaProve2Me}. The statements of this paper, with Theorem~\ref{thm:main} as the goal under the hypothesis, form the Prove2.me mission \emph{P vs NP from MAX-XOROR gap hardness}~\cite{VegaMission}.
 
 \bibliographystyle{plainurl}
 \bibliography{biblio}
