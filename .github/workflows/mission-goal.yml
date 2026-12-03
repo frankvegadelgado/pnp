@@ -37,5 +37,6 @@ jobs:
           Theorems.Thm_PNPMission_cook_levin_hardness Theorems.Thm_PNPMission_gap_test_in_P
           Solutions.Sol_PNPMission_bhpz_verdicts Solutions.Sol_PNPMission_sat_np_complete
           Solutions.Sol_PNPMission_gap_test_in_P Solutions.Sol_PNPMission_cook_levin_hardness
+          Theorems.Lemmas.ZwickCore Theorems.Lemmas.ZwickAnalyticBound Theorems.Lemmas.SdpRepair
       - name: Check submission axioms
         run: for f in Checks/*.lean; do echo "== $f"; lake env lean "$f"; done
